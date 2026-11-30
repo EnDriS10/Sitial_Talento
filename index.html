@@ -1024,6 +1024,13 @@
         }
         .cnq-pdf-fallback a { color: var(--accent); font-weight: 600; text-decoration: none; }
         .cnq-pdf-fallback a:hover { text-decoration: underline; }
+        .cnq-pdf-header { flex-wrap: wrap; }
+        .cnq-pdf-header-title { flex: 1 1 200px; }
+        .cnq-pdf-header-badge.sol { background: rgba(240,200,74,.22); color: var(--gold-light); }
+        .cnq-pdf-meta { margin-left: auto; font-size: 12px; color: var(--text-muted); }
+        .cnq-pdf-hint { padding: 12px 20px; font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+        .cnq-pdf-hint a { color: var(--accent); font-weight: 600; text-decoration: none; }
+        .cnq-pdf-hint a:hover { text-decoration: underline; }
         .cnq-not-available {
             padding: 48px 24px;
             text-align: center;
@@ -4482,164 +4489,150 @@ function renderCNQRanking() {
 }
 
 // ─── Concurso Nacional ──────────────────────────────
-// Años candidatos (se filtran con HEAD antes de mostrar botones)
-// Generado dinámicamente desde 2017 hasta el año actual + 1, para que nunca
-// haga falta tocar este array manualmente al añadir una edición nueva.
-const _cnqYearsCandidatos = (() => {
-    const inicio = 2017;
-    const fin = new Date().getFullYear() + 1;
-    const años = [];
-    for (let a = inicio; a <= fin; a++) años.push(a);
-    return años;
-})();
-let _cnqYearsReal    = [];
-let _cnqSelectedYear = null;
-let _cnqSelectedCat  = 'preparatorio';
+// Ediciones y archivos salen de Data/CNQ_files.json (lo genera
+// scripts/build-cnq-manifest.mjs a partir de Assets/CNQ/<año>/). Cada archivo
+// se clasifica por su nombre (ver _cnqClasificar), así que añadir una edición
+// nueva es solo subir los archivos: no hay que tocar este código ni sondear
+// rutas con peticiones HEAD.
+let _cnqYearsReal       = [];
+let _cnqSelectedYear    = null;
+let _cnqSelectedCat     = 'preparatorio';
+let _cnqManifest        = null;
+let _cnqManifestPromise = null;
 
-// Caché HEAD: path → true|false
-const _cnqExistsCache = new Map();
+try { localStorage.removeItem('cnqExists_v2'); } catch (e) {}   // caché antigua del sondeo HEAD
 
 function _getLang() {
     return (window._lang || 'es') === 'es' ? 'ES' : 'EN';
 }
 function _cnqBaseUrl(año) { return `Assets/CNQ/${año}/`; }
 
-// HEAD probe con caché en memoria + persistente (localStorage) y deduplicado
-// de peticiones en curso. Antes se sondeaba en SERIE (decenas de HEAD uno tras
-// otro por año), que era lo que hacía tan lenta la sección del Concurso.
-const _cnqStamp    = new Map();     // path → timestamp del sondeo
-const _cnqInflight = new Map();     // path → Promise en curso
-const _CNQ_LS_KEY  = 'cnqExists_v2';
-const _CNQ_TTL_SI  = 12 * 3600e3;   // un archivo que existe: 12 h
-const _CNQ_TTL_NO  = 2  * 3600e3;   // uno que no existe: 2 h
-(function () {
-    try {
-        const raw = JSON.parse(localStorage.getItem(_CNQ_LS_KEY) || '{}');
-        const now = Date.now();
-        Object.keys(raw).forEach(p => {
-            const [ok, ts] = raw[p];
-            if (now - ts < (ok ? _CNQ_TTL_SI : _CNQ_TTL_NO)) {
-                _cnqExistsCache.set(p, !!ok); _cnqStamp.set(p, ts);
-            }
+function _cnqCargarManifiesto() {
+    if (_cnqManifest) return Promise.resolve(_cnqManifest);
+    if (!_cnqManifestPromise) {
+        const get = window._fetchT || ((u, o) => fetch(u, o));
+        _cnqManifestPromise = get('Data/CNQ_files.json')
+            .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+            .then(j => { _cnqManifest = (j && j.years) || {}; return _cnqManifest; })
+            .catch(e => { _cnqManifestPromise = null; throw e; });
+    }
+    return _cnqManifestPromise;
+}
+
+// Clasifica un archivo por su nombre. Reconoce (ES/EN, con o sin "(with_Sol)"):
+//   Day1_common_exam_ES.pdf · Day1_10grade_ES.pdf · Day2_11grade_EN.docx
+//   Day2_ES.doc · Day2_exam_ES.doc · Day2_ES.pdf.doc · Day1_and_Day2_ES.doc
+//   Day1_common_exam_ES(with_Sol).doc · Day2_10grade_ES(with_Sol).doc
+//   Solutions_ES.rar / .zip / .doc / .pdf · Results_ES.pdf
+//   Preparatory_Problems_ES.pdf · Preparatory_Solutions_ES.pdf
+// Devuelve null si el nombre no encaja (se avisa por consola y se omite).
+function _cnqClasificar(nombre, bytes) {
+    const m = /^(.+)\.([A-Za-z0-9]+)$/.exec(nombre);
+    if (!m) return null;
+    const ext  = m[2].toLowerCase();
+    const tipo = ext === 'pdf' ? 'pdf'
+               : (ext === 'doc' || ext === 'docx') ? 'word'
+               : (ext === 'rar' || ext === 'zip' || ext === '7z') ? 'archive' : null;
+    if (!tipo) return null;
+
+    let stem = m[1].replace(/\.(pdf|docx?|rar|zip)$/i, '');      // "Day2_ES.pdf.doc" → "Day2_ES"
+    const conSol = /\(with_Sol\)/i.test(stem);
+    stem = stem.replace(/\(with_Sol\)/ig, '').trim();
+    let idioma = null;
+    const lm = /_(ES|EN)$/i.exec(stem);
+    if (lm) { idioma = lm[1].toUpperCase(); stem = stem.slice(0, -3); }
+
+    let rol = null, grado = null, g;
+    if      ((g = /^Day1_(10|11|12)grade$/i.exec(stem)))                       { rol = 'd1';  grado = +g[1]; }
+    else if ((g = /^Day2_(10|11|12)grade$/i.exec(stem)))                       { rol = 'd2';  grado = +g[1]; }
+    else if ((g = /^Day1_and_Day2(?:_(10|11|12)grade)?$/i.exec(stem)))         { rol = 'd12'; grado = g[1] ? +g[1] : null; }
+    else if (/^Day1(_common)?(_exam)?$/i.test(stem))                           rol = 'd1';
+    else if (/^Day2(_exam)?$/i.test(stem))                                     rol = 'd2';
+    else if (/^Solutions$/i.test(stem))                                        rol = 'sol';
+    else if (/^Results$/i.test(stem))                                          rol = 'res';
+    else if (/^Preparatory_Problems$/i.test(stem))                             rol = 'prep_prob';
+    else if (/^Preparatory_Solutions$/i.test(stem))                            rol = 'prep_sol';
+    if (!rol) return null;
+    return { nombre, ext, tipo, bytes: bytes || 0, idioma, conSol, rol, grado };
+}
+
+function _cnqArchivosDelAño(año) {
+    const y = _cnqManifest && _cnqManifest[año];
+    if (!y) return [];
+    const base = _cnqBaseUrl(año), out = [];
+    Object.keys(y.files).forEach(n => {
+        const f = _cnqClasificar(n, y.files[n]);
+        if (f) { f.path = base + n; out.push(f); }
+        else console.warn('CNQ: archivo no reconocido (se omite):', base + n);
+    });
+    return out;
+}
+
+// De varios archivos del mismo "hueco" (p. ej. Día 2 de 10°) elige los del
+// idioma activo; si no hay, usa el otro (las ediciones antiguas solo existen
+// en español). Si hay varios formatos (pdf + word) devuelve todos, pdf primero.
+const _CNQ_ORDEN_TIPO = { pdf: 0, word: 1, archive: 2 };
+function _cnqElegir(lista, L) {
+    if (!lista.length) return [];
+    let sel = lista.filter(f => f.idioma === L || !f.idioma);
+    if (!sel.length) {
+        const otro = lista.some(f => f.idioma === 'ES') ? 'ES' : lista[0].idioma;
+        sel = lista.filter(f => f.idioma === otro);
+    }
+    return sel.slice().sort((a, b) =>
+        (_CNQ_ORDEN_TIPO[a.tipo] - _CNQ_ORDEN_TIPO[b.tipo]) || (a.nombre < b.nombre ? -1 : 1));
+}
+
+// Archivos que se muestran en cada categoría del año ya clasificado.
+function _cnqItemsPorCategoria(files, cat, L) {
+    // grado concreto; si no hay, el común/unificado (grado null)
+    const hueco = (rol, g) => {
+        let s = files.filter(f => f.rol === rol && f.grado === g);
+        if (!s.length && g !== null) s = files.filter(f => f.rol === rol && f.grado === null);
+        return _cnqElegir(s, L);
+    };
+    if (cat === 'preparatorio') return [...hueco('prep_prob', null), ...hueco('prep_sol', null)];
+    if (cat === '10' || cat === '11' || cat === '12') {
+        const g = +cat;
+        return [...hueco('d1', g), ...hueco('d2', g), ...hueco('d12', g)];
+    }
+    if (cat === 'soluciones') {
+        const items = [...hueco('sol', null), ...hueco('res', null)];
+        // Exámenes con las soluciones integradas "(with_Sol)": también aquí, para
+        // que se encuentren desde "Soluciones y Resultados".
+        const conSol = files.filter(f => f.conSol && (f.rol === 'd1' || f.rol === 'd2' || f.rol === 'd12'));
+        [...new Set(conSol.map(f => f.rol + '|' + f.grado))].forEach(k => {
+            const [rol, g] = k.split('|');
+            items.push(..._cnqElegir(conSol.filter(f => f.rol === rol && String(f.grado) === g), L));
         });
-    } catch (e) {}
-})();
-let _cnqPersistTimer = null;
-function _cnqPersistir() {
-    clearTimeout(_cnqPersistTimer);
-    _cnqPersistTimer = setTimeout(() => {
-        try {
-            const o = {};
-            _cnqStamp.forEach((ts, p) => { if (_cnqExistsCache.has(p)) o[p] = [_cnqExistsCache.get(p) ? 1 : 0, ts]; });
-            localStorage.setItem(_CNQ_LS_KEY, JSON.stringify(o));
-        } catch (e) {}
-    }, 400);
-}
-
-function _cnqFileExists(path) {
-    if (_cnqExistsCache.has(path)) return Promise.resolve(_cnqExistsCache.get(path));
-    if (_cnqInflight.has(path))    return _cnqInflight.get(path);
-    const p = (async () => {
-        try {
-            const ctl = new AbortController();
-            const t = setTimeout(() => ctl.abort(), 8000);
-            const r = await fetch(path, { method: 'HEAD', signal: ctl.signal });
-            clearTimeout(t);
-            _cnqExistsCache.set(path, r.ok);
-            _cnqStamp.set(path, Date.now());
-            _cnqPersistir();
-            return r.ok;
-        } catch (e) {
-            return false;            // fallo de red: NO se cachea
-        } finally {
-            _cnqInflight.delete(path);
-        }
-    })();
-    _cnqInflight.set(path, p);
-    return p;
-}
-
-// Devuelve la primera ruta de la lista que exista (se sondean todas a la vez,
-// pero se respeta el orden de prioridad), o null
-async function _cnqFirstExists(paths) {
-    const res = await Promise.all(paths.map(_cnqFileExists));
-    const i = res.indexOf(true);
-    return i >= 0 ? paths[i] : null;
-}
-
-// Extensiones a intentar en orden: pdf primero, luego docx, luego doc
-function _cnqVariants(base) {
-    return [`${base}.pdf`, `${base}.docx`, `${base}.doc`];
-}
-
-// Construye el mapa de archivos para un año (todo en paralelo)
-async function _cnqFilesForYear(año) {
-    const l    = _getLang();
-    const base = _cnqBaseUrl(año);
-    const F = k => _cnqFirstExists(_cnqVariants(`${base}${k}_${l}`));
-
-    const [commonDay1, d1_10, d1_11, d1_12, d2_10, d2_11, d2_12, d2_uni,
-           prep_prob, prep_sol, solutions, results] = await Promise.all([
-        F('Day1_common_exam'), F('Day1_10grade'), F('Day1_11grade'), F('Day1_12grade'),
-        F('Day2_10grade'), F('Day2_11grade'), F('Day2_12grade'), F('Day2_exam'),
-        F('Preparatory_Problems'), F('Preparatory_Solutions'), F('Solutions'), F('Results')
-    ]);
-
-    const isCommonDay1 = !!commonDay1;
-    const sinDay2PorGrado = !d2_10 && !d2_11 && !d2_12;
-    return {
-        isCommonDay1,
-        day2_unified: sinDay2PorGrado ? d2_uni : null,  // un solo archivo para todos los grados en día 2
-        prep_prob, prep_sol,
-        day1_10: isCommonDay1 ? commonDay1 : d1_10,
-        day1_11: isCommonDay1 ? commonDay1 : d1_11,
-        day1_12: isCommonDay1 ? commonDay1 : d1_12,
-        day2_10: d2_10, day2_11: d2_11, day2_12: d2_12,
-        solutions, results,
-    };
-}
-
-// Un año "tiene contenido" si al menos uno de los archivos clave existe.
-// Primero se sondea solo .pdf (lo habitual); docx/doc solo si no hay ningún pdf.
-async function _cnqYearHasContent(año) {
-    const l    = _getLang();
-    const base = _cnqBaseUrl(año);
-    const keys = ['Preparatory_Problems', 'Day1_common_exam', 'Day1_10grade',
-                  'Day2_exam', 'Solutions', 'Results'];
-    const ronda = async exts => {
-        const res = await Promise.all(keys.flatMap(k => exts.map(e => _cnqFileExists(`${base}${k}_${l}.${e}`))));
-        return res.some(Boolean);
-    };
-    return (await ronda(['pdf'])) || (await ronda(['docx', 'doc']));
-}
-
-// Precalienta la detección de ediciones al entrar a la sección CNQ, para que
-// "Concurso Nacional" abra al instante.
-let _cnqCalentado = false;
-function _cnqPrecalentar() {
-    if (_cnqCalentado) return;
-    _cnqCalentado = true;
-    _cnqYearsCandidatos.forEach(a => { _cnqYearHasContent(a).catch(() => {}); });
+        return items;
+    }
+    return [];
 }
 
 async function _inicializarBotonesAñosConcurso() {
     const container = document.getElementById('cnq-concurso-años-btns');
     if (!container) return;
-    const lang = window._lang || 'es';
-    container.innerHTML = `<span style="color:var(--text-muted);font-size:13px;">⏳ ${lang==='es'?'Detectando ediciones…':'Detecting editions…'}</span>`;
+    const es = (window._lang || 'es') === 'es';
+    container.innerHTML = `<span style="color:var(--text-muted);font-size:13px;">⏳ ${es?'Detectando ediciones…':'Detecting editions…'}</span>`;
 
-    const checks = await Promise.all(
-        _cnqYearsCandidatos.map(async a => ({ año: a, ok: await _cnqYearHasContent(a) }))
-    );
-    _cnqYearsReal = checks.filter(c => c.ok).map(c => c.año);
+    try { await _cnqCargarManifiesto(); }
+    catch (e) {
+        container.innerHTML = `<span style="color:var(--text-muted);font-size:13px;">⚠ ${T('cnq.pdf.listerr')} `
+            + `<a href="#" style="color:var(--accent);font-weight:600;" onclick="_inicializarBotonesAñosConcurso();return false;">${T('cnq.pdf.retry')}</a></span>`;
+        return;
+    }
+
+    _cnqYearsReal = Object.keys(_cnqManifest).map(Number).sort((a, b) => a - b)
+        .filter(a => _cnqArchivosDelAño(a).length);
 
     if (!_cnqYearsReal.length) {
-        container.innerHTML = `<span style="color:var(--text-muted);font-size:13px;">— ${lang==='es'?'Sin ediciones disponibles':'No editions available'}</span>`;
+        container.innerHTML = `<span style="color:var(--text-muted);font-size:13px;">— ${es?'Sin ediciones disponibles':'No editions available'}</span>`;
         return;
     }
 
     if (!_cnqSelectedYear || !_cnqYearsReal.includes(_cnqSelectedYear)) {
-        _cnqSelectedYear = _cnqYearsReal[0]; // primer año disponible (más antiguo)
+        _cnqSelectedYear = _cnqYearsReal[_cnqYearsReal.length - 1];   // la edición más reciente
     }
 
     container.innerHTML = _cnqYearsReal.map(a =>
@@ -4648,6 +4641,15 @@ async function _inicializarBotonesAñosConcurso() {
 
     _cargarFuenteEnlace(_cnqSelectedYear);
     _renderCNQConcurso();
+}
+
+// Precalienta el listado al entrar a la sección CNQ, para que "Concurso
+// Nacional" abra al instante.
+let _cnqCalentado = false;
+function _cnqPrecalentar() {
+    if (_cnqCalentado) return;
+    _cnqCalentado = true;
+    _cnqCargarManifiesto().catch(() => {});
 }
 
 function cnqSeleccionarAño(año, btn) {
@@ -4661,6 +4663,8 @@ function cnqSeleccionarAño(año, btn) {
 async function _cargarFuenteEnlace(año) {
     const el = document.getElementById('cnq-source-link');
     if (!el) return;
+    const y = _cnqManifest && _cnqManifest[año];
+    if (!y || !y.enlace) { el.href = '#'; el.style.display = 'none'; return; }   // sin enlace.txt: ni se pide
     try {
         const r = await fetch(_cnqBaseUrl(año) + 'enlace.txt');
         if (!r.ok) throw new Error();
@@ -4681,34 +4685,20 @@ function cnqSeleccionarCat(cat, btn) {
     _renderCNQConcurso();
 }
 
-// Determina si una categoría tiene al menos un archivo disponible para el
-// objeto `files` ya resuelto de un año concreto.
-function _cnqCategoriaTieneContenido(files, cat) {
-    if (!files) return false;
-    if (cat === 'preparatorio') return !!(files.prep_prob || files.prep_sol);
-    if (cat === '10') return !!(files.day1_10 || files.day2_unified || files.day2_10);
-    if (cat === '11') return !!(files.day1_11 || files.day2_unified || files.day2_11);
-    if (cat === '12') return !!(files.day1_12 || files.day2_unified || files.day2_12);
-    if (cat === 'soluciones') return !!(files.solutions || files.results);
-    return false;
-}
-
-// Oculta/deshabilita los botones de categoría que no tengan ningún archivo
-// para el año seleccionado, de modo que no se puedan ni clickear.
-function _cnqActualizarBotonesCategoria(files) {
+// Oculta/deshabilita los botones de categoría sin archivos en el año elegido.
+// `porCat` = { categoría: [archivos] }.
+function _cnqActualizarBotonesCategoria(porCat) {
     const cats = ['preparatorio', '10', '11', '12', 'soluciones'];
     const disponibles = {};
-    cats.forEach(c => disponibles[c] = _cnqCategoriaTieneContenido(files, c));
+    cats.forEach(c => disponibles[c] = (porCat[c] || []).length > 0);
 
     document.querySelectorAll('.cnq-cat-btn').forEach(btn => {
-        const cat = btn.getAttribute('data-cat');
-        const ok = disponibles[cat];
+        const ok = disponibles[btn.getAttribute('data-cat')];
         btn.style.display = ok ? '' : 'none';
         btn.disabled = !ok;
     });
 
-    // Si la categoría seleccionada actualmente ya no tiene contenido en este
-    // año, saltar automáticamente a la primera categoría que sí lo tenga.
+    // Si la categoría activa no tiene contenido en este año, saltar a la primera que sí.
     if (!disponibles[_cnqSelectedCat]) {
         const primera = cats.find(c => disponibles[c]);
         if (primera) {
@@ -4720,142 +4710,143 @@ function _cnqActualizarBotonesCategoria(files) {
     }
 }
 
-async function _renderCNQConcurso() {
+function _renderCNQConcurso() {
     const area = document.getElementById('cnq-pdf-area');
     if (!area || !_cnqSelectedYear) return;
-    const lang = window._lang || 'es';
+    const es = (window._lang || 'es') === 'es';
+    const L  = _getLang();
 
-    area.innerHTML = `<div style="padding:28px;text-align:center;color:var(--text-muted);font-size:14px;">⏳ ${lang==='es'?'Verificando archivos…':'Checking files…'}</div>`;
+    const files = _cnqArchivosDelAño(_cnqSelectedYear);
+    const porCat = {};
+    ['preparatorio', '10', '11', '12', 'soluciones'].forEach(c => porCat[c] = _cnqItemsPorCategoria(files, c, L));
+    _cnqActualizarBotonesCategoria(porCat);
 
-    const files = await _cnqFilesForYear(_cnqSelectedYear);
-    _cnqActualizarBotonesCategoria(files);
-
-    // Título para el Day1 según si es examen común o específico del grado
-    const day1TitleFor = (grade) => files.isCommonDay1
-        ? (lang==='es' ? 'Examen Día 1 — Común' : 'Day 1 Exam — Common')
-        : (lang==='es' ? `Examen Día 1 — ${grade}°` : `Day 1 Exam — ${grade}th`);
-
-    // Título para el Day2: si es unificado, indica que contiene todos los grados
-    const day2UnifiedTitle = lang==='es'
-        ? 'Examen Día 2 — Todos los grados'
-        : 'Day 2 Exam — All grades';
-
-    let candidates = [];
-    if (_cnqSelectedCat === 'preparatorio') {
-        candidates = [
-            { file: files.prep_prob, title: T('cnq.pdf.prep.prob'), badge: lang==='es'?'ES':'EN' },
-            { file: files.prep_sol,  title: T('cnq.pdf.prep.sol'),  badge: lang==='es'?'ES':'EN' },
-        ];
-    } else if (_cnqSelectedCat === '10') {
-        candidates = [
-            { file: files.day1_10, title: day1TitleFor(10), badge: lang==='es'?'Día 1':'Day 1' },
-            files.day2_unified
-                ? { file: files.day2_unified, title: day2UnifiedTitle, badge: lang==='es'?'Día 2':'Day 2' }
-                : { file: files.day2_10, title: (lang==='es'?'Examen Día 2 — 10°':'Day 2 Exam — 10th'), badge: lang==='es'?'Día 2':'Day 2' },
-        ];
-    } else if (_cnqSelectedCat === '11') {
-        candidates = [
-            { file: files.day1_11, title: day1TitleFor(11), badge: lang==='es'?'Día 1':'Day 1' },
-            files.day2_unified
-                ? { file: files.day2_unified, title: day2UnifiedTitle, badge: lang==='es'?'Día 2':'Day 2' }
-                : { file: files.day2_11, title: (lang==='es'?'Examen Día 2 — 11°':'Day 2 Exam — 11th'), badge: lang==='es'?'Día 2':'Day 2' },
-        ];
-    } else if (_cnqSelectedCat === '12') {
-        candidates = [
-            { file: files.day1_12, title: day1TitleFor(12), badge: lang==='es'?'Día 1':'Day 1' },
-            files.day2_unified
-                ? { file: files.day2_unified, title: day2UnifiedTitle, badge: lang==='es'?'Día 2':'Day 2' }
-                : { file: files.day2_12, title: (lang==='es'?'Examen Día 2 — 12°':'Day 2 Exam — 12th'), badge: lang==='es'?'Día 2':'Day 2' },
-        ];
-    } else if (_cnqSelectedCat === 'soluciones') {
-        candidates = [
-            { file: files.solutions, title: T('cnq.pdf.solutions'), badge: lang==='es'?'Soluciones':'Solutions' },
-            { file: files.results,   title: T('cnq.pdf.results'),   badge: lang==='es'?'Resultados':'Results' },
-        ];
-    }
-
-    // Solo mostrar los que existen (file !== null)
-    const available = candidates.filter(c => c.file);
-    if (!available.length) {
+    const items = porCat[_cnqSelectedCat] || [];
+    if (!items.length) {
         area.innerHTML = `<div class="cnq-not-available">📄 ${T('cnq.pdf.nofile')}</div>`;
         return;
     }
-
-    area.innerHTML = available.map(item => _cnqPdfBlock(item)).join('');
+    area.innerHTML = items.map(f => _cnqBloque(f, es, L)).join('');
 }
 
-// Detecta extensión del archivo para renderizado apropiado
-function _cnqFileType(path) {
-    if (!path) return 'unknown';
-    const ext = path.split('.').pop().toLowerCase();
-    if (ext === 'pdf') return 'pdf';
-    if (ext === 'docx' || ext === 'doc') return 'word';
-    return 'unknown';
+function _cnqTituloDe(f, es) {
+    const g = f.grado;
+    switch (f.rol) {
+        case 'd1':  return g === null ? (es ? 'Examen Día 1 — Común' : 'Day 1 Exam — Common')
+                                      : (es ? `Examen Día 1 — ${g}°` : `Day 1 Exam — ${g}th`);
+        case 'd2':  return g === null ? (es ? 'Examen Día 2 — Todos los grados' : 'Day 2 Exam — All grades')
+                                      : (es ? `Examen Día 2 — ${g}°` : `Day 2 Exam — ${g}th`);
+        case 'd12': return g === null ? T('cnq.pdf.both.all')
+                                      : (es ? `Exámenes Días 1 y 2 — ${g}°` : `Day 1 & 2 Exams — ${g}th`);
+        case 'sol':       return T('cnq.pdf.solutions');
+        case 'res':       return T('cnq.pdf.results');
+        case 'prep_prob': return T('cnq.pdf.prep.prob');
+        case 'prep_sol':  return T('cnq.pdf.prep.sol');
+    }
+    return f.nombre;
 }
 
-function _cnqPdfBlock({ file, title, badge }) {
-    const safe     = file.replace(/'/g, "\\'");
-    const type     = _cnqFileType(file);
-    const icon     = type === 'word' ? '📝' : '📄';
-    const dlLabel  = type === 'word'
-        ? T('cnq.pdf.download') + ' Word'
-        : T('cnq.pdf.download') + ' PDF';
+function _cnqInsigniaDe(f, es) {
+    return ({ d1: es ? 'Día 1' : 'Day 1', d2: es ? 'Día 2' : 'Day 2', d12: es ? 'Días 1–2' : 'Days 1–2',
+              sol: es ? 'Soluciones' : 'Solutions', res: es ? 'Resultados' : 'Results' })[f.rol]
+           || f.idioma || '';
+}
 
-    // Para Word usamos Google Docs Viewer directamente (sin iframe raw)
-    const previewBtn = `<button class="cnq-pdf-btn" onclick="_cnqTogglePreview(this, '${safe}', '${type}')">
-        ${T('cnq.pdf.preview')}
-    </button>`;
+function _cnqEsc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function _cnqTamaño(b) {
+    if (!b) return '';
+    if (b < 1024) return b + ' B';
+    if (b < 1048576) return Math.round(b / 1024) + ' KB';
+    return (b / 1048576).toFixed(1) + ' MB';
+}
+// Ruta relativa segura para href/iframe (los nombres llevan paréntesis: "(with_Sol)")
+function _cnqUrlRelativa(path) {
+    return encodeURI(path).replace(/\(/g, '%28').replace(/\)/g, '%29');
+}
 
-    return `<div class="cnq-pdf-block">
+function _cnqBloque(f, es, L) {
+    const href   = _cnqUrlRelativa(f.path);
+    const icono  = f.tipo === 'word' ? '📝' : f.tipo === 'archive' ? '🗜️' : '📄';
+    const fmt    = f.tipo === 'pdf' ? 'PDF' : f.tipo === 'word' ? 'Word' : f.ext.toUpperCase();
+    const meta   = [f.ext.toUpperCase(), _cnqTamaño(f.bytes)].filter(Boolean).join(' · ');
+
+    const badges = [`<span class="cnq-pdf-header-badge">${_cnqEsc(_cnqInsigniaDe(f, es))}</span>`];
+    if (f.conSol) badges.push(`<span class="cnq-pdf-header-badge sol">✅ ${T('cnq.pdf.withsol')}</span>`);
+    // Idioma distinto al de la interfaz (p. ej. edición antigua solo en español)
+    if (f.idioma && f.idioma !== L && !/^prep/.test(f.rol)) badges.push(`<span class="cnq-pdf-header-badge">${f.idioma}</span>`);
+
+    // Word y PDF se previsualizan; los comprimidos (.rar/.zip) solo se descargan
+    const previsualizable = f.tipo !== 'archive';
+    const previewBtn = previsualizable
+        ? `<button class="cnq-pdf-btn" onclick="_cnqTogglePreview(this)">${T('cnq.pdf.preview')}</button>` : '';
+    const hint = f.tipo === 'archive'
+        ? `<div class="cnq-pdf-hint">🗜️ ${T('cnq.pdf.archive.hint')}</div>` : '';
+
+    return `<div class="cnq-pdf-block" data-href="${_cnqEsc(href)}" data-tipo="${f.tipo}">
         <div class="cnq-pdf-header">
-            <span class="cnq-pdf-header-icon">${icon}</span>
-            <span class="cnq-pdf-header-title">${title} — ${_cnqSelectedYear}</span>
-            <span class="cnq-pdf-header-badge">${badge}</span>
+            <span class="cnq-pdf-header-icon">${icono}</span>
+            <span class="cnq-pdf-header-title">${_cnqEsc(_cnqTituloDe(f, es))} — ${_cnqSelectedYear}</span>
+            ${badges.join('')}
         </div>
         <div class="cnq-pdf-actions">
-            <a class="cnq-pdf-btn primary" href="${file}" download target="_blank" rel="noopener">${dlLabel}</a>
+            <a class="cnq-pdf-btn primary" href="${_cnqEsc(href)}" download target="_blank" rel="noopener">${T('cnq.pdf.download')} ${fmt}</a>
             ${previewBtn}
+            <span class="cnq-pdf-meta">${meta}</span>
         </div>
+        ${hint}
         <div class="cnq-pdf-preview-area" style="display:none;"></div>
     </div>`;
 }
 
-function _cnqTogglePreview(btn, file, type) {
+function _cnqEnLocal() {
+    return location.protocol === 'file:' || /^(localhost|127\.|10\.|192\.168\.|\[?::1\]?$)/.test(location.hostname);
+}
+
+function _cnqTogglePreview(btn) {
     const block = btn.closest('.cnq-pdf-block');
-    const area  = block.querySelector('.cnq-pdf-preview-area');
+    const area  = block && block.querySelector('.cnq-pdf-preview-area');
     if (!area) return;
-    const visible = area.style.display !== 'none';
-    if (visible) {
+    if (area.style.display !== 'none') {
         area.style.display = 'none';
         area.innerHTML = '';
         btn.textContent = T('cnq.pdf.preview');
         return;
     }
     area.style.display = 'block';
-    btn.textContent = '▲ ' + (window._lang === 'es' ? 'Ocultar' : 'Hide');
+    btn.textContent = '▲ ' + ((window._lang || 'es') === 'es' ? 'Ocultar' : 'Hide');
 
-    if (type === 'word') {
-        // Word docs: siempre Google Docs Viewer (no se pueden embeber nativamente)
-        const viewer = `https://docs.google.com/viewerng/viewer?url=${encodeURIComponent(location.origin + '/' + file)}&embedded=true`;
-        area.innerHTML = `<div class="cnq-pdf-embed-wrap"><iframe src="${viewer}"></iframe></div>`;
+    const href = block.dataset.href;
+    if (block.dataset.tipo === 'word') {
+        // Los Word no se pueden embeber nativamente: visor online (necesita URL pública)
+        _cnqMostrarWord(area, href, 'office');
+    } else if (navigator.pdfViewerEnabled === false && !_cnqEnLocal()) {
+        // Navegador sin visor de PDF integrado: visor de Google
+        _cnqMostrarWord(area, href, 'google');
     } else {
-        // PDF: intentar directo; el iframe onerror es cross-origin así que usamos
-        // un fallback en timeout (no hay evento fiable para 404 en iframe)
-        const viewer = `https://docs.google.com/viewerng/viewer?url=${encodeURIComponent(location.origin + '/' + file)}&embedded=true`;
-        area.innerHTML = `<div class="cnq-pdf-embed-wrap" id="_cnqFrame_${Date.now()}">
-            <iframe src="${file}"
-                onload="this.dataset.loaded='1'"
-                onerror="_cnqIframeFail(this,'${file.replace(/'/g,"\\'")}')"></iframe>
-        </div>`;
+        area.innerHTML = `<div class="cnq-pdf-embed-wrap"><iframe src="${_cnqEsc(href)}" title="PDF"></iframe></div>`;
     }
 }
 
-function _cnqIframeFail(iframe, file) {
-    const wrap = iframe.closest('.cnq-pdf-embed-wrap');
-    if (wrap) {
-        const viewer = `https://docs.google.com/viewerng/viewer?url=${encodeURIComponent(location.origin + '/' + file)}&embedded=true`;
-        wrap.innerHTML = `<iframe src="${viewer}"></iframe>`;
+// visor: 'office' (Office Online) o 'google' (Google Docs Viewer)
+function _cnqMostrarWord(area, href, visor) {
+    if (_cnqEnLocal()) {
+        area.innerHTML = `<div class="cnq-pdf-fallback">${T('cnq.pdf.local.note')}</div>`;
+        return;
     }
+    const abs = new URL(href, document.baseURI).href;
+    const src = visor === 'office'
+        ? 'https://view.officeapps.live.com/op/embed.aspx?src=' + encodeURIComponent(abs)
+        : 'https://docs.google.com/viewerng/viewer?embedded=true&url=' + encodeURIComponent(abs);
+    const otro = visor === 'office' ? 'google' : 'office';
+    area.innerHTML = `<div class="cnq-pdf-embed-wrap"><iframe src="${_cnqEsc(src)}" title="Preview"></iframe></div>
+        <div class="cnq-pdf-hint"><a href="#" onclick="_cnqCambiarVisor(this,'${otro}');return false;">${T('cnq.pdf.altviewer')}</a></div>`;
+}
+
+function _cnqCambiarVisor(a, visor) {
+    const block = a.closest('.cnq-pdf-block');
+    if (block) _cnqMostrarWord(block.querySelector('.cnq-pdf-preview-area'), block.dataset.href, visor);
 }
 
 // ─── i18n refresh for CNQ ──────────────────────────
@@ -4876,9 +4867,7 @@ function _refreshCNQ() {
     });
     const cv = document.getElementById('cnq-concurso-view');
     if (cv && cv.style.display !== 'none') {
-        // Limpiar caché: el idioma cambia las rutas _ES → _EN
-        _cnqExistsCache.clear();
-        _cnqYearsReal = [];
+        // El idioma cambia qué archivo se elige (ES/EN) y los títulos
         _inicializarBotonesAñosConcurso();
     }
     const rv = document.getElementById('cnq-ranking-view');
@@ -7512,6 +7501,13 @@ const _i18n = {
         'cnq.pdf.download':         '⬇ Descargar',
         'cnq.pdf.preview':          '👁 Previsualizar',
         'cnq.pdf.nofile':           'Archivo no disponible para esta edición.',
+        'cnq.pdf.both.all':         'Exámenes Día 1 y Día 2 — Todos los grados',
+        'cnq.pdf.withsol':          'Incluye soluciones',
+        'cnq.pdf.archive.hint':     'Archivo comprimido: descárgalo y descomprímelo para ver su contenido (no se puede previsualizar).',
+        'cnq.pdf.altviewer':        '¿No carga? Probar con otro visor',
+        'cnq.pdf.local.note':       'La previsualización de Word solo funciona en el sitio publicado (el visor necesita acceder al archivo por internet). Usa el botón de descarga.',
+        'cnq.pdf.listerr':          'No se pudo cargar el listado de ediciones.',
+        'cnq.pdf.retry':            'Reintentar',
         'cnq.psn':                  'Preselección',
         'cnq.th.grade':             'Grado',
         'cnq.th.school':            'Escuela',
@@ -7747,6 +7743,13 @@ const _i18n = {
         'cnq.pdf.download':         '⬇ Download',
         'cnq.pdf.preview':          '👁 Preview',
         'cnq.pdf.nofile':           'File not available for this edition.',
+        'cnq.pdf.both.all':         'Day 1 & Day 2 Exams — All grades',
+        'cnq.pdf.withsol':          'Includes solutions',
+        'cnq.pdf.archive.hint':     'Compressed archive: download and extract it to see its contents (it cannot be previewed).',
+        'cnq.pdf.altviewer':        'Not loading? Try another viewer',
+        'cnq.pdf.local.note':       'Word preview only works on the published site (the viewer needs to reach the file over the internet). Use the download button.',
+        'cnq.pdf.listerr':          'Could not load the editions list.',
+        'cnq.pdf.retry':            'Retry',
         'cnq.psn':                  'National Pre-selection',
         'cnq.th.grade':             'Grade',
         'cnq.th.school':            'School',

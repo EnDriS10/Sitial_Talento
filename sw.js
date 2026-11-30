@@ -41,7 +41,7 @@ const PRECACHE_SHELL = [
 ];
 const PRECACHE_DATA = [
   'Data/olympiad_data.html', 'Data/professor_data.html', 'Data/olympiad_date.html',
-  'Data/media_data.html', 'Data/newspapers.html', 'Data/CNQ_data.html',
+  'Data/media_data.html', 'Data/newspapers.html', 'Data/CNQ_data.html', 'Data/CNQ_files.json',
   'Data/honor_merece_ES.html', 'Data/honor_merece_EN.html', 'Data/entrevistas_data.html',
   'Problem_Data/problemas_data.html', 'Problem_Data/problemas_contenido.html',
   'Problem_Data/imagenes.html', 'Problem_Data/mol-graph.html'

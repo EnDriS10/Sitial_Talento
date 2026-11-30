@@ -1,0 +1,369 @@
+{
+ "years": {
+  "1990": {
+   "enlace": false,
+   "files": {
+    "Day2_10grade_ES.doc": 52736,
+    "Day2_11grade_ES.doc": 419840
+   }
+  },
+  "1992": {
+   "enlace": false,
+   "files": {
+    "Day2_10grade_ES.doc": 34816,
+    "Day2_11grade_ES.doc": 28160
+   }
+  },
+  "1993": {
+   "enlace": false,
+   "files": {
+    "Day2_11grade_ES.doc": 56832
+   }
+  },
+  "1994": {
+   "enlace": false,
+   "files": {
+    "Day2_11grade_ES.doc": 24576
+   }
+  },
+  "1995": {
+   "enlace": false,
+   "files": {
+    "Day2_10grade_ES.doc": 36864,
+    "Day2_11grade_ES.doc": 77312
+   }
+  },
+  "1996": {
+   "enlace": false,
+   "files": {
+    "Day2_11grade_ES.doc": 29696
+   }
+  },
+  "1997": {
+   "enlace": false,
+   "files": {
+    "Day2_11grade_ES.doc": 26112
+   }
+  },
+  "1998": {
+   "enlace": false,
+   "files": {
+    "Day2_10grade_ES.doc": 36352,
+    "Day2_11grade_ES.doc": 27136
+   }
+  },
+  "1999": {
+   "enlace": false,
+   "files": {
+    "Day2_10grade_ES.doc": 29696,
+    "Day2_11grade_ES.doc": 25600
+   }
+  },
+  "2000": {
+   "enlace": false,
+   "files": {
+    "Day2_10grade_ES.doc": 28672
+   }
+  },
+  "2001": {
+   "enlace": false,
+   "files": {
+    "Day1_common_exam_ES(with_Sol).doc": 24576,
+    "Day2_10grade_ES.doc": 24064,
+    "Day2_11grade_ES.doc": 68608,
+    "Day2_12grade_ES.doc": 87552,
+    "Solutions_ES.rar": 20016
+   }
+  },
+  "2002": {
+   "enlace": false,
+   "files": {
+    "Day1_common_exam_ES(with_Sol).doc": 38400,
+    "Day2_10grade_ES(with_Sol).doc": 124928,
+    "Day2_12grade_ES.doc": 23040,
+    "Solutions_ES.doc": 79360
+   }
+  },
+  "2003": {
+   "enlace": false,
+   "files": {
+    "Day1_common_exam_ES.doc": 48128,
+    "Day2_ES.doc": 40960,
+    "Solutions_ES.rar": 39897
+   }
+  },
+  "2004": {
+   "enlace": false,
+   "files": {
+    "Day1_common_exam_ES.doc": 39424,
+    "Day2_ES.doc": 40960,
+    "Solutions_ES.rar": 38523
+   }
+  },
+  "2005": {
+   "enlace": false,
+   "files": {
+    "Day1_and_Day2_ES.doc": 73728,
+    "Solutions_ES.rar": 206256
+   }
+  },
+  "2006": {
+   "enlace": false,
+   "files": {
+    "Day1_and_Day2_ES.doc": 69120,
+    "Solutions_ES.rar": 197481
+   }
+  },
+  "2007": {
+   "enlace": false,
+   "files": {
+    "Day1_common_exam_ES(with_Sol).doc": 481280,
+    "Day2_ES(with_Sol).doc": 4779520
+   }
+  },
+  "2008": {
+   "enlace": false,
+   "files": {
+    "Day1_common_exam_ES.doc": 301056,
+    "Day2_ES.doc": 98304,
+    "Solutions_ES.rar": 187888
+   }
+  },
+  "2009": {
+   "enlace": false,
+   "files": {
+    "Day1_common_exam_ES.doc": 80896,
+    "Day2_ES.doc": 644608,
+    "Solutions_ES.pdf": 172371
+   }
+  },
+  "2010": {
+   "enlace": false,
+   "files": {
+    "Day1_common_exam_ES.doc": 86528,
+    "Day2_ES.doc": 86016,
+    "Solutions_ES.doc": 701440
+   }
+  },
+  "2011": {
+   "enlace": false,
+   "files": {
+    "Day1_common_exam_ES.doc": 64000,
+    "Day2_ES.doc": 114176,
+    "Solutions_ES.rar": 104193
+   }
+  },
+  "2012": {
+   "enlace": false,
+   "files": {
+    "Day1_common_exam_ES.docx": 32889,
+    "Day2_ES.docx": 57985,
+    "Solutions_ES.rar": 255812
+   }
+  },
+  "2013": {
+   "enlace": false,
+   "files": {
+    "Day1_common_exam_ES.doc": 224768,
+    "Day2_ES.pdf.doc": 245760,
+    "Solutions_ES.doc": 768000
+   }
+  },
+  "2014": {
+   "enlace": false,
+   "files": {
+    "Day1_common_exam_ES.doc": 81408,
+    "Day2_ES.pdf.doc": 201216,
+    "Solutions_ES.rar": 384078
+   }
+  },
+  "2015": {
+   "enlace": false,
+   "files": {
+    "Day1_common_exam_ES.doc": 232448,
+    "Day2_exam_ES.doc": 224768
+   }
+  },
+  "2017": {
+   "enlace": true,
+   "files": {
+    "Day1_common_exam_EN.pdf": 421424,
+    "Day1_common_exam_ES.pdf": 439730,
+    "Day2_10grade_EN.pdf": 378521,
+    "Day2_10grade_ES.pdf": 394808,
+    "Day2_11grade_EN.pdf": 361520,
+    "Day2_11grade_ES.pdf": 381667,
+    "Day2_12grade_EN.pdf": 495657,
+    "Day2_12grade_ES.pdf": 523567,
+    "Results_EN.pdf": 351917,
+    "Results_ES.pdf": 351581,
+    "Solutions_EN.pdf": 1076595,
+    "Solutions_ES.pdf": 1077370
+   }
+  },
+  "2018": {
+   "enlace": true,
+   "files": {
+    "Day1_common_exam_EN.pdf": 445199,
+    "Day1_common_exam_ES.pdf": 443886,
+    "Day2_10grade_EN.pdf": 406679,
+    "Day2_10grade_ES.pdf": 404323,
+    "Day2_11grade_EN.pdf": 417828,
+    "Day2_11grade_ES.pdf": 415167,
+    "Day2_12grade_EN.pdf": 499794,
+    "Day2_12grade_ES.pdf": 497786,
+    "Preparatory_Problems_EN.pdf": 1070199,
+    "Preparatory_Problems_ES.pdf": 1091577,
+    "Preparatory_Solutions_EN.pdf": 1008518,
+    "Preparatory_Solutions_ES.pdf": 1230778,
+    "Results_EN.pdf": 352806,
+    "Results_ES.pdf": 351362,
+    "Solutions_EN.pdf": 978877,
+    "Solutions_ES.pdf": 967323
+   }
+  },
+  "2019": {
+   "enlace": true,
+   "files": {
+    "Day1_common_exam_EN.pdf": 440397,
+    "Day1_common_exam_ES.pdf": 440807,
+    "Day2_10grade_EN.pdf": 430379,
+    "Day2_10grade_ES.pdf": 436166,
+    "Day2_11grade_EN.pdf": 420167,
+    "Day2_11grade_ES.pdf": 420554,
+    "Day2_12grade_EN.pdf": 499626,
+    "Day2_12grade_ES.pdf": 499417,
+    "Preparatory_Problems_EN.pdf": 1496256,
+    "Preparatory_Problems_ES.pdf": 1466778,
+    "Results_EN.pdf": 530933,
+    "Results_ES.pdf": 529923,
+    "Solutions_EN.pdf": 1053505,
+    "Solutions_ES.pdf": 1084468
+   }
+  },
+  "2020": {
+   "enlace": true,
+   "files": {
+    "Day1_common_exam_EN.pdf": 545028,
+    "Day1_common_exam_ES.pdf": 595984,
+    "Day2_10grade_EN.pdf": 470076,
+    "Day2_10grade_ES.pdf": 490299,
+    "Day2_11grade_EN.pdf": 445812,
+    "Day2_11grade_ES.pdf": 467576,
+    "Day2_12grade_EN.pdf": 670087,
+    "Day2_12grade_ES.pdf": 689048,
+    "Preparatory_Problems_EN.pdf": 2284274,
+    "Preparatory_Problems_ES.pdf": 2317045,
+    "Results_EN.pdf": 133119,
+    "Results_ES.pdf": 132716,
+    "Solutions_EN.pdf": 1329421,
+    "Solutions_ES.pdf": 1360282
+   }
+  },
+  "2022": {
+   "enlace": true,
+   "files": {
+    "Day1_common_exam_EN.pdf": 1230268,
+    "Day1_common_exam_ES.pdf": 595466,
+    "Day2_10grade_EN.pdf": 1143774,
+    "Day2_10grade_ES.pdf": 506075,
+    "Day2_11grade_EN.pdf": 1040726,
+    "Day2_11grade_ES.pdf": 454395,
+    "Day2_12grade_EN.pdf": 1160676,
+    "Day2_12grade_ES.pdf": 578118,
+    "Preparatory_Problems_EN.pdf": 1856819,
+    "Preparatory_Problems_ES.pdf": 1828305,
+    "Results_EN.pdf": 2242371,
+    "Results_ES.pdf": 2240982,
+    "Solutions_EN.pdf": 2434463,
+    "Solutions_ES.pdf": 1190767
+   }
+  },
+  "2023": {
+   "enlace": true,
+   "files": {
+    "Day1_10grade_EN.pdf": 621548,
+    "Day1_10grade_ES.pdf": 625249,
+    "Day1_11grade_EN.pdf": 656256,
+    "Day1_11grade_ES.pdf": 661555,
+    "Day1_12grade_EN.pdf": 619383,
+    "Day1_12grade_ES.pdf": 623341,
+    "Day2_10grade_EN.docx": 1037698,
+    "Day2_10grade_ES.pdf": 561627,
+    "Day2_11grade_EN.docx": 1288688,
+    "Day2_11grade_ES.pdf": 692332,
+    "Day2_12grade_EN.pdf": 865702,
+    "Day2_12grade_ES.pdf": 867334,
+    "Preparatory_Problems_EN.pdf": 2,
+    "Preparatory_Problems_ES.pdf": 2,
+    "Results_EN.pdf": 139805,
+    "Results_ES.pdf": 140260,
+    "Solutions_EN.pdf": 2337997,
+    "Solutions_ES.pdf": 2393619
+   }
+  },
+  "2024": {
+   "enlace": true,
+   "files": {
+    "Day1_10grade_EN.pdf": 802406,
+    "Day1_10grade_ES.pdf": 713394,
+    "Day1_11grade_EN.pdf": 802513,
+    "Day1_11grade_ES.pdf": 713150,
+    "Day1_12grade_EN.pdf": 875508,
+    "Day1_12grade_ES.pdf": 786386,
+    "Day2_10grade_EN.pdf": 766571,
+    "Day2_10grade_ES.pdf": 700199,
+    "Day2_11grade_EN.pdf": 897394,
+    "Day2_11grade_ES.pdf": 825061,
+    "Day2_12grade_EN.pdf": 1151330,
+    "Day2_12grade_ES.pdf": 1092704,
+    "Preparatory_Problems_EN.pdf": 9317063,
+    "Preparatory_Problems_ES.pdf": 2,
+    "Results_EN.pdf": 218119,
+    "Results_ES.pdf": 212932,
+    "Solutions_EN.pdf": 3335286,
+    "Solutions_ES.pdf": 2591872
+   }
+  },
+  "2025": {
+   "enlace": true,
+   "files": {
+    "Day1_10grade_EN.pdf": 971643,
+    "Day1_10grade_ES.pdf": 844474,
+    "Day1_11grade_EN.pdf": 955923,
+    "Day1_11grade_ES.pdf": 821291,
+    "Day1_12grade_EN.pdf": 999978,
+    "Day1_12grade_ES.pdf": 864014,
+    "Day2_10grade_EN.pdf": 893410,
+    "Day2_10grade_ES.pdf": 910091,
+    "Day2_11grade_EN.pdf": 909804,
+    "Day2_11grade_ES.pdf": 900267,
+    "Day2_12grade_EN.pdf": 1035779,
+    "Day2_12grade_ES.pdf": 1022285,
+    "Results_EN.pdf": 254045,
+    "Results_ES.pdf": 253437,
+    "Solutions_EN.pdf": 2870207,
+    "Solutions_ES.pdf": 2775005
+   }
+  },
+  "2026": {
+   "enlace": true,
+   "files": {
+    "Day1_10grade_EN.pdf": 780336,
+    "Day1_10grade_ES.pdf": 767071,
+    "Day1_11grade_EN.pdf": 833139,
+    "Day1_11grade_ES.pdf": 845155,
+    "Day1_12grade_EN.pdf": 947214,
+    "Day1_12grade_ES.pdf": 969447,
+    "Day2_10grade_EN.pdf": 762194,
+    "Day2_10grade_ES.pdf": 753781,
+    "Day2_11grade_EN.pdf": 804850,
+    "Day2_11grade_ES.pdf": 787707,
+    "Day2_12grade_EN.pdf": 845884,
+    "Day2_12grade_ES.pdf": 844580,
+    "Solutions_EN.pdf": 2815180,
+    "Solutions_ES.pdf": 3054168
+   }
+  }
+ }
+}
