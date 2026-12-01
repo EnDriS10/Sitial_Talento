@@ -186,8 +186,8 @@ async function renderCuadritoImage(origin, slug) {
   const cuadrito = await buildCuadrito(origin, slug);
   const nombre = cuadrito ? cuadrito.nombre : 'Sitial de Talentos Cubanos';
   const fontText = nombre + (cuadrito ? cuadrito.olimpiadas : '') + Object.values(MEDALLA_EMOJI).join('');
-  const [playfair, dmsans, fotoData] = await Promise.all([
-    loadGoogleFont('Playfair+Display', '700', fontText),
+  const [dmsansBold, dmsans, fotoData] = await Promise.all([
+    loadGoogleFont('DM+Sans', '700', fontText),
     loadGoogleFont('DM+Sans', '400', fontText),
     cuadrito && cuadrito.foto ? imgDataUri(imgurTam(cuadrito.foto, 'm')) : null,
   ]);
@@ -238,7 +238,7 @@ async function renderCuadritoImage(origin, slug) {
             justifyContent: 'center',
             fontSize: '72px',
             color: GOLD_LIGHT,
-            fontFamily: 'Playfair Display',
+            fontFamily: 'DM Sans',
           },
         },
         (nombre || '?').charAt(0)
@@ -282,7 +282,7 @@ async function renderCuadritoImage(origin, slug) {
           {
             style: {
               display: 'flex',
-              fontFamily: 'Playfair Display',
+              fontFamily: 'DM Sans',
               fontWeight: 700,
               fontSize: nombre.length > 28 ? '52px' : '64px',
               color: GOLD_LIGHT,
@@ -308,7 +308,7 @@ async function renderCuadritoImage(origin, slug) {
     height: 630,
     headers: IMG_HEADERS,
     fonts: [
-      { name: 'Playfair Display', data: playfair, weight: 700, style: 'normal' },
+      { name: 'DM Sans', data: dmsansBold, weight: 700, style: 'normal' },
       { name: 'DM Sans', data: dmsans, weight: 400, style: 'normal' },
     ],
   });
@@ -318,12 +318,12 @@ async function renderCuadritoImage(origin, slug) {
 // Tarjetas nuevas: equipo, perfil de honor (profesor/entrenador) y foto
 // ════════════════════════════════════════════════════════════════════
 async function cargarFuentes(texto) {
-  const [playfair, dmsans] = await Promise.all([
-    loadGoogleFont('Playfair+Display', '700', texto),
+  const [dmsansBold, dmsans] = await Promise.all([
+    loadGoogleFont('DM+Sans', '700', texto),
     loadGoogleFont('DM+Sans', '400', texto),
   ]);
   return [
-    { name: 'Playfair Display', data: playfair, weight: 700, style: 'normal' },
+    { name: 'DM Sans', data: dmsansBold, weight: 700, style: 'normal' },
     { name: 'DM Sans', data: dmsans, weight: 400, style: 'normal' },
   ];
 }
@@ -381,7 +381,7 @@ function circulo(dataUri, nombre, tam, anillo) {
         justifyContent: 'center',
         background: NAVY_MID,
         color: GOLD_LIGHT,
-        fontFamily: 'Playfair Display',
+        fontFamily: 'DM Sans',
         fontSize: `${Math.round(tam * 0.34)}px`,
       },
     },
@@ -441,7 +441,7 @@ async function renderEquipoImage(origin, ol, anio, sub) {
     { style: { display: 'flex', flexDirection: 'column', gap: '16px', width: '560px' } },
     h(
       'div',
-      { style: { display: 'flex', fontFamily: 'Playfair Display', fontWeight: 700, fontSize: eq.titulo.length > 12 ? '56px' : eq.titulo.length > 9 ? '72px' : '88px', color: GOLD_LIGHT, lineHeight: 1.05 } },
+      { style: { display: 'flex', fontFamily: 'DM Sans', fontWeight: 700, fontSize: eq.titulo.length > 12 ? '56px' : eq.titulo.length > 9 ? '72px' : '88px', color: GOLD_LIGHT, lineHeight: 1.05 } },
       eq.titulo
     ),
     h('div', { style: { display: 'flex', color: TEXT_MUTED, fontSize: '26px', lineHeight: 1.25 } }, recortar(eq.largo, 70)),
@@ -504,7 +504,7 @@ async function renderProfesorImage(origin, id) {
           : null,
         h(
           'div',
-          { style: { display: 'flex', fontFamily: 'Playfair Display', fontWeight: 700, fontSize: p.nombre.length > 26 ? '50px' : '62px', lineHeight: 1.1, color: GOLD_LIGHT } },
+          { style: { display: 'flex', fontFamily: 'DM Sans', fontWeight: 700, fontSize: p.nombre.length > 26 ? '50px' : '62px', lineHeight: 1.1, color: GOLD_LIGHT } },
           p.nombre
         ),
         p.subtitulo ? h('div', { style: { display: 'flex', color: TEXT_MUTED, fontSize: '24px', lineHeight: 1.25 } }, recortar(p.subtitulo, 110)) : null,
@@ -551,7 +551,7 @@ async function renderFotoImage(origin, nombre) {
           background: 'linear-gradient(to top, rgba(4,18,43,0.96) 0%, rgba(4,18,43,0) 100%)',
         },
       },
-      h('div', { style: { display: 'flex', fontFamily: 'Playfair Display', fontWeight: 700, fontSize: '68px', color: GOLD_LIGHT } }, titulo),
+      h('div', { style: { display: 'flex', fontFamily: 'DM Sans', fontWeight: 700, fontSize: '68px', color: GOLD_LIGHT } }, titulo),
       h('div', { style: { display: 'flex', fontSize: '30px', color: '#ffffff' } }, sub)
     )
   );
@@ -604,8 +604,8 @@ export default async function handler(request) {
     }
 
     const fontText = titulo + subtitulo + (fuente || '') + Object.values(TEMA_LABEL).join('');
-    const [playfair, dmsans] = await Promise.all([
-      loadGoogleFont('Playfair+Display', '700', fontText),
+    const [dmsansBold, dmsans] = await Promise.all([
+      loadGoogleFont('DM+Sans', '700', fontText),
       loadGoogleFont('DM+Sans', '400', fontText),
     ]);
 
@@ -682,7 +682,7 @@ export default async function handler(request) {
           {
             style: {
               display: 'flex',
-              fontFamily: 'Playfair Display',
+              fontFamily: 'DM Sans',
               fontWeight: 700,
               fontSize: titulo.length > 45 ? '54px' : '68px',
               lineHeight: 1.15,
@@ -703,7 +703,7 @@ export default async function handler(request) {
       height: 630,
       headers: IMG_HEADERS,
       fonts: [
-        { name: 'Playfair Display', data: playfair, weight: 700, style: 'normal' },
+        { name: 'DM Sans', data: dmsansBold, weight: 700, style: 'normal' },
         { name: 'DM Sans', data: dmsans, weight: 400, style: 'normal' },
       ],
     });

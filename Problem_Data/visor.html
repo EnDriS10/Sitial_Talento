@@ -61,7 +61,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
     :root {
         --navy: #04122b;
@@ -81,7 +81,7 @@
     html { height: 100%; }
     body {
         margin: 0; background: var(--bg); color: var(--text);
-        font-family: 'DM Sans', sans-serif;
+        font-family: var(--font-primary,'DM Sans',sans-serif);
         transition: background .25s ease, color .25s ease;
         min-height: 100vh;
         display: flex; flex-direction: column;
@@ -99,7 +99,7 @@
     .mp-crumb-home {
         display: flex; align-items: center; gap: 6px;
         background: none; border: none; cursor: pointer;
-        color: var(--gold-light); font-family: 'DM Sans', sans-serif;
+        color: var(--gold-light); font-family: var(--font-primary,'DM Sans',sans-serif);
         font-size: 14px; font-weight: 700; padding: 6px 8px 6px 4px;
         border-radius: 8px; transition: background .18s, color .18s;
         white-space: nowrap; flex-shrink: 0;
@@ -107,7 +107,7 @@
     .mp-crumb-home:hover { background: rgba(255,255,255,.1); }
     .mp-crumb-sep { color: rgba(255,255,255,.35); font-size: 14px; flex-shrink: 0; }
     .mp-crumb-current {
-        font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+        font-family: var(--font-primary,'DM Sans',sans-serif); font-size: 14px; font-weight: 500;
         color: rgba(255,255,255,.7); display: flex; align-items: center; gap: 6px;
         overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
@@ -135,17 +135,17 @@
     .pv-q-badge {
         display: inline-flex; align-items: center; gap: 6px;
         background: var(--navy); color: var(--gold-light);
-        font-size: 12px; font-weight: 800; letter-spacing: .3px;
+        font-size: 12px; font-weight: 700; letter-spacing: .3px;
         padding: 4px 12px; border-radius: 999px; margin-bottom: 12px;
     }
     [data-theme="dark"] .pv-q-badge { background: var(--gold); color: #1a1206; }
-    .pv-heading { font-family: 'Playfair Display', serif; font-weight: 900; font-size: 26px; margin: 0 0 6px; line-height: 1.25; }
+    .pv-heading { font-family: var(--font-display,'DM Sans',sans-serif); font-weight: 700; font-size: 26px; margin: 0 0 6px; line-height: 1.25; letter-spacing: var(--tracking-heading);}
     .pv-fuente { color: var(--text-muted); font-size: 13.5px; margin: 0 0 22px; }
 
     .pv-tabs { display: flex; gap: 8px; margin-bottom: 22px; border-bottom: 1px solid var(--border); }
     .pv-tab {
         background: none; border: none; cursor: pointer; padding: 10px 4px;
-        margin-right: 18px; font-family: 'DM Sans', sans-serif; font-size: 14.5px; font-weight: 700;
+        margin-right: 18px; font-family: var(--font-primary,'DM Sans',sans-serif); font-size: 14.5px; font-weight: 700;
         color: var(--text-muted); border-bottom: 2.5px solid transparent; transition: color .18s, border-color .18s;
     }
     .pv-tab:hover { color: var(--text); }
@@ -263,12 +263,11 @@
     .pv-articulo em { color: var(--text); }
 
     .pc-q-title {
-        font-family: 'Playfair Display', serif; font-weight: 700; font-size: 19px;
+        font-family: var(--font-display,'DM Sans',sans-serif); font-weight: 700; font-size: 19px;
         margin: 0 0 18px !important; padding-bottom: 12px; border-bottom: 1px solid var(--border);
-        display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-    }
+        display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; letter-spacing: var(--tracking-heading);}
     .pc-total-chip {
-        font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 700;
+        font-family: var(--font-primary,'DM Sans',sans-serif); font-size: 12px; font-weight: 700;
         color: var(--navy-text); background: rgba(201,162,39,.18);
         padding: 4px 12px; border-radius: 999px; white-space: nowrap;
     }
@@ -288,12 +287,12 @@
     }
     .pc-eq-inline sup, .pc-eq-inline sub { font-size: 75%; }
     .pc-eq-small { font-size: 13px; }
-    .pc-eq-label { font-family: 'DM Sans', sans-serif; font-size: 12px; color: var(--text-muted); }
+    .pc-eq-label { font-family: var(--font-primary,'DM Sans',sans-serif); font-size: 12px; color: var(--text-muted); }
     .pc-formula-inline { font-family: 'JetBrains Mono', monospace; font-size: 14px; }
 
     .pc-part { display: flex; gap: 10px; margin: 4px 0 16px; }
     .pc-part-label {
-        flex-shrink: 0; font-weight: 800; color: var(--navy-text); background: rgba(4,18,43,.06);
+        flex-shrink: 0; font-weight: 700; color: var(--navy-text); background: rgba(4,18,43,.06);
         border-radius: 7px; padding: 2px 9px; height: fit-content; font-size: 14px;
     }
     [data-theme="dark"] .pc-part-label { color: var(--gold-light); background: rgba(255,255,255,.08); }
@@ -339,10 +338,10 @@
     .pc-dotcross { display: flex; justify-content: center; margin: 10px 0; }
     .pc-dotcross svg { width: 260px; height: auto; }
     .pc-dc-atom-circle { fill: var(--card-bg); stroke: var(--text); stroke-width: 1.4; }
-    .pc-dc-atom-label { font-family: 'DM Sans', sans-serif; font-size: 22px; font-weight: 700; fill: var(--text); text-anchor: middle; }
+    .pc-dc-atom-label { font-family: var(--font-primary,'DM Sans',sans-serif); font-size: 22px; font-weight: 700; fill: var(--text); text-anchor: middle; }
     .pc-dc-dot { fill: var(--navy-text); }
     [data-theme="dark"] .pc-dc-dot { fill: var(--gold-light); }
-    .pc-dc-cross { font-size: 15px; font-weight: 800; fill: var(--red-soft); text-anchor: middle; }
+    .pc-dc-cross { font-size: 15px; font-weight: 700; fill: var(--red-soft); text-anchor: middle; }
 
     /* ── Estructuras químicas dibujadas por MolGraph (RDKit.js) ── */
     .pc-mol { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; }
@@ -355,7 +354,7 @@
        R³, R⁴, X, Y, Z, H "postizo", NC abreviado...) — mismo trazo
        visual que las de RDKit, para que no se note la diferencia. ── */
     .pc-skel-bond { stroke: var(--text); stroke-width: 2; stroke-linecap: round; }
-    .pc-skel-label { font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700; fill: var(--text); }
+    .pc-skel-label { font-family: var(--font-primary,'DM Sans',sans-serif); font-size: 15px; font-weight: 700; fill: var(--text); }
 
     /* ── Esquemas de síntesis / reacción (flechas con reactivos) ──
        Cada .pc-scheme-row es un flujo de pasos (molécula → flecha →
@@ -388,9 +387,8 @@
     .pc-scheme-unknown {
         display: inline-flex; align-items: center; justify-content: center;
         width: 34px; height: 34px; border: 2px dashed var(--border);
-        border-radius: 8px; font-family: 'Playfair Display', serif;
-        font-weight: 900; font-size: 17px; color: var(--navy-text);
-    }
+        border-radius: 8px; font-family: var(--font-display,'DM Sans',sans-serif);
+        font-weight: 700; font-size: 17px; color: var(--navy-text); letter-spacing: var(--tracking-heading);}
     [data-theme="dark"] .pc-scheme-unknown { color: var(--gold-light); }
     .pc-scheme-plus { font-size: 16px; font-weight: 700; color: var(--text-muted); padding: 0 2px; flex-shrink: 0; }
     .pc-scheme-arrow { display: flex; flex-direction: column; align-items: center; min-width: 72px; flex-shrink: 0; }
@@ -525,9 +523,9 @@
     .pc-skel-wedge { fill: var(--text); stroke: none; }
     .pc-skel-hash { stroke-width: 1.8; }
     .pc-skel-bg { fill: var(--card-bg); }
-    .pc-skel-label { font-family: 'DM Sans', sans-serif; font-size: 14.5px; font-weight: 700; fill: var(--text); text-anchor: middle; }
-    .pc-skel-charge { font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 800; fill: var(--red-soft); text-anchor: middle; }
-    .pc-skel-star { font-size: 17px; font-weight: 800; fill: var(--red-soft); text-anchor: middle; }
+    .pc-skel-label { font-family: var(--font-primary,'DM Sans',sans-serif); font-size: 14.5px; font-weight: 700; fill: var(--text); text-anchor: middle; }
+    .pc-skel-charge { font-family: var(--font-primary,'DM Sans',sans-serif); font-size: 11px; font-weight: 700; fill: var(--red-soft); text-anchor: middle; }
+    .pc-skel-star { font-size: 17px; font-weight: 700; fill: var(--red-soft); text-anchor: middle; }
     .pc-mol-missing { font-size: 11px; color: var(--red-soft); font-style: italic; }
 
     .pc-compounds { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0 18px; }
@@ -611,6 +609,7 @@
     .pv-title-row .mp-icon-btn { flex-shrink: 0; }
 </style>
 
+<link rel="stylesheet" href="../Assets/UI/typography.css">
 <link rel="stylesheet" href="../Assets/UI/modern-ui.css">
 </head>
 <body>

@@ -130,7 +130,7 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
     <style>
         :root {
             --navy: #04122b;
@@ -258,7 +258,7 @@
         * { box-sizing: border-box; margin: 0; padding: 0; }
         html { height: 100%; }
         body {
-            font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text);
+            font-family: var(--font-primary,'DM Sans',sans-serif); background: var(--bg); color: var(--text);
             min-height: 100vh; transition: background .3s, color .3s;
             /* Pie de página "sticky": siempre pegado abajo del viewport, sin
                importar cuánto contenido tenga la sección activa (antes, en
@@ -410,9 +410,9 @@
             opacity: .8;
         }
         .el-symbol {
-            font-family: 'Playfair Display', serif;
+            font-family: var(--font-display,'DM Sans',sans-serif);
             font-size: 32px;
-            font-weight: 900;
+            font-weight: 700;
             line-height: 1;
             letter-spacing: -1px;
             margin-top: 4px;
@@ -451,7 +451,7 @@
 
         /* "DE" separator */
         .el-de {
-            font-family: 'Playfair Display', serif;
+            font-family: var(--font-display,'DM Sans',sans-serif);
             font-size: 13px;
             font-weight: 700;
             color: rgba(255,255,255,.25);
@@ -466,7 +466,7 @@
         .periodic-subtitle {
             font-size: 14px;
             color: rgba(255,255,255,.5);
-            font-weight: 300;
+            font-weight: 400;
             letter-spacing: .5px;
             margin-bottom: 0;
         }
@@ -483,10 +483,9 @@
         }
         .stat { text-align: center; }
         .stat-num {
-            font-family: 'Playfair Display', serif;
+            font-family: var(--font-display,'DM Sans',sans-serif);
             font-size: 30px; font-weight: 700;
-            color: var(--gold-light);
-        }
+            color: var(--gold-light); letter-spacing: var(--tracking-heading);}
         .stat-label {
             font-size: 11px;
             text-transform: uppercase;
@@ -525,7 +524,7 @@
 
         /* NAV */
         nav { background: var(--navy-mid); display: flex; justify-content: center; align-items: center; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(255,255,255,.07); }
-        nav button { background: none; border: none; cursor: pointer; color: rgba(255,255,255,.6); padding: 16px 28px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; position: relative; transition: color .2s; }
+        nav button { background: none; border: none; cursor: pointer; color: rgba(255,255,255,.6); padding: 16px 28px; font-family: var(--font-primary,'DM Sans',sans-serif); font-size: 14px; font-weight: 500; position: relative; transition: color .2s; }
         nav button::after { content: ''; position: absolute; bottom: 0; left: 50%; right: 50%; height: 2px; background: var(--gold-light); transition: left .25s, right .25s; }
         nav button:hover { color: #fff; }
         nav button.activo { color: #fff; }
@@ -534,7 +533,7 @@
         /* LAYOUT */
         .contenedor { max-width: 1100px; margin: 0 auto; padding: 40px 20px 80px; flex: 1 0 auto; width: 100%; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-        .section-title { font-family: 'Playfair Display', serif; font-size: clamp(1.55rem, 3vw, 2rem); font-weight: 700; color: var(--navy-text); margin-bottom: 6px; letter-spacing: -.2px; line-height: 1.2; }
+        .section-title { font-family: var(--font-display,'DM Sans',sans-serif); font-size: clamp(1.55rem, 3vw, 2rem); font-weight: 700; color: var(--navy-text); margin-bottom: 6px; letter-spacing: -.2px; line-height: 1.2; }
         .section-sub { font-size: var(--font-base); color: var(--text-muted); margin-bottom: 32px; max-width: 68ch; line-height: 1.65; }
 
         /* CARDS */
@@ -544,7 +543,7 @@
         .tarjeta:active { transform: scale(.97); }
         .tarjeta-avatar { width: 88px; height: 88px; border-radius: 50%; margin: 0 auto 14px; overflow: hidden; border: 3px solid var(--border); background: #e8ecf5; display: flex; align-items: center; justify-content: center; position: relative; }
         .tarjeta-avatar img { width: 100%; height: 100%; object-fit: cover; }
-        .avatar-initials { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: var(--navy-light); }
+        .avatar-initials { font-family: var(--font-display,'DM Sans',sans-serif); font-size: 26px; font-weight: 700; color: var(--navy-light); letter-spacing: var(--tracking-heading);}
         .tarjeta h3 { font-size: 15px; font-weight: 600; color: var(--navy-text); margin-bottom: 4px; }
         .tarjeta-years { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
         .medallas-tarjeta { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
@@ -569,8 +568,8 @@
         #tarjeta-modal-avatar-wrap.tiene-foto { cursor: zoom-in; }
         #tarjeta-modal-avatar-wrap.tiene-foto:hover { transform: scale(1.05); box-shadow: 0 10px 30px rgba(201,162,39,.45); }
         #tarjeta-modal-avatar-wrap img { width: 100%; height: 100%; object-fit: cover; }
-        .modal-avatar-initials-big { font-family: 'Playfair Display', serif; font-size: 42px; font-weight: 700; color: var(--navy-light); }
-        #tarjeta-modal-nombre { font-family: 'Playfair Display', serif; font-size: 21px; font-weight: 700; color: var(--navy-text); margin-bottom: 5px; line-height: 1.2; }
+        .modal-avatar-initials-big { font-family: var(--font-display,'DM Sans',sans-serif); font-size: 42px; font-weight: 700; color: var(--navy-light); letter-spacing: var(--tracking-heading);}
+        #tarjeta-modal-nombre { font-family: var(--font-display,'DM Sans',sans-serif); font-size: 21px; font-weight: 700; color: var(--navy-text); margin-bottom: 5px; line-height: 1.2; letter-spacing: var(--tracking-heading);}
         #tarjeta-modal-subtitulo { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
         .tarjeta-modal-divider { width: 44px; height: 3px; background: var(--gold); border-radius: 2px; margin: 0 auto 20px; }
         #tarjeta-modal-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
@@ -611,18 +610,18 @@
 
         /* FILTROS */
         .filtros-sitial { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; align-items: center; }
-        .filtro-btn { padding: 7px 16px; border-radius: 20px; border: 1.5px solid var(--border); background: white; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; color: var(--text-muted); transition: all .2s; }
+        .filtro-btn { padding: 7px 16px; border-radius: 20px; border: 1.5px solid var(--border); background: white; cursor: pointer; font-family: var(--font-primary,'DM Sans',sans-serif); font-size: 13px; font-weight: 500; color: var(--text-muted); transition: all .2s; }
         .filtro-btn:hover { border-color: var(--navy-light); color: var(--navy-text); }
         .filtro-btn.activo { background: var(--navy); color: white; border-color: var(--navy); }
         .filtro-btn:disabled { display: none; }
-        .search-input { margin-left: auto; padding: 8px 14px; border-radius: 20px; border: 1.5px solid var(--border); font-family: 'DM Sans', sans-serif; font-size: 13px; outline: none; width: 200px; transition: border-color .2s; }
+        .search-input { margin-left: auto; padding: 8px 14px; border-radius: 20px; border: 1.5px solid var(--border); font-family: var(--font-primary,'DM Sans',sans-serif); font-size: 13px; outline: none; width: 200px; transition: border-color .2s; }
         .search-input:focus { border-color: var(--accent); }
 
         /* ── Filtro por provincia (Sitial de Honor) — pequeño, opcional, junto a Buscar ── */
         .prov-filter-wrap { display: inline-flex; align-items: center; gap: 6px; }
         .prov-filter-select {
             padding: 8px 12px; border-radius: 20px; border: 1.5px solid var(--border);
-            font-family: 'DM Sans', sans-serif; font-size: 12.5px; outline: none;
+            font-family: var(--font-primary,'DM Sans',sans-serif); font-size: 12.5px; outline: none;
             max-width: 180px; background: var(--card-bg, #fff); color: inherit;
             cursor: pointer; transition: border-color .2s;
         }
@@ -638,11 +637,11 @@
         /* TABLA */
         .controles-evento { display: flex; gap: 14px; margin-bottom: 24px; align-items: center; flex-wrap: wrap; }
         .controles-evento label { font-size: 13px; font-weight: 500; color: var(--text-muted); }
-        .custom-select { padding: 10px 16px; font-family: 'DM Sans', sans-serif; font-size: 14px; border: 1.5px solid var(--border); border-radius: 8px; background: white; color: var(--text); cursor: pointer; outline: none; transition: border-color .2s; }
+        .custom-select { padding: 10px 16px; font-family: var(--font-primary,'DM Sans',sans-serif); font-size: 14px; border: 1.5px solid var(--border); border-radius: 8px; background: white; color: var(--text); cursor: pointer; outline: none; transition: border-color .2s; }
         .custom-select:focus { border-color: var(--accent); }
         .sort-controls { display: flex; gap: 8px; margin-left: auto; align-items: center; }
         .sort-label { font-size: 12px; color: var(--text-muted); }
-        .sort-btn { padding: 7px 14px; border-radius: 8px; border: 1.5px solid var(--border); background: white; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500; color: var(--text-muted); display: flex; align-items: center; gap: 4px; transition: all .2s; }
+        .sort-btn { padding: 7px 14px; border-radius: 8px; border: 1.5px solid var(--border); background: white; cursor: pointer; font-family: var(--font-primary,'DM Sans',sans-serif); font-size: 12px; font-weight: 500; color: var(--text-muted); display: flex; align-items: center; gap: 4px; transition: all .2s; }
         .sort-btn:hover { border-color: var(--navy-light); color: var(--navy-text); }
         .sort-btn.activo { background: var(--navy); color: white; border-color: var(--navy); }
         .tabla-wrapper { background: white; border-radius: var(--radius); border: 1px solid var(--border); overflow-x: auto; -webkit-overflow-scrolling: touch; box-shadow: 0 2px 16px rgba(4,18,43,.07); position: relative; }
@@ -703,12 +702,12 @@
         @keyframes provPop { from { opacity:0; transform:scale(.84) translateY(3px); } to { opacity:1; transform:scale(1) translateY(0); } }
         .tabla-avatar { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; background: #e8ecf5; border: 2px solid var(--border); display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; margin-right: 10px; flex-shrink: 0; }
         .tabla-avatar img { width: 100%; height: 100%; object-fit: cover; }
-        .tabla-avatar-initials { font-family: 'Playfair Display', serif; font-size: 12px; font-weight: 700; color: var(--navy-light); }
+        .tabla-avatar-initials { font-family: var(--font-display,'DM Sans',sans-serif); font-size: 12px; font-weight: 700; color: var(--navy-light); }
         .estudiante-cell { display: flex; align-items: center; }
 
         /* VER MÁS */
         .ver-mas-wrap { text-align: center; margin-top: 28px; }
-        .ver-mas-btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 32px; background: var(--navy); color: #fff; border: none; border-radius: 24px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .2s, transform .15s; }
+        .ver-mas-btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 32px; background: var(--navy); color: #fff; border: none; border-radius: 24px; font-family: var(--font-primary,'DM Sans',sans-serif); font-size: 14px; font-weight: 600; cursor: pointer; transition: background .2s, transform .15s; }
         .ver-mas-btn:hover { background: var(--navy-light); transform: translateY(-2px); }
         .ver-mas-count { background: rgba(255,255,255,.18); border-radius: 12px; padding: 2px 8px; font-size: 12px; }
 
@@ -831,7 +830,7 @@
         .cnq-gate-card:active { transform: scale(.97); }
         .cnq-gate-icon { font-size: 52px; display: block; margin-bottom: 18px; line-height: 1; filter: drop-shadow(0 4px 10px rgba(4,18,43,.12)); transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
         .cnq-gate-card:hover .cnq-gate-icon { transform: scale(1.1) translateY(-4px); }
-        .cnq-gate-card h3 { font-family: 'Playfair Display', serif; font-size: 1.25rem; font-weight: 700; color: var(--navy-text); margin-bottom: 10px; }
+        .cnq-gate-card h3 { font-family: var(--font-display,'DM Sans',sans-serif); font-size: 1.25rem; font-weight: 700; color: var(--navy-text); margin-bottom: 10px; letter-spacing: var(--tracking-heading);}
         .cnq-gate-card p { font-size: 13.5px; color: var(--text-muted); line-height: 1.6; }
 
         /* ═══ ESTADÍSTICAS POR PROVINCIAS ═══ */
@@ -870,7 +869,7 @@
             background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius);
             padding: 24px 20px 18px; margin-bottom: 24px; box-shadow: 0 2px 14px rgba(4,18,43,.06);
         }
-        .stats-chart-card h4 { font-family: 'Playfair Display', serif; font-size: 1.08rem; color: var(--navy-text); margin-bottom: 4px; }
+        .stats-chart-card h4 { font-family: var(--font-display,'DM Sans',sans-serif); font-size: 1.08rem; color: var(--navy-text); margin-bottom: 4px; letter-spacing: var(--tracking-heading);}
         .stats-nota { font-size: 12.5px; color: var(--text-muted); margin-bottom: 14px; }
         .stats-nota-años { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; font-style: italic; }
 
@@ -915,7 +914,7 @@
             display: flex; align-items: center; justify-content: space-between;
             padding: 14px 16px; flex-shrink: 0;
         }
-        .chart-zoom-title { color: #fff; font-weight: 700; font-size: 14px; font-family: 'Playfair Display', serif; }
+        .chart-zoom-title { color: #fff; font-weight: 700; font-size: 14px; font-family: var(--font-display,'DM Sans',sans-serif); }
         .chart-zoom-close {
             width: 36px; height: 36px; border-radius: 50%; border: none;
             background: rgba(255,255,255,.12); color: #fff; font-size: 17px; cursor: pointer;
@@ -1004,7 +1003,7 @@
             border: 1.5px solid var(--border);
             background: var(--card-bg);
             color: var(--text);
-            font-family: 'DM Sans', sans-serif;
+            font-family: var(--font-primary,'DM Sans',sans-serif);
             font-size: 13px;
             font-weight: 500;
             cursor: pointer;
@@ -1031,6 +1030,37 @@
         .cnq-pdf-hint { padding: 12px 20px; font-size: 13px; color: var(--text-muted); line-height: 1.5; }
         .cnq-pdf-hint a { color: var(--accent); font-weight: 600; text-decoration: none; }
         .cnq-pdf-hint a:hover { text-decoration: underline; }
+        /* ── Contador y buscador de ediciones del Nacional ── */
+        .cnq-contador { margin-bottom: 14px; font-size: 14px; color: var(--text-muted); }
+        .cnq-contador strong { color: var(--navy-text); font-weight: 700; }
+        .cnq-contador-vis { color: var(--accent); font-weight: 500; }
+        .cnq-filtro { display: flex; flex-direction: column; gap: 12px; padding: 12px 16px; margin-bottom: 18px;
+            background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius);
+            width: fit-content; max-width: 100%; }
+        .cnq-filtro:empty { display: none; }
+        .cnq-filtro-fila { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .cnq-filtro-label { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .8px; }
+        .cnq-filtro-sep { width: 1px; height: 22px; background: var(--border); margin: 0 4px; }
+        .cnq-year-navigator { display: inline-flex; align-items: center; border: 1.5px solid var(--border); border-radius: 20px; overflow: hidden; background: var(--card-bg); }
+        .cnq-year-nav-btn { background: none; border: none; cursor: pointer; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+            font-size: 10px; color: var(--text-muted); transition: background .18s, color .18s; }
+        .cnq-year-nav-btn:hover { background: var(--bg); color: var(--navy-text); }
+        #cnq-año-input, .cnq-rango-input { width: 52px; border: none; outline: none; text-align: center; padding: 4px 0; background: transparent;
+            font-family: var(--font-primary,'DM Sans',sans-serif); font-size: 13px; font-weight: 600; color: var(--navy-text); }
+        .cnq-rango-input { width: 64px; padding: 5px 0; border: 1.5px solid var(--border); border-radius: 20px; }
+        .cnq-rango-input:focus { border-color: var(--navy-light); }
+        #cnq-año-input::placeholder, .cnq-rango-input::placeholder { color: var(--text-muted); font-weight: 400; }
+        .cnq-input-error { color: #c0392b !important; }
+        .cnq-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+        .cnq-chip { padding: 5px 14px; border-radius: 20px; border: 1.5px solid var(--border); background: var(--card-bg); cursor: pointer;
+            font-family: var(--font-primary,'DM Sans',sans-serif); font-size: 13px; font-weight: 500; color: var(--text-muted); transition: all .2s; }
+        .cnq-chip:hover { border-color: var(--navy-light); color: var(--navy-text); }
+        .cnq-chip.activo { background: var(--navy); color: var(--bg); border-color: var(--navy); }
+        .cnq-años-fila { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; flex-wrap: wrap; }
+        .cnq-años-scroll { display: flex; gap: 8px; overflow-x: auto; position: relative; flex: 1 1 260px; min-width: 0; padding: 2px 2px 6px; scrollbar-width: thin; }
+        .cnq-años-scroll .filtro-btn { flex: 0 0 auto; }
+        .cnq-gate-count { display: inline-block; margin-top: 10px; font-size: 12px; font-weight: 600; color: var(--accent); }
+        .cnq-gate-count:empty { display: none; }
         .cnq-not-available {
             padding: 48px 24px;
             text-align: center;
@@ -1102,7 +1132,7 @@
 
         /* Links section */
         .contacto-enlaces-title {
-            font-family: 'Playfair Display', serif;
+            font-family: var(--font-display,'DM Sans',sans-serif);
             font-size: 15px; font-weight: 700;
             color: var(--navy-text);
             margin-bottom: 12px;
@@ -1134,7 +1164,7 @@
 
         /* Collaborators grid in modal */
         .contacto-colab-title {
-            font-family: 'Playfair Display', serif;
+            font-family: var(--font-display,'DM Sans',sans-serif);
             font-size: 15px; font-weight: 700;
             color: var(--navy-text);
             margin-top: 24px;
@@ -1194,11 +1224,11 @@
         .honor-card:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(4,18,43,.14); }
         .honor-avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--navy); display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 2.5px solid var(--gold); overflow: hidden; }
         .honor-avatar img { width: 100%; height: 100%; object-fit: cover; }
-        .honor-initials { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; color: var(--gold-light); }
+        .honor-initials { font-family: var(--font-display,'DM Sans',sans-serif); font-size: 17px; font-weight: 700; color: var(--gold-light); letter-spacing: var(--tracking-heading);}
         .honor-info h3 { font-size: 13px; font-weight: 600; color: var(--navy-text); margin-bottom: 3px; line-height: 1.3; }
         .honor-role { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .8px; color: var(--gold); margin-bottom: 5px; }
         .honor-desc { font-size: 12px; color: var(--text-muted); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-        .honor-años { font-size: 11px; font-weight: 600; color: var(--accent); margin-bottom: 5px; font-family: 'Playfair Display', serif; letter-spacing: .3px; }
+        .honor-años { font-size: 11px; font-weight: 600; color: var(--accent); margin-bottom: 5px; font-family: var(--font-display,'DM Sans',sans-serif); letter-spacing: .3px; }
 
         /* ═══════════════════════════════════════════
            HONOR GATEWAY — minimalista y moderno
@@ -1256,9 +1286,9 @@
         /* Content */
         .honor-gate-content { position: relative; z-index: 1; }
         .honor-gate-content h2 {
-            font-family: 'Playfair Display', serif;
+            font-family: var(--font-display,'DM Sans',sans-serif);
             font-size: clamp(18px, 2.2vw, 23px);
-            font-weight: 800;
+            font-weight: 700;
             line-height: 1.2;
             margin-bottom: 10px;
             letter-spacing: -.2px;
@@ -1317,7 +1347,7 @@
             border-radius: 10px;
             color: white;
             padding: 9px 18px;
-            font-family: 'DM Sans', sans-serif;
+            font-family: var(--font-primary,'DM Sans',sans-serif);
             font-size: 13px;
             font-weight: 600;
             cursor: pointer;
@@ -1329,11 +1359,10 @@
         }
         .honor-back-btn:hover { background: var(--navy-light); transform: translateX(-3px); }
         .honor-back-header h3 {
-            font-family: 'Playfair Display', serif;
+            font-family: var(--font-display,'DM Sans',sans-serif);
             font-size: 20px;
             font-weight: 700;
-            color: var(--navy-text);
-        }
+            color: var(--navy-text); letter-spacing: var(--tracking-heading);}
         .honor-back-header .honor-cat-badge {
             font-size: 11px;
             font-weight: 700;
@@ -1372,9 +1401,9 @@
         /* MODAL FULL SCREEN */
         #modal-overlay { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 1000; flex-direction: column; overflow: hidden; }
         #modal-topbar { background: var(--navy); display: flex; align-items: center; gap: 14px; padding: 14px 20px; flex-shrink: 0; }
-        #modal-back-btn { background: rgba(255,255,255,.12); border: none; border-radius: 8px; color: #fff; padding: 8px 16px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: background .2s; }
+        #modal-back-btn { background: rgba(255,255,255,.12); border: none; border-radius: 8px; color: #fff; padding: 8px 16px; font-family: var(--font-primary,'DM Sans',sans-serif); font-size: 14px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: background .2s; }
         #modal-back-btn:hover { background: rgba(255,255,255,.22); }
-        #modal-topbar-title { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 700; color: rgba(255,255,255,.8); }
+        #modal-topbar-title { font-family: var(--font-display,'DM Sans',sans-serif); font-size: 16px; font-weight: 700; color: rgba(255,255,255,.8); letter-spacing: var(--tracking-heading);}
         #modal-share-btn { margin-left: auto; background: rgba(255,255,255,.12); border: none; border-radius: 50%; width: 36px; height: 36px; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .2s, transform .2s; flex-shrink: 0; }
         #modal-share-btn:hover { background: rgba(255,255,255,.22); transform: scale(1.08); }
         #modal-share-btn svg { width: 17px; height: 17px; }
@@ -1474,14 +1503,13 @@
         }
         .info-noticia h4 {
             margin: 0 0 8px 0;
-            font-family: 'Playfair Display', serif;
+            font-family: var(--font-display,'DM Sans',sans-serif);
             color: var(--navy-text);
             font-size: clamp(1.1rem, 2.5vw, 1.5rem);
             line-height: 1.35;
             overflow-wrap: break-word;
             word-wrap: break-word;
-            transition: color .25s ease;
-        }
+            transition: color .25s ease; letter-spacing: var(--tracking-heading);}
         .noticia-full:hover .info-noticia h4 { color: var(--accent); }
         @media (max-width: 600px) {
             .noticia-full { flex-direction: column; border-left: none; border-top: 4px solid var(--accent); }
@@ -1583,7 +1611,7 @@
         .proximamente p { max-width: 480px; margin: 0 auto 8px; color: var(--text-muted); font-size: 14.5px; line-height: 1.6; }
         .proximamente-contrib a { color: var(--accent); font-weight: 600; }
         .subtitulo-seccion {
-            font-family: 'Playfair Display', serif;
+            font-family: var(--font-display,'DM Sans',sans-serif);
             font-size: clamp(1.1rem, 2.2vw, 1.35rem);
             color: var(--navy-text);
             margin-bottom: 8px;
@@ -1591,7 +1619,7 @@
             letter-spacing: -.1px;
         }
         .titulo-seccion {
-            font-family: 'Playfair Display', serif;
+            font-family: var(--font-display,'DM Sans',sans-serif);
             font-size: clamp(1.55rem, 3vw, 2rem);
             font-weight: 700;
             color: var(--navy-text);
@@ -1624,7 +1652,7 @@
             border: none;
             cursor: pointer;
             color: var(--gold-light);
-            font-family: 'DM Sans', sans-serif;
+            font-family: var(--font-primary,'DM Sans',sans-serif);
             font-size: 13px;
             font-weight: 700;
             padding: 6px 8px 6px 4px;
@@ -1650,7 +1678,7 @@
             font-size: 13px;
             font-weight: 500;
             color: rgba(255,255,255,.65);
-            font-family: 'DM Sans', sans-serif;
+            font-family: var(--font-primary,'DM Sans',sans-serif);
             letter-spacing: .1px;
             flex: 1;
             overflow: hidden;
@@ -1677,7 +1705,7 @@
             border-radius: 8px;
             border: none;
             background: rgba(255,255,255,.12);
-            font-family: 'DM Sans', sans-serif;
+            font-family: var(--font-primary,'DM Sans',sans-serif);
             font-size: 13px;
             font-weight: 600;
             color: #fff;
@@ -1748,13 +1776,13 @@
             pointer-events: auto;
         }
         .menu-header { padding: 18px 24px 14px; border-bottom: 1px solid rgba(255,255,255,.1); }
-        .menu-logo { font-family: 'Playfair Display', serif; font-size: 13px; font-weight: 700; color: var(--gold-light); line-height: 1.35; }
+        .menu-logo { font-family: var(--font-display,'DM Sans',sans-serif); font-size: 13px; font-weight: 700; color: var(--gold-light); line-height: 1.35; }
         .menu-logo-sub { font-size: 10px; color: rgba(255,255,255,.35); margin-top: 2px; }
         .menu-item {
             background: none; border: none; cursor: pointer;
             color: rgba(255,255,255,.68);
             padding: 14px 24px;
-            font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+            font-family: var(--font-primary,'DM Sans',sans-serif); font-size: 14px; font-weight: 500;
             text-align: left; width: 100%;
             display: flex; align-items: center; gap: 13px;
             transition: background .18s, color .18s;
@@ -1788,7 +1816,7 @@
         .inicio-card:hover { transform: translateY(-6px) scale(1.01); box-shadow: 0 16px 38px rgba(4,18,43,.14); border-color: var(--gold); }
         .inicio-card:active { transform: scale(.97); }
         .inicio-card-icon { font-size: 42px; margin-bottom: 16px; display: block; }
-        .inicio-card h3 { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; color: var(--navy-text); margin-bottom: 8px; line-height: 1.25; }
+        .inicio-card h3 { font-family: var(--font-display,'DM Sans',sans-serif); font-size: 17px; font-weight: 700; color: var(--navy-text); margin-bottom: 8px; line-height: 1.25; letter-spacing: var(--tracking-heading);}
         .inicio-card p { font-size: 13px; color: var(--text-muted); line-height: 1.62; }
         .inicio-footer-links { display: flex; justify-content: center; gap: 40px; padding: 32px 0 8px; border-top: 1px solid var(--border); flex-wrap: wrap; }
         .inicio-footer-links a { color: var(--accent); text-decoration: none; font-size: 14px; font-weight: 600; transition: opacity .2s; }
@@ -1806,7 +1834,7 @@
         .filtro-año-btn {
             padding: 6px 15px; border-radius: 20px; border: 1.5px solid var(--border);
             background: white; cursor: pointer;
-            font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+            font-family: var(--font-primary,'DM Sans',sans-serif); font-size: 13px; font-weight: 500;
             color: var(--text-muted); transition: all .2s;
         }
         .filtro-año-btn:hover { border-color: var(--navy-light); color: var(--navy-text); }
@@ -1826,7 +1854,7 @@
         .year-nav-btn:hover { background: var(--bg); color: var(--navy-text); }
         #año-input {
             width: 52px; border: none; outline: none; text-align: center;
-            font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+            font-family: var(--font-primary,'DM Sans',sans-serif); font-size: 13px; font-weight: 600;
             color: var(--navy-text); padding: 4px 0; background: transparent;
         }
         #año-input::placeholder { color: var(--text-muted); font-weight: 400; }
@@ -1874,12 +1902,11 @@
             justify-content: center; margin-bottom: 20px; flex-wrap: wrap;
         }
         .icho-cd-title {
-            font-family: 'Playfair Display', serif;
-            font-size: 24px; font-weight: 900;
+            font-family: var(--font-display,'DM Sans',sans-serif);
+            font-size: 24px; font-weight: 700;
             background: linear-gradient(90deg, #3b6ef0 0%, #22c065 40%, #f77b24 70%, #9b59d6 100%);
             -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
+            background-clip: text; letter-spacing: var(--tracking-heading);}
         .icho-cd-location {
             font-size: 13px; color: var(--text-muted); font-weight: 400;
         }
@@ -1904,10 +1931,9 @@
         }
         .icho-cd-num {
             display: block;
-            font-family: 'Playfair Display', serif;
+            font-family: var(--font-display,'DM Sans',sans-serif);
             font-size: 38px; font-weight: 700;
-            line-height: 1; margin-bottom: 6px;
-        }
+            line-height: 1; margin-bottom: 6px; letter-spacing: var(--tracking-heading);}
         .icho-cd-unit {
             display: block;
             font-size: 9px; font-weight: 700;
@@ -1931,13 +1957,12 @@
             padding: 6px 0 2px;
         }
         .icho-cd-finished {
-            font-family: 'Playfair Display', serif;
-            font-size: 21px; font-weight: 800;
+            font-family: var(--font-display,'DM Sans',sans-serif);
+            font-size: 21px; font-weight: 700;
             color: var(--navy-text);
             text-align: center;
             margin-bottom: 10px;
-            display: flex; align-items: center; justify-content: center; gap: 8px;
-        }
+            display: flex; align-items: center; justify-content: center; gap: 8px; letter-spacing: var(--tracking-heading);}
         .icho-cd-closing {
             display: inline-flex; align-items: center; gap: 6px;
             text-align: center;
@@ -2195,11 +2220,10 @@
             margin-bottom: 6px;
         }
         .en-numeros-title {
-            font-family: 'Playfair Display', serif;
-            font-size: 24px; font-weight: 900;
+            font-family: var(--font-display,'DM Sans',sans-serif);
+            font-size: 24px; font-weight: 700;
             color: var(--navy-text);
-            line-height: 1.1;
-        }
+            line-height: 1.1; letter-spacing: var(--tracking-heading);}
         .en-numeros-title em {
             font-style: normal;
             color: var(--accent);
@@ -2223,8 +2247,8 @@
             background: var(--border);
         }
         .en-numeros-num {
-            font-family: 'Playfair Display', serif;
-            font-size: 44px; font-weight: 900;
+            font-family: var(--font-display,'DM Sans',sans-serif);
+            font-size: 44px; font-weight: 700;
             line-height: 1;
             display: block;
             letter-spacing: -1px;
@@ -2250,6 +2274,7 @@
             .en-numeros-title { font-size: 20px; }
         }
     </style>
+<link rel="stylesheet" href="Assets/UI/typography.css">
 <link rel="stylesheet" href="Assets/UI/modern-ui.css">
 </head>
 <body>
@@ -2598,6 +2623,7 @@
                     <span class="cnq-gate-icon">📄</span>
                     <h3 id="cnq-btn-concurso-title" data-i18n="cnq.btn.concurso">Concurso Nacional</h3>
                     <p id="cnq-btn-concurso-desc" data-i18n="cnq.btn.concurso.desc">Exámenes, soluciones y resultados oficiales por edición</p>
+                    <span class="cnq-gate-count" id="cnq-gate-count"></span>
                 </div>
                 <div class="cnq-gate-card" id="cnq-btn-estadisticas" onclick="mostrarSubseccionCNQ('estadisticas')">
                     <span class="cnq-gate-icon">📊</span>
@@ -2666,10 +2692,16 @@
                 <h3 id="cnq-concurso-view-title" data-i18n="cnq.concurso.title">Concurso Nacional — Exámenes y Soluciones</h3>
             </div>
 
-            <!-- Selector de año -->
-            <div style="display:flex; align-items:center; gap:12px; margin-bottom:28px; flex-wrap:wrap;">
+            <!-- Contador de ediciones -->
+            <div id="cnq-contador" class="cnq-contador" aria-live="polite"></div>
+
+            <!-- Buscador de edición: año, rango Desde/Hasta y décadas -->
+            <div id="cnq-filtro-años" class="cnq-filtro"></div>
+
+            <!-- Ediciones del rango activo -->
+            <div class="cnq-años-fila">
                 <label><strong id="cnq-concurso-lbl-año" data-i18n="cnq.label.edition">Edición:</strong></label>
-                <div style="display:flex; gap:8px; flex-wrap:wrap;" id="cnq-concurso-años-btns"></div>
+                <div class="cnq-años-scroll" id="cnq-concurso-años-btns"></div>
                 <!-- Source link -->
                 <a id="cnq-source-link" href="#" target="_blank" rel="noopener" style="margin-left:auto; font-size:13px; color:var(--accent); font-weight:600; text-decoration:none; display:flex; align-items:center; gap:5px;">
                     <span id="cnq-source-link-text" data-i18n="cnq.source.link">🔗 Ver fuente original →</span>
@@ -3358,7 +3390,7 @@ function generarContenidoArticulo(d) {
                     <span style="font-size:20px;">📅</span>
                     <div>
                         <p style="font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:var(--text-muted);font-weight:600;margin-bottom:2px;">${T('honor.years.active')}</p>
-                        <p style="font-size:16px;font-weight:700;color: var(--navy-text);font-family:'Playfair Display',serif;">${añosRef.añoMin === añosRef.añoMax ? añosRef.añoMin : añosRef.añoMin + ' – ' + añosRef.añoMax}</p>
+                        <p style="font-size:16px;font-weight:700;color: var(--navy-text);font-family: var(--font-display,'DM Sans',sans-serif);">${añosRef.añoMin === añosRef.añoMax ? añosRef.añoMin : añosRef.añoMin + ' – ' + añosRef.añoMax}</p>
                     </div>
                 </div>` : ''}
                 ${act ? `
@@ -3367,11 +3399,11 @@ function generarContenidoArticulo(d) {
                     <div>
                         <p style="font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:var(--text-muted);font-weight:600;margin-bottom:2px;">${T('honor.events.as.coach')}</p>
                         ${tieneEventos
-                          ? `<button onclick="toggleEventosEntrenador('${d.id}')" style="background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;gap:6px;font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color: var(--navy-text);">
+                          ? `<button onclick="toggleEventosEntrenador('${d.id}')" style="background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;gap:6px;font-family: var(--font-display,'DM Sans',sans-serif);font-size:16px;font-weight:700;color: var(--navy-text);">
                                 ${act.totalEventos}
                                 <span id="${arrowId}" style="font-size:13px;transition:transform .25s;display:inline-block;">▼</span>
                              </button>`
-                          : `<p style="font-size:16px;font-weight:700;color: var(--navy-text);font-family:'Playfair Display',serif;">${act.totalEventos}</p>`
+                          : `<p style="font-size:16px;font-weight:700;color: var(--navy-text);font-family: var(--font-display,'DM Sans',sans-serif);">${act.totalEventos}</p>`
                         }
                     </div>
                 </div>` : ''}
@@ -3381,11 +3413,11 @@ function generarContenidoArticulo(d) {
                     <div>
                         <p style="font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:var(--text-muted);font-weight:600;margin-bottom:2px;">${T('honor.events.as.student')}</p>
                         ${tieneEventosEst
-                          ? `<button onclick="toggleEventosEstudiante('${d.id}')" style="background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;gap:6px;font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color: var(--navy-text);">
+                          ? `<button onclick="toggleEventosEstudiante('${d.id}')" style="background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;gap:6px;font-family: var(--font-display,'DM Sans',sans-serif);font-size:16px;font-weight:700;color: var(--navy-text);">
                                 ${actEstudiante.totalEventos}
                                 <span id="${arrowEstId}" style="font-size:13px;transition:transform .25s;display:inline-block;">▼</span>
                              </button>`
-                          : `<p style="font-size:16px;font-weight:700;color: var(--navy-text);font-family:'Playfair Display',serif;">${actEstudiante.totalEventos}</p>`
+                          : `<p style="font-size:16px;font-weight:700;color: var(--navy-text);font-family: var(--font-display,'DM Sans',sans-serif);">${actEstudiante.totalEventos}</p>`
                         }
                     </div>
                 </div>` : ''}
@@ -3406,10 +3438,10 @@ function generarContenidoArticulo(d) {
     return `
         <div style="background:var(--navy);padding:36px 40px 28px;color:#fff;flex-shrink:0;">
             <p style="font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--gold-light);margin-bottom:8px;">${T('honor.honorlabel')}</p>
-            <h2 style="font-family:'Playfair Display',serif;font-size:clamp(22px,4vw,32px);font-weight:900;line-height:1.15;margin-bottom:8px;">${d.nombreArticulo}</h2>
-            <p style="font-size:13px;color:rgba(255,255,255,.6);font-weight:300;">${d.subtituloArticulo}</p>
+            <h2 style="font-family: var(--font-display,'DM Sans',sans-serif);font-size:clamp(22px,4vw,32px);font-weight: 700;line-height:1.15;margin-bottom:8px;">${d.nombreArticulo}</h2>
+            <p style="font-size:13px;color:rgba(255,255,255,.6);font-weight: 400;">${d.subtituloArticulo}</p>
         </div>
-        <div style="padding:36px 40px;font-family:'DM Sans',sans-serif;color:#1a1a2e;line-height:1.75;font-size:15px;overflow-y:auto;flex:1;">
+        <div style="padding:36px 40px;font-family: var(--font-primary,'DM Sans',sans-serif);color:#1a1a2e;line-height:1.75;font-size:15px;overflow-y:auto;flex:1;">
             <div style="float:right;margin:0 0 20px 28px;text-align:center;">
                 <img src="${d.foto}" alt="${d.nombreArticulo}"
                      style="width:140px;height:140px;object-fit:cover;border-radius:12px;border:3px solid var(--gold);display:block;">
@@ -3664,6 +3696,7 @@ function _jsLiteralToJSON(src) {
 }
 
 async function cargarCNQData() {
+    if (typeof _cnqPrecalentar === 'function') _cnqPrecalentar();   // listado de ediciones + contador de la tarjeta
     try {
         const html = await _fetchDataHtml('cnq', 'Data/CNQ_data.html');
         const doc    = new DOMParser().parseFromString(html, 'text/html');
@@ -4610,10 +4643,181 @@ function _cnqItemsPorCategoria(files, cat, L) {
     return [];
 }
 
+// ── Selector de ediciones: contador + buscador de año + rango + décadas ──
+// Al abrir solo se muestra la última década (no las 34 ediciones de golpe);
+// "Todos", las décadas o Desde/Hasta amplían o recortan lo que se ve.
+let _cnqRango      = { desde: null, hasta: null };   // null = sin límite
+let _cnqRangoListo = false;
+
+function _cnqEs() { return (window._lang || 'es') === 'es'; }
+
+function _cnqAñosVisibles() {
+    const { desde, hasta } = _cnqRango;
+    return _cnqYearsReal.filter(a => (desde === null || a >= desde) && (hasta === null || a <= hasta));
+}
+function _cnqRangoDecada(d) {
+    const max = _cnqYearsReal[_cnqYearsReal.length - 1];
+    return { desde: d, hasta: Math.min(d + 9, max) };
+}
+function _cnqDecadas() {
+    return [...new Set(_cnqYearsReal.map(a => Math.floor(a / 10) * 10))];
+}
+function _cnqTotalDocumentos() {
+    return _cnqYearsReal.reduce((n, a) => n + _cnqArchivosDelAño(a).length, 0);
+}
+
+function _cnqRenderContador(vis) {
+    const el = document.getElementById('cnq-contador');
+    if (!el) return;
+    const n = _cnqYearsReal.length;
+    if (!n) { el.innerHTML = ''; return; }
+    const es = _cnqEs();
+    let html = `📚 <strong>${n}</strong> ${es ? 'concursos nacionales' : 'national contests'} · `
+             + `<strong>${_cnqTotalDocumentos()}</strong> ${es ? 'documentos' : 'documents'} · `
+             + `${_cnqYearsReal[0]}–${_cnqYearsReal[n - 1]}`;
+    if (vis.length !== n) {
+        html += ` <span class="cnq-contador-vis">— ${es ? 'mostrando' : 'showing'} <strong>${vis.length}</strong>`
+              + (vis.length ? ` (${vis[0]}–${vis[vis.length - 1]})` : '') + `</span>`;
+    }
+    el.innerHTML = html;
+}
+
+// Contador en la tarjeta de entrada "Concurso Nacional"
+function _cnqActualizarContadorPuerta() {
+    const el = document.getElementById('cnq-gate-count');
+    if (!el || !_cnqManifest) return;
+    const años = Object.keys(_cnqManifest).map(Number).filter(a => _cnqArchivosDelAño(a).length).sort((a, b) => a - b);
+    if (!años.length) { el.textContent = ''; return; }
+    el.textContent = `${años.length} ${_cnqEs() ? 'ediciones' : 'editions'} · ${años[0]}–${años[años.length - 1]}`;
+}
+
+// Panel del buscador (se construye una vez; luego solo se sincroniza)
+function _cnqRenderFiltro() {
+    const box = document.getElementById('cnq-filtro-años');
+    if (!box) return;
+    if (!_cnqYearsReal.length) { box.innerHTML = ''; return; }
+    const es = _cnqEs();
+    const a0 = _cnqYearsReal[0], a1 = _cnqYearsReal[_cnqYearsReal.length - 1];
+    const digitos = `oninput="this.value=this.value.replace(/[^0-9]/g,'')"`;
+    box.innerHTML = `
+        <div class="cnq-filtro-fila">
+            <span class="cnq-filtro-label">${es ? 'Año' : 'Year'}:</span>
+            <div class="cnq-year-navigator">
+                <button class="cnq-year-nav-btn" onclick="cnqNavegarAño(1)" title="${es ? 'Edición siguiente' : 'Next edition'}">▲</button>
+                <input type="text" id="cnq-año-input" inputmode="numeric" maxlength="4" placeholder="${es ? 'Año' : 'Year'}" ${digitos}
+                    onkeydown="if(event.key==='Enter'){cnqAplicarAñoInput();event.preventDefault();}"
+                    onblur="if(this.value.length===4)cnqAplicarAñoInput()">
+                <button class="cnq-year-nav-btn" onclick="cnqNavegarAño(-1)" title="${es ? 'Edición anterior' : 'Previous edition'}">▼</button>
+            </div>
+            <span class="cnq-filtro-sep"></span>
+            <span class="cnq-filtro-label">${es ? 'Desde' : 'From'}</span>
+            <input type="text" id="cnq-desde" class="cnq-rango-input" inputmode="numeric" maxlength="4" placeholder="${a0}" ${digitos}
+                onkeydown="if(event.key==='Enter'){cnqAplicarRango();event.preventDefault();}" onblur="cnqAplicarRango()">
+            <span class="cnq-filtro-label">${es ? 'Hasta' : 'To'}</span>
+            <input type="text" id="cnq-hasta" class="cnq-rango-input" inputmode="numeric" maxlength="4" placeholder="${a1}" ${digitos}
+                onkeydown="if(event.key==='Enter'){cnqAplicarRango();event.preventDefault();}" onblur="cnqAplicarRango()">
+        </div>
+        <div class="cnq-chips" id="cnq-chips"></div>`;
+    _cnqSyncFiltro();
+}
+
+// Estado visual del panel: chips activos y valores de los campos (sin tocar el que se está editando)
+function _cnqSyncFiltro() {
+    const es = _cnqEs();
+    const chips = document.getElementById('cnq-chips');
+    if (chips) {
+        const todos = _cnqRango.desde === null && _cnqRango.hasta === null;
+        chips.innerHTML = `<button class="cnq-chip${todos ? ' activo' : ''}" onclick="cnqRangoTodos()">${es ? 'Todos' : 'All'}</button>`
+            + _cnqDecadas().map(d => {
+                const r = _cnqRangoDecada(d);
+                const act = _cnqRango.desde === r.desde && _cnqRango.hasta === r.hasta;
+                return `<button class="cnq-chip${act ? ' activo' : ''}" onclick="cnqSetDecada(${d})">${d}s</button>`;
+            }).join('');
+    }
+    const set = (id, v) => { const e = document.getElementById(id); if (e && document.activeElement !== e) e.value = v === null ? '' : v; };
+    set('cnq-desde', _cnqRango.desde);
+    set('cnq-hasta', _cnqRango.hasta);
+    set('cnq-año-input', _cnqSelectedYear);
+}
+
+function _cnqRenderBotonesAños(vis) {
+    const container = document.getElementById('cnq-concurso-años-btns');
+    if (!container) return;
+    container.innerHTML = vis.map(a =>
+        `<button class="filtro-btn${a === _cnqSelectedYear ? ' activo' : ''}" onclick="cnqSeleccionarAño(${a}, this)">${a}</button>`
+    ).join('');
+    const act = container.querySelector('.activo');
+    if (act) container.scrollLeft = act.offsetLeft - (container.clientWidth - act.offsetWidth) / 2;
+}
+
+// Aplica el rango actual: contador, chips, botones y el contenido de la edición elegida
+function _cnqAplicarVisibilidad() {
+    const vis = _cnqAñosVisibles();
+    const es = _cnqEs();
+    _cnqRenderContador(vis);
+    _cnqSyncFiltro();
+
+    const area = document.getElementById('cnq-pdf-area');
+    if (!vis.length) {
+        _cnqRenderBotonesAños(vis);
+        document.querySelectorAll('.cnq-cat-btn').forEach(b => { b.style.display = 'none'; });
+        const src = document.getElementById('cnq-source-link');
+        if (src) src.style.display = 'none';
+        if (area) area.innerHTML = `<div class="cnq-not-available">📅 ${es ? 'No hay ediciones en ese rango de años.' : 'No editions in that year range.'}</div>`;
+        return;
+    }
+    if (!vis.includes(_cnqSelectedYear)) {
+        _cnqSelectedYear = vis[vis.length - 1];
+        _cargarFuenteEnlace(_cnqSelectedYear);
+        _cnqSyncFiltro();
+    }
+    _cnqRenderBotonesAños(vis);
+    _renderCNQConcurso();
+}
+
+function cnqAplicarRango() {
+    const d = document.getElementById('cnq-desde'), h = document.getElementById('cnq-hasta');
+    const pv = v => /^\d{4}$/.test((v || '').trim()) ? +v : null;
+    let desde = pv(d && d.value), hasta = pv(h && h.value);
+    if (desde !== null && hasta !== null && desde > hasta) [desde, hasta] = [hasta, desde];
+    if (desde === _cnqRango.desde && hasta === _cnqRango.hasta) { _cnqSyncFiltro(); return; }
+    _cnqRango = { desde, hasta };
+    _cnqAplicarVisibilidad();
+}
+function cnqRangoTodos()  { _cnqRango = { desde: null, hasta: null }; _cnqAplicarVisibilidad(); }
+function cnqSetDecada(d)  { _cnqRango = _cnqRangoDecada(d);           _cnqAplicarVisibilidad(); }
+
+// Ir a una edición concreta; si queda fuera del rango, el rango pasa a su década
+function _cnqIrAlAño(año) {
+    if (!_cnqAñosVisibles().includes(año)) _cnqRango = _cnqRangoDecada(Math.floor(año / 10) * 10);
+    _cnqSelectedYear = año;
+    _cargarFuenteEnlace(año);
+    _cnqAplicarVisibilidad();
+}
+function cnqNavegarAño(delta) {
+    if (!_cnqYearsReal.length) return;
+    const i = _cnqYearsReal.indexOf(_cnqSelectedYear);
+    const j = Math.max(0, Math.min(_cnqYearsReal.length - 1, i < 0 ? _cnqYearsReal.length - 1 : i + delta));
+    _cnqIrAlAño(_cnqYearsReal[j]);
+}
+function cnqAplicarAñoInput() {
+    const inp = document.getElementById('cnq-año-input');
+    const v = (inp ? inp.value : '').trim();
+    if (!/^\d{4}$/.test(v) || +v === _cnqSelectedYear) return;
+    if (!_cnqYearsReal.includes(+v)) {
+        const es = _cnqEs();
+        inp.classList.add('cnq-input-error');
+        inp.title = es ? `No hay edición de ${v}` : `No edition for ${v}`;
+        setTimeout(() => { inp.classList.remove('cnq-input-error'); inp.title = ''; inp.value = _cnqSelectedYear || ''; }, 1400);
+        return;
+    }
+    _cnqIrAlAño(+v);
+}
+
 async function _inicializarBotonesAñosConcurso() {
     const container = document.getElementById('cnq-concurso-años-btns');
     if (!container) return;
-    const es = (window._lang || 'es') === 'es';
+    const es = _cnqEs();
     container.innerHTML = `<span style="color:var(--text-muted);font-size:13px;">⏳ ${es?'Detectando ediciones…':'Detecting editions…'}</span>`;
 
     try { await _cnqCargarManifiesto(); }
@@ -4628,34 +4832,37 @@ async function _inicializarBotonesAñosConcurso() {
 
     if (!_cnqYearsReal.length) {
         container.innerHTML = `<span style="color:var(--text-muted);font-size:13px;">— ${es?'Sin ediciones disponibles':'No editions available'}</span>`;
+        _cnqRenderContador([]); _cnqRenderFiltro();
         return;
     }
 
-    if (!_cnqSelectedYear || !_cnqYearsReal.includes(_cnqSelectedYear)) {
-        _cnqSelectedYear = _cnqYearsReal[_cnqYearsReal.length - 1];   // la edición más reciente
+    const max = _cnqYearsReal[_cnqYearsReal.length - 1];
+    if (!_cnqRangoListo) {                       // primera vez: solo la última década
+        _cnqRango = _cnqRangoDecada(Math.floor(max / 10) * 10);
+        _cnqRangoListo = true;
     }
+    if (!_cnqSelectedYear || !_cnqYearsReal.includes(_cnqSelectedYear)) _cnqSelectedYear = max;
 
-    container.innerHTML = _cnqYearsReal.map(a =>
-        `<button class="filtro-btn${a === _cnqSelectedYear ? ' activo' : ''}" onclick="cnqSeleccionarAño(${a}, this)">${a}</button>`
-    ).join('');
-
+    _cnqRenderFiltro();
     _cargarFuenteEnlace(_cnqSelectedYear);
-    _renderCNQConcurso();
+    _cnqAplicarVisibilidad();
+    _cnqActualizarContadorPuerta();
 }
 
-// Precalienta el listado al entrar a la sección CNQ, para que "Concurso
-// Nacional" abra al instante.
+// Precalienta el listado al entrar a la sección CNQ (abre al instante) y
+// rellena el contador de la tarjeta "Concurso Nacional".
 let _cnqCalentado = false;
 function _cnqPrecalentar() {
     if (_cnqCalentado) return;
     _cnqCalentado = true;
-    _cnqCargarManifiesto().catch(() => {});
+    _cnqCargarManifiesto().then(_cnqActualizarContadorPuerta).catch(() => {});
 }
 
 function cnqSeleccionarAño(año, btn) {
     _cnqSelectedYear = año;
     document.querySelectorAll('#cnq-concurso-años-btns .filtro-btn').forEach(b => b.classList.remove('activo'));
     if (btn) btn.classList.add('activo');
+    _cnqSyncFiltro();
     _cargarFuenteEnlace(año);
     _renderCNQConcurso();
 }
@@ -4870,6 +5077,7 @@ function _refreshCNQ() {
         // El idioma cambia qué archivo se elige (ES/EN) y los títulos
         _inicializarBotonesAñosConcurso();
     }
+    if (typeof _cnqActualizarContadorPuerta === 'function') _cnqActualizarContadorPuerta();
     const rv = document.getElementById('cnq-ranking-view');
     if (rv && rv.style.display !== 'none') renderCNQRanking();
     const ev = document.getElementById('cnq-estadisticas-view');
@@ -6926,7 +7134,7 @@ function renderVideos() {
         <a href="${item.link}" target="_blank" rel="noopener" class="video-item">
             ${thumbHTML}
             <span class="fecha-etiqueta">${item.fecha}</span>
-            <h4 style="font-size:1.1rem;font-family:'Playfair Display',serif;color: var(--navy-text);overflow-wrap:break-word;">${item.titulo}</h4>
+            <h4 style="font-size:1.1rem;font-family: var(--font-display,'DM Sans',sans-serif);color: var(--navy-text);overflow-wrap:break-word;">${item.titulo}</h4>
         </a>`;
     }).join('');
     btn.style.display = filtrados.length > visibles.length ? 'block' : 'none';

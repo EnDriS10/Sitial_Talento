@@ -55,7 +55,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
 <style>
     :root {
         --navy: #04122b;
@@ -73,7 +73,7 @@
     html { height: 100%; }
     body {
         margin: 0; background: var(--bg); color: var(--text);
-        font-family: 'DM Sans', sans-serif;
+        font-family: var(--font-primary,'DM Sans',sans-serif);
         transition: background .25s ease, color .25s ease;
         min-height: 100vh;
         display: flex; flex-direction: column;
@@ -95,7 +95,7 @@
     .mp-crumb-home {
         display: flex; align-items: center; gap: 6px;
         background: none; border: none; cursor: pointer;
-        color: var(--gold-light); font-family: 'DM Sans', sans-serif;
+        color: var(--gold-light); font-family: var(--font-primary,'DM Sans',sans-serif);
         font-size: 14px; font-weight: 700; padding: 6px 8px 6px 4px;
         border-radius: 8px; transition: background .18s, color .18s;
         white-space: nowrap; flex-shrink: 0;
@@ -103,7 +103,7 @@
     .mp-crumb-home:hover { background: rgba(255,255,255,.1); }
     .mp-crumb-sep { color: rgba(255,255,255,.35); font-size: 14px; flex-shrink: 0; }
     .mp-crumb-current {
-        font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+        font-family: var(--font-primary,'DM Sans',sans-serif); font-size: 14px; font-weight: 500;
         color: rgba(255,255,255,.7); display: flex; align-items: center; gap: 6px;
         overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
@@ -140,9 +140,8 @@
     .footer-social-icon svg { width: 20px; height: 20px; display: block; }
     .footer-social-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .mp-heading {
-        font-family: 'Playfair Display', serif; font-weight: 900; font-size: 26px;
-        margin: 6px 0 4px;
-    }
+        font-family: var(--font-display,'DM Sans',sans-serif); font-weight: 700; font-size: 26px;
+        margin: 6px 0 4px; letter-spacing: var(--tracking-heading);}
     .mp-sub { color: var(--text-muted); font-size: 14px; margin: 0 0 22px; }
     .mp-gallery {
         columns: 4 260px;
@@ -313,6 +312,7 @@
     .mp-tile-badge { cursor: pointer; }
     .mp-tile-badge:hover { background: rgba(201,162,39,.95); color: #04122b; }
 </style>
+<link rel="stylesheet" href="Assets/UI/typography.css">
 <link rel="stylesheet" href="Assets/UI/modern-ui.css">
 </head>
 <body>

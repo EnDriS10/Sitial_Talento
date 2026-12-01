@@ -34,7 +34,7 @@ const PRECACHE_SHELL = [
   '', 'index.html', 'media.html', 'noticias.html', 'Banco_Problemas.html',
   'equipo.html', 'offline.html', 'manifest.webmanifest',
   'Problem_Data/visor.html',
-  'Assets/UI/modern-ui.css', 'Assets/UI/modern-ui.js',
+  'Assets/UI/modern-ui.css', 'Assets/UI/modern-ui.js', 'Assets/UI/typography.css',
   'Assets/UI/pwa.js', 'Assets/UI/tools.js', 'Assets/UI/chatbot.js',
   'Assets/UI/menu.js', 'Assets/UI/tabla-periodica.js', 'Assets/vendor/xlsx.mini.min.js',
   'Assets/icons/icon-192.png', 'Assets/icons/icon-512.png'
