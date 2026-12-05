@@ -17,9 +17,11 @@
     }
     var TXT = {
         es: { offline: 'Sin conexión — mostrando la versión guardada', install: 'Instalar app',
-              update: 'Hay una nueva versión del Sitial', reload: 'Actualizar', updating: 'Actualizando…', close: 'Cerrar' },
+              update: 'Hay una nueva versión del Sitial', reload: 'Actualizar', updating: 'Actualizando…', close: 'Cerrar',
+              moved: 'El Sitial ahora vive en sitialtalento.vercel.app. Instala la app desde aquí para tener todas las funciones.' },
         en: { offline: 'Offline — showing the saved version', install: 'Install app',
-              update: 'A new version is available', reload: 'Update', updating: 'Updating…', close: 'Close' }
+              update: 'A new version is available', reload: 'Update', updating: 'Updating…', close: 'Close',
+              moved: 'Sitial now lives at sitialtalento.vercel.app. Install the app from here to get every feature.' }
     };
     function t(k) { return TXT[lang()][k]; }
 
@@ -32,6 +34,7 @@
         '.pwa-bar button{background:var(--gold-light,#f0c84a);color:#04122b;border:0;border-radius:999px;padding:6px 14px;font:700 12px inherit;cursor:pointer}' +
         '.pwa-bar .pwa-x{background:transparent;color:inherit;padding:2px 6px;font-size:16px;opacity:.7}' +
         '.pwa-off{top:12px;bottom:auto;background:#7a4b00;color:#fff;border-color:#f0c84a}' +
+        '.pwa-note{top:12px;bottom:auto;border-radius:16px}' +
         '@media print{.pwa-bar{display:none!important}}';
     document.head.appendChild(css);
 
@@ -57,6 +60,16 @@
     }
     addEventListener('online', net); addEventListener('offline', net);
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', net); else net();
+
+    // ── Venimos de la antigua dirección de GitHub Pages: avisar y limpiar la URL ──
+    if (/[?&]utm_source=ghpages(&|$)/.test(location.search)) {
+        var run = function () {
+            var note = bar('pwa-note', t('moved'));
+            setTimeout(function () { if (note.parentNode) note.remove(); }, 14000);
+            try { history.replaceState(null, '', location.pathname + location.search.replace(/([?&])utm_source=ghpages&?/, '$1').replace(/[?&]$/, '') + location.hash); } catch (e) {}
+        };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+    }
 
     // ── Instalar ──
     var deferred = null;

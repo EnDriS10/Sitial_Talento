@@ -1,7 +1,16 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
+    <script>
+/* GitHub Pages es solo un espejo estático: no tiene /api (chatbot, tutor, vistas previas al compartir).
+   La app oficial —la que se instala como PWA— vive en Vercel, así que desde aquí se redirige allí.
+   Escape para probar el espejo: abrir cualquier página con ?mirror=1 (vale para esa pestaña). */
+(function(){if(!/\.github\.io$/i.test(location.hostname))return;
+try{if(/[?&]mirror=1(&|$)/.test(location.search))sessionStorage.setItem('sitial-mirror','1');if(sessionStorage.getItem('sitial-mirror'))return}catch(e){}
+var q=location.search.replace(/^\?/,'');
+location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/^\/Sitial_Talento(?=\/|$)/i,'')||'/')+'?'+(q?q+'&':'')+'utm_source=ghpages'+location.hash);})();
+</script>
+<meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Redirigiendo… — Sitial de Talentos Cubanos</title>
     <!--

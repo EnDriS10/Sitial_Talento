@@ -3,7 +3,7 @@
 Sitio web estático que recoge la historia de la participación cubana en las **Olimpiadas de Química**: medallas, competidores, equipos, profesores, fotos, prensa y un banco de problemas.
 
 - 🌐 Sitio (Vercel): https://sitialtalento.vercel.app/
-- 📄 Sitio (GitHub Pages): https://endris10.github.io/Sitial_Talento/
+- 📄 Espejo estático (GitHub Pages): https://endris10.github.io/Sitial_Talento/ — **redirige a Vercel** (allí viven `/api`: chatbot, tutor, vistas previas). Es la app oficial y la que se instala como PWA. Para abrir el espejo sin redirección, añade `?mirror=1` a la URL.
 - 📷 Fotos: https://imgur.com/a/98WvY48
 
 ---
