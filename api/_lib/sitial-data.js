@@ -173,6 +173,28 @@ export async function datosEquipo(origin, olRaw, año, sub) {
   };
 }
 
+// Todas las olimpiadas de un año (vista /Equipo/<año>): resumen para la
+// vista previa al compartir.
+export async function datosEquiposAño(origin, año) {
+  año = Number(año);
+  if (!año) return null;
+  const [olim, prof] = await Promise.all([cargarOlimpiadas(origin), cargarProfesores(origin)]);
+  const nombres = [];
+  let participantes = 0, nMed = 0;
+  for (const k of OL_KEYS) {
+    const est = (olim[k] || []).filter((r) => r.año === año);
+    const pro = (prof[k] || []).filter((r) => r.año === año);
+    if (!est.length && !pro.length) continue;
+    if (k === 'otras') {
+      [...new Set([...est, ...pro].map((r) => r.Olimp).filter(Boolean))].forEach((n) => nombres.push(n));
+    } else nombres.push(OL[k].corto);
+    participantes += est.length;
+    nMed += est.filter((r) => ['oro', 'plata', 'bronce', 'mencion'].includes(r.medalla)).length;
+  }
+  if (!nombres.length) return null;
+  return { año, olimpiadas: nombres, participantes, nMed, ruta: `/Equipo/${año}` };
+}
+
 // Perfil de honor (entrenador / prócer) por id.
 export async function perfilHonor(origin, id) {
   const lista = await cargarHonor(origin);

@@ -62,6 +62,7 @@ Los datos son archivos `.html` con un `<script id="…">` que la página descarg
 - `media_data.html` — fotos. Formato de cada entrada:
   - `name: "DD_MM_AAAA_evento[_num]"` (entre comillas). `evento` ∈ `icho, imcho, oiaq, ocacq, otras`; `_num` es opcional para varias fotos del mismo día/evento (`_1`, `_2`…).
   - `link: "URL directa de la imagen"` (entre comillas).
+- `Assets/UI/equipos.js`: equipos de todas las olimpiadas por año (vista `/Equipo/<año>` y Olimpiada Cubana → Equipos Internacionales); genera también el Word «Anexo», el PDF impreso, Excel y CSV.
 - `CNQ_files.json` (listado de archivos de `Assets/CNQ/<año>/`; lo genera `node scripts/build-cnq-manifest.mjs`, o el workflow `cnq-manifest.yml` en cada push).
 - `CNQ_data.html`, `honor_merece_ES/EN.html`, `newspapers.html`, `entrevistas_data.html`, `olympiad_date.html`.
 

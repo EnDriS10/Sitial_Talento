@@ -34,7 +34,7 @@ const PRECACHE_SHELL = [
   '', 'index.html', 'media.html', 'noticias.html', 'Banco_Problemas.html',
   'equipo.html', 'offline.html', 'manifest.webmanifest',
   'Problem_Data/visor.html',
-  'Assets/UI/modern-ui.css', 'Assets/UI/modern-ui.js', 'Assets/UI/typography.css',
+  'Assets/UI/modern-ui.css', 'Assets/UI/modern-ui.js', 'Assets/UI/typography.css', 'Assets/UI/equipos.js',
   'Assets/UI/pwa.js', 'Assets/UI/tools.js', 'Assets/UI/chatbot.js',
   'Assets/UI/menu.js', 'Assets/UI/tabla-periodica.js', 'Assets/vendor/xlsx.mini.min.js',
   'Assets/icons/icon-192.png', 'Assets/icons/icon-512.png'
@@ -150,6 +150,9 @@ async function paginaParaRuta(rel, url) {
   if (seg[0] === 'Banco_Problemas' && seg.length >= 2) {
     const q = '?id=' + encodeURIComponent(seg[1]) + '&tab=' + encodeURIComponent(seg[2] || 'enunciado');
     return Response.redirect(ROOT + 'Problem_Data/visor.html' + q, 302);
+  }
+  if (seg[0] === 'Equipo' && seg.length === 2 && /^\d{4}$/.test(seg[1])) {
+    return Response.redirect(ROOT + 'equipo.html?anio=' + seg[1], 302);
   }
   if (seg[0] === 'Equipo' && seg.length >= 2) {
     const q = '?ol=' + encodeURIComponent(seg[1]) + '&anio=' + encodeURIComponent(seg[2] || '') + (seg[3] ? '&sub=' + encodeURIComponent(seg[3]) : '');

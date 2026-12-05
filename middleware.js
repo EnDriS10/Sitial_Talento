@@ -17,7 +17,7 @@
 // resolviendo la petición normalmente (archivo estático, rewrite, 404).
 // ════════════════════════════════════════════════════════════════════
 
-import { datosEquipo, perfilHonor, fotoMedia, describirFoto, recortar } from './api/_lib/sitial-data.js';
+import { datosEquipo, datosEquiposAño, perfilHonor, fotoMedia, describirFoto, recortar } from './api/_lib/sitial-data.js';
 
 export const config = {
   matcher: [
@@ -159,6 +159,20 @@ async function buildEquipoOG(origin, ol, año, sub) {
     title: `${eq.titulo} — Equipo cubano | Sitial de Talentos`,
     description: desc,
     image: `${origin}/api/og?${qs.toString()}`,
+    url: origin + eq.ruta,
+  };
+}
+
+async function buildEquiposAñoOG(origin, año) {
+  const eq = await datosEquiposAño(origin, año);
+  if (!eq) return null;
+  return {
+    title: `Equipos ${eq.año} — Olimpiadas internacionales de Química | Sitial de Talentos`,
+    description:
+      `Equipos cubanos en ${eq.olimpiadas.join(', ')} ${eq.año}: ` +
+      `${eq.participantes} ${eq.participantes === 1 ? 'participante' : 'participantes'}, ` +
+      `${eq.nMed} ${eq.nMed === 1 ? 'medalla' : 'medallas'}`,
+    image: `${origin}/api/og`,
     url: origin + eq.ruta,
   };
 }
@@ -307,6 +321,18 @@ export default async function middleware(request) {
           request.url,
           fixScript
         );
+        if (out) return out;
+      }
+    }
+
+    // 4a) Todos los equipos de un año (/Equipo/2026 o equipo.html?anio=2026)
+    const añoPath = pathname.match(/^\/Equipo\/(\d{4})\/?$/);
+    const añoSolo = añoPath ? añoPath[1]
+      : (pathname === '/equipo.html' && !searchParams.get('ol') && /^\d{4}$/.test(searchParams.get('anio') || '') ? searchParams.get('anio') : null);
+    if (añoSolo) {
+      const og = await buildEquiposAñoOG(origin, añoSolo);
+      if (og) {
+        const out = await injectMeta(fetch(`${origin}/equipo.html`), og, request.url);
         if (out) return out;
       }
     }

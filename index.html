@@ -1061,6 +1061,31 @@
         .cnq-años-scroll .filtro-btn { flex: 0 0 auto; }
         .cnq-gate-count { display: inline-block; margin-top: 10px; font-size: 12px; font-weight: 600; color: var(--accent); }
         .cnq-gate-count:empty { display: none; }
+        /* ── Equipos Internacionales (acordeón por año) ── */
+        .eqx-buscar { margin: 0 0 14px; }
+        .eqx-buscar input { width: 150px; padding: 8px 14px; border: 1.5px solid var(--border); border-radius: 20px; background: var(--card-bg); color: var(--text);
+            font-family: var(--font-primary,'DM Sans',sans-serif); font-size: 13px; font-weight: 500; outline: none; }
+        .eqx-buscar input:focus { border-color: var(--navy-light); }
+        .eqx-año { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card-bg); margin-bottom: 10px; overflow: hidden; scroll-margin-top: 76px; }
+        .eqx-año.abierto { border-color: var(--navy-light); box-shadow: 0 4px 18px rgba(4,18,43,.07); }
+        .eqx-cab { width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 18px; background: none; border: none; cursor: pointer; text-align: left;
+            font-family: var(--font-primary,'DM Sans',sans-serif); color: var(--text); }
+        .eqx-cab:hover { background: var(--bg); }
+        .eqx-y { font-size: 20px; font-weight: 700; letter-spacing: var(--tracking-heading,-.02em); color: var(--navy-text); min-width: 56px; }
+        .eqx-pills { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+        .eqx-pill { font-size: 11px; font-weight: 700; letter-spacing: .04em; padding: 3px 9px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); color: var(--text-muted); }
+        .eqx-n { font-size: 12.5px; color: var(--text-muted); white-space: nowrap; }
+        .eqx-chev { color: var(--text-muted); transition: transform .2s; }
+        .eqx-año.abierto .eqx-chev { transform: rotate(180deg); }
+        .eqx-cuerpo { display: none; padding: 4px 18px 16px; border-top: 1px solid var(--border); }
+        .eqx-año.abierto .eqx-cuerpo { display: block; }
+        .eqx-tools { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 0 4px; }
+        .eqx-btn { display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--card-bg); color: var(--text);
+            font-family: var(--font-primary,'DM Sans',sans-serif); font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; transition: border-color .15s, color .15s; }
+        .eqx-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .eqx-btn-main { background: var(--navy); color: var(--bg); border-color: var(--navy); }
+        .eqx-btn-main:hover { color: var(--bg); opacity: .88; }
+        @media (max-width: 600px) { .eqx-pills { display: none; } .eqx-cab { gap: 10px; padding: 12px 14px; } .eqx-n { margin-left: auto; } }
         .cnq-not-available {
             padding: 48px 24px;
             text-align: center;
@@ -2630,6 +2655,12 @@
                     <h3 id="cnq-btn-estadisticas-title" data-i18n="cnq.btn.estadisticas">Estadísticas por Provincias</h3>
                     <p id="cnq-btn-estadisticas-desc" data-i18n="cnq.btn.estadisticas.desc">Resultados y medallas por provincia, en histogramas y tablas</p>
                 </div>
+                <div class="cnq-gate-card" id="cnq-btn-equipos" onclick="mostrarSubseccionCNQ('equipos')">
+                    <span class="cnq-gate-icon">🌐</span>
+                    <h3 id="cnq-btn-equipos-title" data-i18n="cnq.btn.equipos">Equipos Internacionales</h3>
+                    <p id="cnq-btn-equipos-desc" data-i18n="cnq.btn.equipos.desc">Los equipos cubanos de cada año: IChO, OIAQ, OCACQ y más</p>
+                    <span class="cnq-gate-count" id="cnq-gate-count-eq"></span>
+                </div>
             </div>
         </div>
 
@@ -2732,6 +2763,17 @@
         </div>
 
         <!-- ══ ESTADÍSTICAS POR PROVINCIAS ══ -->
+        <div id="cnq-equipos-view" style="display:none;">
+            <div class="honor-back-header">
+                <button class="honor-back-btn" onclick="volverAlGatewayCNQ()">← <span data-i18n="honor.back2">Volver</span></button>
+                <h3 id="eqx-title" data-i18n="cnq.equipos.title">Equipos Internacionales</h3>
+            </div>
+            <div id="eqx-resumen" class="cnq-contador"></div>
+            <div class="eqx-buscar"><input type="text" id="eqx-buscar-input" inputmode="numeric" maxlength="4" autocomplete="off"
+                oninput="this.value=this.value.replace(/[^0-9]/g,'');_eqxFiltrar(this.value)"></div>
+            <div id="eqx-lista"></div>
+        </div>
+
         <div id="cnq-estadisticas-view" style="display:none;">
             <div class="honor-back-header">
                 <button class="honor-back-btn" onclick="volverAlGatewayCNQ()">← <span data-i18n="honor.back2">Volver</span></button>
@@ -3697,6 +3739,7 @@ function _jsLiteralToJSON(src) {
 
 async function cargarCNQData() {
     if (typeof _cnqPrecalentar === 'function') _cnqPrecalentar();   // listado de ediciones + contador de la tarjeta
+    setTimeout(() => { try { _eqxActualizarContadorPuerta(); } catch (e) {} }, 0);
     try {
         const html = await _fetchDataHtml('cnq', 'Data/CNQ_data.html');
         const doc    = new DOMParser().parseFromString(html, 'text/html');
@@ -3726,6 +3769,8 @@ async function mostrarSubseccionCNQ(sub) {
     document.getElementById('cnq-concurso-view').style.display   = 'none';
     const estEl = document.getElementById('cnq-estadisticas-view');
     if (estEl) estEl.style.display = 'none';
+    const eqEl = document.getElementById('cnq-equipos-view');
+    if (eqEl) eqEl.style.display = 'none';
 
     window._cnqSubActual = sub;
 
@@ -3746,6 +3791,9 @@ async function mostrarSubseccionCNQ(sub) {
     } else if (sub === 'estadisticas') {
         if (estEl) estEl.style.display = 'block';
         _statsCambiarModo(window._statsModo || 'cnq');
+    } else if (sub === 'equipos') {
+        if (eqEl) eqEl.style.display = 'block';
+        _renderEquiposCNQ();
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
     _sincronizarURL();
@@ -3758,9 +3806,107 @@ function volverAlGatewayCNQ() {
     document.getElementById('cnq-concurso-view').style.display = 'none';
     const estEl = document.getElementById('cnq-estadisticas-view');
     if (estEl) estEl.style.display = 'none';
+    const eqEl = document.getElementById('cnq-equipos-view');
+    if (eqEl) eqEl.style.display = 'none';
     window._cnqSubActual = null;
     window.scrollTo({ top: 0, behavior: 'smooth' });
     _sincronizarURL();
+}
+
+// ════════════════════════════════════════════════════
+// EQUIPOS INTERNACIONALES — todos los equipos de todas las olimpiadas, por año
+// (lista de años; cada año se despliega con IChO, IMChO, OIAQ, OCACQ y otras).
+// El año abierto va en la URL (/Olimpiada_Cubana/Equipos/2019): así, al volver
+// desde la página de un equipo (botón "Volver" de equipo.html), se regresa al
+// mismo año, ya desplegado.
+// ════════════════════════════════════════════════════
+window._eqxAbiertos = window._eqxAbiertos || new Set();
+window._eqxUltimo   = window._eqxUltimo || null;
+
+function _eqxEs() { return (window._lang || 'es') === 'es'; }
+
+function _renderEquiposCNQ() {
+    const cont = document.getElementById('eqx-lista');
+    if (!cont) return;
+    if (typeof SitialEquipos === 'undefined') { setTimeout(_renderEquiposCNQ, 150); return; }   // el módulo es defer
+    const E = SitialEquipos, es = _eqxEs();
+    const años = E.años();
+    let nEq = 0, nPart = 0;
+    años.forEach(a => { const R = E.resumen(a); nEq += R.olimpiadas; nPart += R.participantes; });
+    const res = document.getElementById('eqx-resumen');
+    if (res) res.innerHTML = `🌐 <strong>${años.length}</strong> ${es ? 'años' : 'years'} · <strong>${nEq}</strong> ${es ? 'equipos' : 'teams'} · <strong>${nPart}</strong> ${es ? 'participantes' : 'participants'}`;
+    const inp = document.getElementById('eqx-buscar-input');
+    if (inp) inp.placeholder = es ? 'Buscar año…' : 'Search year…';
+
+    cont.innerHTML = años.map(a => {
+        const R = E.resumen(a), gs = E.grupos(a), abierto = window._eqxAbiertos.has(a);
+        const medallas = [R.oro ? '🥇' + R.oro : '', R.plata ? '🥈' + R.plata : '', R.bronce ? '🥉' + R.bronce : '', R.mencion ? '🎖' + R.mencion : ''].filter(Boolean).join(' ');
+        return `<div class="eqx-año${abierto ? ' abierto' : ''}" id="eqx-${a}" data-año="${a}">
+            <button class="eqx-cab" onclick="_eqxToggle(${a})" aria-expanded="${abierto}">
+                <span class="eqx-y">${a}</span>
+                <span class="eqx-pills">${gs.map(g => `<span class="eqx-pill">${g.corto}</span>`).join('')}</span>
+                <span class="eqx-n">${R.participantes} ${es ? 'participantes' : 'participants'}${medallas ? ' · ' + medallas : ''}</span>
+                <span class="eqx-chev">▾</span>
+            </button>
+            <div class="eqx-cuerpo">${abierto ? _eqxCuerpo(a) : ''}</div>
+        </div>`;
+    }).join('');
+    _eqxFiltrar(inp ? inp.value : '');
+}
+
+// Contenido de un año: acciones + todos los equipos (se pinta al abrirlo)
+function _eqxCuerpo(a) {
+    const E = SitialEquipos, es = _eqxEs();
+    const ir = `window._eqxUltimo=${a};_sincronizarURL();SitialEquipos.recordarOrigen()`;
+    const tools = `<div class="eqx-tools">
+        <a class="eqx-btn eqx-btn-main" href="${E.hrefAño(a)}" onclick="${ir}">${es ? 'Abrir página del año' : 'Open year page'} →</a>
+        <button class="eqx-btn" onclick="SitialEquipos.compartir(${a}, this)">${es ? 'Compartir' : 'Share'}</button>
+        <button class="eqx-btn" onclick="SitialEquipos.exportar(${a},'xlsx')">⬇ Excel</button>
+        <button class="eqx-btn" onclick="SitialEquipos.exportar(${a},'csv')">⬇ CSV</button>
+        <button class="eqx-btn" onclick="SitialEquipos.exportar(${a},'print')">🖨 ${es ? 'Imprimir' : 'Print'}</button>
+        <button class="eqx-btn" onclick="SitialEquipos.exportar(${a},'word')">📄 Word</button>
+    </div>`;
+    const sit = E.conSitial();
+    return tools + E.grupos(a).map(g => E.htmlGrupo(g, { sitial: sit, onclick: ir })).join('');
+}
+
+function _eqxToggle(a) {
+    const el = document.getElementById('eqx-' + a);
+    if (!el) return;
+    const set = window._eqxAbiertos, abrir = !set.has(a);
+    if (abrir) set.add(a); else set.delete(a);
+    el.classList.toggle('abierto', abrir);
+    el.querySelector('.eqx-cab').setAttribute('aria-expanded', abrir);
+    const cuerpo = el.querySelector('.eqx-cuerpo');
+    if (abrir && !cuerpo.innerHTML) cuerpo.innerHTML = _eqxCuerpo(a);
+    window._eqxUltimo = abrir ? a : ([...set].pop() || null);
+    _sincronizarURL();
+}
+
+// Abrir un año concreto (desde la URL) y llevarlo a la vista
+function _eqxAbrir(a) {
+    a = Number(a);
+    if (!a) return;
+    if (!document.getElementById('eqx-' + a)) return;
+    if (!window._eqxAbiertos.has(a)) _eqxToggle(a); else { window._eqxUltimo = a; _sincronizarURL(); }
+    const el = document.getElementById('eqx-' + a);
+    if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+}
+
+function _eqxFiltrar(q) {
+    q = String(q || '').trim();
+    document.querySelectorAll('#eqx-lista .eqx-año').forEach(el => {
+        el.style.display = !q || el.getAttribute('data-año').indexOf(q) === 0 ? '' : 'none';
+    });
+}
+
+// Contador en la tarjeta de entrada
+function _eqxActualizarContadorPuerta() {
+    const el = document.getElementById('cnq-gate-count-eq');
+    if (!el || typeof SitialEquipos === 'undefined') return;
+    const años = SitialEquipos.años();
+    if (!años.length) { el.textContent = ''; return; }
+    el.textContent = `${años.length} ${_eqxEs() ? 'años' : 'years'} · ${años[años.length - 1]}–${años[0]}`;
 }
 
 // ════════════════════════════════════════════════════
@@ -5078,6 +5224,9 @@ function _refreshCNQ() {
         _inicializarBotonesAñosConcurso();
     }
     if (typeof _cnqActualizarContadorPuerta === 'function') _cnqActualizarContadorPuerta();
+    const _eqv = document.getElementById('cnq-equipos-view');
+    if (_eqv && _eqv.style.display !== 'none') _renderEquiposCNQ();
+    if (typeof _eqxActualizarContadorPuerta === 'function') _eqxActualizarContadorPuerta();
     const rv = document.getElementById('cnq-ranking-view');
     if (rv && rv.style.display !== 'none') renderCNQRanking();
     const ev = document.getElementById('cnq-estadisticas-view');
@@ -5315,7 +5464,8 @@ const _origInit = () => {
                 const sel = document.getElementById('selector-olimpiada');
                 if (sel) { sel.value = _pathToEventosOl[resto[0]]; cargarTabla(); }
             } else if (seccionInicial === 'cnq' && resto[0] && _pathToCnqSub[resto[0]]) {
-                mostrarSubseccionCNQ(_pathToCnqSub[resto[0]]);
+                const _p = mostrarSubseccionCNQ(_pathToCnqSub[resto[0]]);
+                if (_pathToCnqSub[resto[0]] === 'equipos' && /^\d{4}$/.test(resto[1] || '')) _p.then(() => _eqxAbrir(resto[1]));
             } else if (seccionInicial === 'honor' && resto[0] && _pathToHonorSub[resto[0]]) {
                 mostrarCategoriaHonor(_pathToHonorSub[resto[0]]);
                 if (resto[1]) abrirArticulo(decodeURIComponent(resto[1]));
@@ -6472,7 +6622,7 @@ const _queryToSeccion  = _pathToSeccion;
 const _eventosOlPath   = { icho:'IChO', imcho:'IMChO', oiaq:'OIAQ', ocacq:'OCACQ', otras:'Otros' };
 const _pathToEventosOl = Object.fromEntries(Object.entries(_eventosOlPath).map(([k,v]) => [v, k]));
 
-const _cnqSubPath   = { ranking:'Ranking', concurso:'Concursos', estadisticas:'Estadisticas' };
+const _cnqSubPath   = { ranking:'Ranking', concurso:'Concursos', estadisticas:'Estadisticas', equipos:'Equipos' };
 const _pathToCnqSub = Object.fromEntries(Object.entries(_cnqSubPath).map(([k,v]) => [v, k]));
 
 const _honorSubPath   = { entrenadores:'Entrenadores', cientificos:'Proceres' };
@@ -6529,6 +6679,7 @@ function _sincronizarURL() {
         } else if (p === 'cnq') {
             const sub = window._cnqSubActual;
             if (sub && _cnqSubPath[sub]) subPath = _cnqSubPath[sub];
+            if (sub === 'equipos' && window._eqxUltimo) subPath += '/' + window._eqxUltimo;
         } else if (p === 'honor') {
             if (_honorCategoriaActual && _honorSubPath[_honorCategoriaActual]) {
                 subPath = _honorSubPath[_honorCategoriaActual];
@@ -6580,6 +6731,7 @@ const _seoPorSeccion = {
                    sub: {
                        Ranking:       { t: 'Ranking del Concurso Nacional de Química — Cuba', d: 'Ranking histórico de resultados del Concurso Nacional de Química (CNQ) de Cuba.' },
                        Concursos:     { t: 'Ediciones del Concurso Nacional de Química — Cuba', d: 'Ediciones y resultados del Concurso Nacional de Química (CNQ) de Cuba.' },
+                       Equipos:       { t: 'Equipos Cubanos en las Olimpiadas Internacionales de Química — por año', d: 'Los equipos de Cuba de cada año en la IChO, IMChO, OIAQ, OCACQ y otras olimpiadas de química: participantes, medallas y profesores.' },
                        Estadisticas:  { t: 'Estadísticas del Concurso Nacional de Química por provincia — Cuba', d: 'Estadísticas por provincia de los resultados del Concurso Nacional de Química (CNQ) de Cuba.' },
                    } },
         honor:   { t: 'Honor a Quien Honor Merece — Entrenadores y Científicos Cubanos de Química',
@@ -6610,6 +6762,7 @@ const _seoPorSeccion = {
                    sub: {
                        Ranking:       { t: 'Cuban National Chemistry Contest Ranking', d: 'Historical ranking of results from the Cuban National Chemistry Contest (CNQ).' },
                        Concursos:     { t: 'Cuban National Chemistry Contest — Editions', d: 'Editions and results of the Cuban National Chemistry Contest (CNQ).' },
+                       Equipos:       { t: 'Cuban Teams at the International Chemistry Olympiads — by year', d: 'Cuba\'s teams each year at the IChO, IMChO, OIAQ, OCACQ and other chemistry olympiads: participants, medals and teachers.' },
                        Estadisticas:  { t: 'Cuban National Chemistry Contest — Statistics by Province', d: 'Province-level statistics of the Cuban National Chemistry Contest (CNQ).' },
                    } },
         honor:   { t: 'Honor a Quien Honor Merece — Cuban Chemistry Trainers & Scientists',
@@ -6799,7 +6952,7 @@ function abrirTarjetaModal(nombre) {
             <span class="chip-popup" id="${popupId}" onclick="event.stopPropagation()">
                 <strong>${tituloPopup}</strong><br>
                 ${pais} ${sede}<br>
-                <a class="chip-popup-link" href="${_hrefEquipo(m.olimpiada, m.año)}">${T('equipo.ver')}</a>
+                <a class="chip-popup-link" href="${_hrefEquipo(m.olimpiada, m.año)}" onclick="try{SitialEquipos.recordarOrigen()}catch(e){}">${T('equipo.ver')}</a>
             </span>
         </span>`;
     }).join('');
@@ -6865,6 +7018,7 @@ function _hrefEquipo(olim, año, sub) {
                 if (s) sub = s;
             }
         }
+        try { SitialEquipos.recordarOrigen(); } catch (e) {}
         location.href = _hrefEquipo(ol, año, sub);
     });
 })();
@@ -7642,6 +7796,9 @@ const _i18n = {
         'cnq.btn.concurso.desc':    'Exámenes, soluciones y resultados oficiales por edición',
         'cnq.btn.estadisticas':     'Estadísticas por Provincias',
         'cnq.btn.estadisticas.desc':'Resultados y medallas por provincia, en histogramas y tablas',
+        'cnq.btn.equipos':'Equipos Internacionales',
+        'cnq.btn.equipos.desc':'Los equipos cubanos de cada año: IChO, OIAQ, OCACQ y más',
+        'cnq.equipos.title':'Equipos Internacionales',
         'stats.title':              'Estadísticas por Provincias',
         'stats.modo.cnq':           'Concurso Nacional (CNQ)',
         'stats.modo.intl':          'Olimpiadas Internacionales',
@@ -7884,6 +8041,9 @@ const _i18n = {
         'cnq.btn.concurso.desc':    'Exams, solutions and official results by edition',
         'cnq.btn.estadisticas':     'Statistics by Province',
         'cnq.btn.estadisticas.desc':'Results and medals by province, in histograms and tables',
+        'cnq.btn.equipos':'International Teams',
+        'cnq.btn.equipos.desc':'Cuba\'s teams each year: IChO, OIAQ, OCACQ and more',
+        'cnq.equipos.title':'International Teams',
         'stats.title':              'Statistics by Province',
         'stats.modo.cnq':           'National Contest (CNQ)',
         'stats.modo.intl':          'International Olympiads',
@@ -8347,6 +8507,7 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 <script src="Assets/UI/pwa.js" defer></script>
 <script src="Assets/UI/chatbot.js" defer></script>
+<script src="Assets/UI/equipos.js" defer></script>
 <script src="Assets/UI/tools.js" defer></script>
 <script type="module" src="Assets/UI/modern-ui.js"></script>
 <!-- ══ MODAL DE ZOOM PARA GRÁFICAS (Estadísticas por Provincias) ══

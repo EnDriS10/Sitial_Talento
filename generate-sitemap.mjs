@@ -120,6 +120,9 @@ for (const [, ruta] of ARRAYS) {
   for (const año of añosPor[ruta] || []) add(`/Equipo/${ruta}/${año}`, dEquipo, 'yearly', ruta === 'IChO' ? '0.6' : '0.5');
 }
 
+// Todos los equipos de un año
+for (const año of [...new Set(Object.values(añosPor).flat())].sort((a, b) => b - a)) add(`/Equipo/${año}`, dEquipo, 'yearly', '0.5');
+
 // Tarjetas individuales (middleware.js les pone título/OG propios)
 if (INCLUIR_CUADRITOS) {
   for (const slug of [...nombres].sort()) add(`/Historial_Medallas/cuadrito=${slug}`, dSPA, 'yearly', '0.3');

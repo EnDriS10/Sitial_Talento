@@ -101,6 +101,10 @@
     .eq-h2::after { content: ''; flex: 1; height: 1px; background: var(--border); }
     .eq-count { font-family: var(--font-primary,'DM Sans',sans-serif); font-size: 12px; font-weight: 700; color: var(--text-muted); background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 2px 10px; }
 
+    .eq-ylink { color: inherit; text-decoration: none; border-bottom: 2px solid rgba(255,255,255,.28); }
+    .eq-ylink:hover { border-bottom-color: var(--gold-light); }
+    .eq-exports { margin-top: 10px; }
+    .eq-year-list { margin-top: 4px; }
     .eq-subchips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
     .eq-subchip { padding: 6px 14px; border-radius: 18px; border: 1.5px solid var(--border); background: var(--card-bg); font-size: 12.5px; font-weight: 600; color: var(--text-muted); }
     .eq-subchip:hover, .eq-subchip.activo { border-color: var(--accent); color: var(--accent); }
@@ -183,6 +187,7 @@
 
 <div class="mp-topbar">
     <div class="mp-breadcrumb">
+        <button class="mp-crumb-home" id="eq-back" style="display:none" onclick="eqVolver()">← <span id="eq-back-label">Volver</span></button>
         <button class="mp-crumb-home" onclick="location.href='index.html#inicio'" aria-label="Inicio">🏠 <span id="eq-home-label">Home</span></button>
         <span class="mp-crumb-sep">›</span>
         <span class="mp-crumb-current" id="eq-crumb">…</span>
@@ -226,6 +231,7 @@
 </div>
 <div class="eq-toast" id="eq-toast"></div>
 
+<script src="Assets/UI/equipos.js"></script>
 <script>
 // ═══════════════ i18n / tema ═══════════════
 const T_ = {
@@ -235,14 +241,18 @@ const T_ = {
         nodata:'No hay datos para esta olimpiada y año.', backHome:'Volver al inicio', allPhotos:'Ver toda la galería de Media →', history:'Ver historial completo →',
         loadErr:'No se pudieron cargar los datos del equipo.', prev:'Año anterior', next:'Año siguiente', filterBy:'Olimpiadas de ese año:',
         m_oro:'Medalla de Oro', m_plata:'Medalla de Plata', m_bronce:'Medalla de Bronce', m_mencion:'Mención Honorífica', m_participante:'Participante',
-        shareText:'Mira el equipo cubano de', other:'Otras olimpiadas', noRole:'Delegación' },
+        shareText:'Mira el equipo cubano de', other:'Otras olimpiadas', noRole:'Delegación',
+         teams:'Equipos', allYear:'Todas las olimpiadas de', yearEyebrow:'Olimpiadas internacionales de Química', olympiads:'olimpiadas', back:'Volver',
+         shareYear:'Mira los equipos cubanos en las olimpiadas internacionales de', goTo:'Ir a', yearLink:'Ver todas las olimpiadas de este año' },
   en: { home:'Home', team:'Team', students:'Participants', teachers:'Teachers & delegation', photos:'Photos', participants:'Participants',
         medals:'Medals', gold:'Gold', silver:'Silver', bronze:'Bronze', mention:'Mention', sede:'Venue', edition:'Edition', share:'Share', copyLink:'Copy link',
         copy:'Copy', more:'More', copied:'Link copied!', copyFail:'Could not copy link', loading:'Loading…', rank:'Rank',
         nodata:'No data for this olympiad and year.', backHome:'Back to home', allPhotos:'See the full Media gallery →', history:'See full history →',
         loadErr:'The team data could not be loaded.', prev:'Previous year', next:'Next year', filterBy:'Olympiads that year:',
         m_oro:'Gold Medal', m_plata:'Silver Medal', m_bronce:'Bronze Medal', m_mencion:'Honourable Mention', m_participante:'Participant',
-        shareText:'Check out the Cuban team at', other:'Other olympiads', noRole:'Delegation' }
+        shareText:'Check out the Cuban team at', other:'Other olympiads', noRole:'Delegation',
+         teams:'Teams', allYear:'All olympiads of', yearEyebrow:'International chemistry olympiads', olympiads:'olympiads', back:'Back',
+         shareYear:'Check out the Cuban teams at the international olympiads of', goTo:'Go to', yearLink:'See all the olympiads of this year' }
 };
 function L() { try { const g = localStorage.getItem('lang'); if (g) return g; const n = (navigator.language || 'es').toLowerCase(); return n.startsWith('en') ? 'en' : 'es'; } catch (e) { return 'es'; } }
 function t(k) { return (T_[L()] || T_.es)[k] || T_.es[k] || k; }
@@ -260,6 +270,7 @@ function toggleIdioma() { try { localStorage.setItem('lang', L() === 'es' ? 'en'
 function aplicarIdiomaEstatico() {
     document.documentElement.lang = L();
     document.getElementById('eq-home-label').textContent = t('home');
+    document.getElementById('eq-back-label').textContent = t('back');
     document.getElementById('mp-lang-btn').textContent = L() === 'es' ? 'ES' : 'EN';
     document.getElementById('eq-share-title').textContent = t('share');
     document.getElementById('eq-copy-label').textContent = t('copyLink');
@@ -338,8 +349,9 @@ function parseParams() {
     const i = segs.indexOf('Equipo');
     let ol = i >= 0 ? segs[i + 1] : null, anio = i >= 0 ? segs[i + 2] : null, sub = i >= 0 ? segs[i + 3] : null;
     const q = new URLSearchParams(location.search);
+    if (ol && /^\d{4}$/.test(ol) && !anio) { anio = ol; ol = null; }   // /Equipo/2026
     ol = q.get('ol') || ol; anio = q.get('anio') || anio; sub = q.get('sub') || sub;
-    return { ol: OL_FROM[String(ol || '').toLowerCase()] || null, año: Number(anio) || null, sub: sub || null };
+    return { ol: OL_FROM[String(ol || '').toLowerCase()] || null, olRaw: ol || null, año: Number(anio) || null, sub: sub || null };
 }
 const P = parseParams();
 let FOTOS = [], FOTOS_EQ = [], _fi = 0;
@@ -352,6 +364,7 @@ function numDe(n) { const m = n.match(/^\d{2}_\d{2}_\d{4}_[a-zA-Z]+_(\d+)/); ret
 function render() {
     const root = document.getElementById('eq-root');
     const lang = L();
+    if (!P.olRaw && P.año) { renderAño(); return; }
     if (!P.ol || !P.año) { root.innerHTML = `<div class="eq-estado">${t('nodata')}<br><br><a href="index.html#inicio">${t('backHome')}</a></div>`; return; }
 
     const K = P.ol, toL = v => String(v || '').toLowerCase();
@@ -420,11 +433,12 @@ function render() {
     <section class="eq-hero">
         <div class="eq-flag"><span></span><span></span><span></span><span></span><span></span></div>
         <p class="eq-eyebrow">${esc(largo)}</p>
-        <h1 class="eq-title">${esc(corto)} <em>${P.año}</em></h1>
+        <h1 class="eq-title">${esc(corto)} <em><a class="eq-ylink" href="${esc(SitialEquipos.hrefAño(P.año))}" title="${esc(t('yearLink'))}">${P.año}</a></em></h1>
         <p class="eq-subtitle">${esc(t('team'))} · Cuba${ref.ed ? ' · ' + t('edition') + ' ' + esc(ref.ed) : ''}</p>
         ${sedeTxt ? `<p class="eq-sede">${esc(sedeTxt)}</p>` : ''}
         <div class="eq-hero-actions">
             <button class="eq-btn eq-btn-gold" onclick="abrirCompartir()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.5" x2="15.4" y2="6.5"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/></svg>${t('share')}</button>
+            <a class="eq-btn eq-btn-ghost" href="${esc(SitialEquipos.hrefAño(P.año))}">🌐 ${t('allYear')} ${P.año}</a>
             <div class="eq-yearnav">
                 <button ${prevA ? `onclick="location.href='${hrefEquipo(K, prevA, P.sub)}'"` : 'disabled'} title="${t('prev')}">◀</button>
                 <select onchange="location.href='${'equipo.html?ol=' + K}&anio='+this.value${P.sub ? "+'&sub=" + encodeURIComponent(P.sub) + "'" : ''}" aria-label="Año">${opts}</select>
@@ -460,6 +474,76 @@ function render() {
     } catch (e) {}
 }
 
+// ═══════════════ Vista de un año: todas las olimpiadas ═══════════════
+function renderAño() {
+    const root = document.getElementById('eq-root'), E = SitialEquipos;
+    const gs = E.grupos(P.año), años = E.años();
+    if (!gs.length) { root.innerHTML = `<div class="eq-estado">${t('nodata')}<br><br><a href="index.html#inicio">${t('backHome')}</a></div>`; return; }
+    const R = E.resumen(P.año), titulo = `${t('teams')} ${P.año}`;
+    document.title = `${titulo} | Sitial de Talentos`;
+    document.getElementById('eq-crumb').textContent = titulo;
+    const nMed = R.oro + R.plata + R.bronce + R.mencion;
+    const desc = `${titulo}: ${gs.map(g => g.corto).join(', ')} — ${R.participantes} ${t('participants').toLowerCase()}, ${nMed} ${t('medals').toLowerCase()}`;
+    const setMeta = (sel, v) => { const e = document.querySelector(sel); if (e) e.setAttribute('content', v); };
+    setMeta('meta[name="description"]', desc); setMeta('meta[property="og:description"]', desc); setMeta('meta[property="og:title"]', `${titulo} | Sitial de Talentos`);
+    document.getElementById('eq-canonical').href = location.href.split('#')[0];
+
+    const idx = años.indexOf(P.año);
+    const prevA = idx >= 0 && idx < años.length - 1 ? años[idx + 1] : null, nextA = idx > 0 ? años[idx - 1] : null;
+    const opts = años.map(a => `<option value="${a}"${a === P.año ? ' selected' : ''}>${a}</option>`).join('');
+    const ic = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.5" x2="15.4" y2="6.5"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/></svg>';
+    const sit = E.conSitial();
+
+    root.innerHTML = `
+    <section class="eq-hero">
+        <div class="eq-flag"><span></span><span></span><span></span><span></span><span></span></div>
+        <p class="eq-eyebrow">${t('yearEyebrow')}</p>
+        <h1 class="eq-title">${t('teams')} <em>${P.año}</em></h1>
+        <p class="eq-subtitle">Cuba · ${R.olimpiadas} ${t('olympiads')} · ${R.participantes} ${t('participants').toLowerCase()}</p>
+        <div class="eq-hero-actions">
+            <button class="eq-btn eq-btn-gold" onclick="abrirCompartir()">${ic}${t('share')}</button>
+            <div class="eq-yearnav">
+                <button ${prevA ? `onclick="location.href='${E.hrefAño(prevA)}'"` : 'disabled'} title="${t('prev')}">◀</button>
+                <select onchange="location.href='equipo.html?anio='+this.value" aria-label="Año">${opts}</select>
+                <button ${nextA ? `onclick="location.href='${E.hrefAño(nextA)}'"` : 'disabled'} title="${t('next')}">▶</button>
+            </div>
+        </div>
+        <div class="eq-hero-actions eq-exports">
+            <button class="eq-btn eq-btn-ghost" onclick="SitialEquipos.exportar(${P.año},'xlsx')">⬇ Excel</button>
+            <button class="eq-btn eq-btn-ghost" onclick="SitialEquipos.exportar(${P.año},'csv')">⬇ CSV</button>
+            <button class="eq-btn eq-btn-ghost" onclick="SitialEquipos.exportar(${P.año},'print')">🖨 ${L() === 'es' ? 'Imprimir' : 'Print'}</button>
+            <button class="eq-btn eq-btn-ghost" onclick="SitialEquipos.exportar(${P.año},'word')">📄 Word</button>
+        </div>
+    </section>
+    <div class="eq-stats">
+        <div class="eq-stat"><b>${R.participantes}</b><span>${t('participants')}</span></div>
+        <div class="eq-stat"><b>${R.oro}</b><span>🥇 ${t('gold')}</span></div>
+        <div class="eq-stat"><b>${R.plata}</b><span>🥈 ${t('silver')}</span></div>
+        <div class="eq-stat"><b>${R.bronce}</b><span>🥉 ${t('bronze')}</span></div>
+        <div class="eq-stat"><b>${R.mencion}</b><span>🎖 ${t('mention')}</span></div>
+    </div>
+    ${gs.length > 1 ? `<div class="eq-subchips">${gs.map(g => `<a class="eq-subchip" href="#" onclick="eqIr('eqm-${esc(g.key + (g.key === 'otras' ? '-' + slug(g.sub) : ''))}');return false;">${esc(g.corto)}</a>`).join('')}</div>` : ''}
+    <section class="eq-section eq-year-list">${gs.map(g => E.htmlGrupo(g, { sitial: sit })).join('')}</section>
+    <div class="eq-links"><a href="media.html">${t('allPhotos')}</a><a href="index.html#inicio">${t('backHome')}</a></div>`;
+
+    try {
+        const bonita = new URL('Equipo/' + P.año, document.baseURI);
+        if (location.protocol.startsWith('http') && location.pathname !== bonita.pathname) history.replaceState(null, '', bonita.pathname + location.hash);
+    } catch (e) {}
+}
+
+// (con <base href> un href="#x" navegaría a la raíz; por eso se desplaza por script)
+function eqIr(id) { const e = document.getElementById(id); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+
+// "Volver": regresa al mismo lugar de index.html desde el que se entró
+function eqVolver() {
+    const o = SitialEquipos.origen();
+    if (o) { SitialEquipos.limpiarOrigen(); location.href = o; }
+    else if (history.length > 1) history.back();
+    else location.href = 'index.html#inicio';
+}
+function actualizarVolver() { const b = document.getElementById('eq-back'); if (b) b.style.display = SitialEquipos.origen() ? '' : 'none'; }
+
 // ═══════════════ Lightbox de fotos ═══════════════
 function abrirFoto(i) { _fi = i; mostrarFoto(); document.getElementById('eq-lb').classList.add('visible'); document.addEventListener('keydown', teclasLb); }
 function mostrarFoto() { document.getElementById('eq-lb-img').src = FOTOS_EQ[_fi].url; document.getElementById('eq-lb-prev').disabled = _fi <= 0; document.getElementById('eq-lb-next').disabled = _fi >= FOTOS_EQ.length - 1; }
@@ -469,7 +553,7 @@ function teclasLb(e) { if (e.key === 'Escape') cerrarFoto(); else if (e.key === 
 
 // ═══════════════ Compartir ═══════════════
 function urlActual() { return location.href.split('#')[0]; }
-function textoCompartir() { return `${t('shareText')} ${document.title.split(' — ')[0]} — Sitial de Talentos`; }
+function textoCompartir() { return P.olRaw || !P.año ? `${t('shareText')} ${document.title.split(' — ')[0]} — Sitial de Talentos` : `${t('shareYear')} ${P.año} — Sitial de Talentos`; }
 function abrirCompartir() {
     document.getElementById('eq-url-input').value = urlActual();
     const grid = document.getElementById('eq-share-grid');
@@ -505,13 +589,14 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarCompar
         FOTOS = (media || []).map(a => ({ ...a, fecha: fechaDe(a.nombre), evento: eventoDe(a.nombre), num: numDe(a.nombre) }))
             .sort((a, b) => (a.fecha - b.fecha) || (a.num - b.num) || a.nombre.localeCompare(b.nombre));
         window._listo = true;
-        render();
+        render(); actualizarVolver();
     } catch (err) {
         console.error(err);
         document.getElementById('eq-root').innerHTML = `<div class="eq-estado">⚠️ ${t('loadErr')}<br><br><a href="index.html#inicio">${t('backHome')}</a></div>`;
     }
 })();
 </script>
+<script src="Assets/UI/tools.js" defer></script>
 <script src="Assets/UI/pwa.js" defer></script>
 <script src="Assets/UI/menu.js" defer></script>
 <script src="Assets/UI/chatbot.js" defer></script>
