@@ -33,7 +33,7 @@
         icho:  { corto: 'IChO',  es: 'Olimpiada Internacional de Química',                 en: 'International Chemistry Olympiad',               ruta: 'IChO' },
         imcho: { corto: 'IMChO', es: 'Olimpiada Internacional Mendeléiev de Química',       en: 'Mendeleev International Chemistry Olympiad',     ruta: 'IMChO' },
         oiaq:  { corto: 'OIAQ',  es: 'Olimpiada Iberoamericana de Química',                 en: 'Ibero-American Chemistry Olympiad',              ruta: 'OIAQ' },
-        ocacq: { corto: 'OCACQ', es: 'Olimpiada Centroamericana y del Caribe de Química',   en: 'Central American & Caribbean Chemistry Olympiad', ruta: 'OCACQ' },
+        ocacq: { corto: 'OCACQ', es: 'Olimpiada Centroamericana y del Caribe de Química',   en: 'Central American and Caribbean Chemistry Olympiad', ruta: 'OCACQ' },
         otras: { corto: 'Otras', es: 'Otras olimpiadas de química',                         en: 'Other chemistry olympiads',                      ruta: 'Otros' }
     };
     var PROV = { AR: 'Artemisa', CA: 'Ciego de Ávila', CM: 'Camagüey', CF: 'Cienfuegos', GR: 'Granma', GU: 'Guantánamo',
@@ -140,12 +140,7 @@
             case 'icho':  return pre(e) + (es ? INFO.icho.es : INFO.icho.en) + ' (IChO)';
             case 'imcho': return pre(e) + (es ? INFO.imcho.es : INFO.imcho.en) + ' (IMChO)';
             case 'oiaq':  return pre(e, true) + (es ? INFO.oiaq.es : INFO.oiaq.en) + ' (OIAQ)';
-            case 'ocacq': {
-                var c = e - 2;           // la del Caribe empezó dos ediciones después
-                if (!e) return (es ? INFO.ocacq.es : INFO.ocacq.en) + ' (OCACQ)';
-                if (es) return romano(e) + ' Olimpiada Centroamericana' + (c >= 1 ? ' y ' + romano(c) + ' del Caribe' : '') + ' de Química (OCACQ)';
-                return ordinal(e) + ' Central American' + (c >= 1 ? ' and ' + ordinal(c) + ' Caribbean' : '') + ' Chemistry Olympiad (OCACQ)';
-            }
+            case 'ocacq': return pre(e, true) + (es ? INFO.ocacq.es : INFO.ocacq.en) + ' (OCACQ)';   // una sola olimpiada, con el número de su edición
             default:      return pre(e, true) + g.largo + (g.corto && g.corto !== 'Otras' ? ' (' + g.corto + ')' : '');
         }
     }
