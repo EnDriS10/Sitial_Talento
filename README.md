@@ -12,17 +12,18 @@ Sitio web estático que recoge la historia de la participación cubana en las **
 
 | Sección | Qué muestra |
 |---|---|
+| **Inicio** | Presentación, «En números», el **Problema Preparatorio anual** del Concurso Nacional (portada + visor del PDF; no descarga los ~10 MB hasta pulsar «Ver aquí») y la cuenta atrás de la IChO. |
 | **Sitial** (`index.html`) | Tarjetas ("cuadritos") por competidor con sus medallas, búsqueda, filtros y enlace compartible por persona. |
 | **Historial por Eventos** | Tablas por olimpiada (IChO, IMChO, OIAQ, OCACQ y otras) y año, con filtros y orden. |
 | **Historial por Medallas / Ranking / Estadísticas** | Rankings y gráficos (SVG propios) por provincia, medallas y puntos. |
-| **Olimpiada Cubana (CNQ)** | Resultados y material de la Olimpiada Cubana de Química. |
+| **Olimpiada Cubana (CNQ)** | Cuatro apartados: **Ranking**; **Concurso Nacional** (exámenes, soluciones y resultados por edición desde 1990, con vista previa de PDF/Word, descarga de .rar/.zip, buscador de año, filtro *Desde/Hasta*, décadas y contador); **Estadísticas** por provincia; y **Equipos Internacionales** (lista de años; cada año se despliega con todos sus equipos). |
 | **Honor a quien honor merece** | Artículos sobre entrenadores y figuras destacadas (ES/EN). |
-| **Equipo** (`equipo.html`) | Página compartible de un equipo concreto (olimpiada + año): participantes con medallas, profesores y fotos. URL: `/Equipo/IChO/2026`. |
+| **Equipo** (`equipo.html`) | Página compartible de un equipo concreto (olimpiada + año): participantes con medallas, profesores y fotos. URL: `/Equipo/IChO/2026`. Desde ahí, **«Todas las olimpiadas de 2026»** abre la página del año (`/Equipo/2026`) con IChO, IMChO, OIAQ, OCACQ y las demás, y un botón **← Volver** que regresa al mismo lugar de donde se entró. |
 | **Media** (`media.html`) | Galería de fotos con visor ampliado y enlace por foto. |
 | **Noticias** (`noticias.html`) | Recortes de prensa. |
 | **Banco de Problemas** | Problemas de olimpiada con visor (`Problem_Data/visor.html`), enunciado/solución y moléculas dibujadas con SVG. |
 
-Extras: **funciona sin conexión (PWA instalable)**, **exportar tablas a Excel/CSV e imprimirlas**, español/inglés, modo claro/oscuro, tablas pintadas por tandas, vistas previas (Open Graph) dinámicas al compartir enlaces.
+Extras: **buscador global (Ctrl/⌘ + K o «/»)**, **funciona sin conexión (PWA instalable)**, **exportar tablas a Excel/CSV e imprimirlas**, **Word «Anexo» de los equipos de cada año**, accesibilidad con teclado, español/inglés, modo claro/oscuro, tablas pintadas por tandas, vistas previas (Open Graph) dinámicas al compartir enlaces.
 
 ---
 
@@ -42,7 +43,13 @@ Extras: **funciona sin conexión (PWA instalable)**, **exportar tablas a Excel/C
 ├── offline.html            Pantalla de respaldo sin conexión
 ├── Data/                   Datos del sitio (ver abajo)
 ├── Problem_Data/           Datos y visor del Banco de Problemas
-├── Assets/                 Logos, iconos PWA, CSS/JS de UI (pwa.js, tools.js), vendor/ y material del CNQ
+├── Assets/
+│   ├── docs/               home.pdf (Problema Preparatorio anual), home-preview.jpg (portada, se genera) y CNQ/<año>/ (material del Concurso Nacional)
+│   ├── UI/                 typography.css, modern-ui.*, menu.js, pwa.js, a11y.js, buscar.js, equipos.js, tools.js, chatbot.js…
+│   └── logos/ icons/ vendor/
+├── scripts/                build-cnq-manifest.mjs, build-home-preview.mjs (+ chat-dev.mjs, build-vectores.mjs)
+├── tests/                  Pruebas automáticas (`npm test`)
+├── .github/workflows/      cnq-manifest.yml · home-preview.yml · tests.yml
 ├── api/
 │   ├── og.js               Genera imágenes Open Graph (Edge, @vercel/og)
 │   ├── chat.js             Chatbot: POST /api/chat (streaming)
@@ -62,8 +69,8 @@ Los datos son archivos `.html` con un `<script id="…">` que la página descarg
 - `media_data.html` — fotos. Formato de cada entrada:
   - `name: "DD_MM_AAAA_evento[_num]"` (entre comillas). `evento` ∈ `icho, imcho, oiaq, ocacq, otras`; `_num` es opcional para varias fotos del mismo día/evento (`_1`, `_2`…).
   - `link: "URL directa de la imagen"` (entre comillas).
-- `Assets/UI/equipos.js`: equipos de todas las olimpiadas por año (vista `/Equipo/<año>` y Olimpiada Cubana → Equipos Internacionales); genera también el Word «Anexo», el PDF impreso, Excel y CSV.
-- `CNQ_files.json` (listado de archivos de `Assets/CNQ/<año>/`; lo genera `node scripts/build-cnq-manifest.mjs`, o el workflow `cnq-manifest.yml` en cada push).
+- `CNQ_files.json`: listado de archivos de `Assets/docs/CNQ/<año>/` (lo genera `npm run manifest`, o el workflow `cnq-manifest.yml` en cada push). Ver *Mantenimiento anual*.
+- `home_docs.json`: título, edición, páginas y tamaño del PDF de Inicio (lo genera `npm run home`, o el workflow `home-preview.yml`).
 - `CNQ_data.html`, `honor_merece_ES/EN.html`, `newspapers.html`, `entrevistas_data.html`, `olympiad_date.html`.
 
 ---
@@ -76,7 +83,7 @@ Es un sitio 100 % estático: no hay build. En **Vercel** basta con importar el r
 - **Vistas previas al compartir**: `middleware.js` intercepta `/Equipo/<olimpiada>/<año>`, `/Historial_Medallas/cuadrito=<slug>`, `/media?foto=<name>` y `/Banco_Problemas/<id>/<tab>` y devuelve el HTML con meta tags Open Graph propios; la imagen sale de `api/og.js`.
 - **Sitemap**: `/sitemap.xml` se sirve desde `api/sitemap.js`, que lo genera a partir de `Data/` (equipos, cuadritos, problemas); `generate-sitemap.mjs` crea la copia estática.
 - **Cron** (`vercel.json`): `/api/check-links` corre a diario y reporta imágenes de Imgur caídas en los logs (opcional: variable `WEBHOOK_URL` para recibir el aviso).
-- **Caché**: `Assets/` con caché larga; `Data/` con `s-maxage=300` + `stale-while-revalidate`, de modo que los cambios en los datos se ven en pocos minutos.
+- **Caché**: `Assets/` con caché larga (`Assets/docs/CNQ` 1 semana; `home.pdf`/portada 1 h en el CDN); el service worker **no** toca `Assets/docs/` (PDF pesados y peticiones parciales); cabecera CSP segura (`object-src 'none'; base-uri 'self'; frame-ancestors 'self'`); `Data/` con `s-maxage=300` + `stale-while-revalidate`, de modo que los cambios en los datos se ven en pocos minutos.
 
 ### Probar en local
 ```bash
@@ -164,6 +171,39 @@ Pestañas: Enunciado · ✍️ Tu respuesta · 🔑 Respuesta (pide confirmació
 
 `Problem_Data/mol-graph.html` incluye un motor de **esquemas libres**: nodos en rejilla `@columna,fila`, flechas en cualquier dirección (→ ← ↓ ↑, en escuadra `ruta=hv`, equilibrio `<=>`, resonancia `<->`, punteada `-->`), reactivos arriba (azul) y abajo (rojo), nota gris entre corchetes, cajas de resalte (`caja amarillo: a, b | Stobbe`), átomos resaltados (`resaltar=3,4`) y flechas curvas de mecanismo (`curva: a:3 -> a:5`). La sintaxis completa está en `api/_lib/dibujo.js`; es la misma que se le da al tutor, que puede responder con `[[MOL: SMILES | nombre]]` o con bloques ```esquema``` y el visor los dibuja (todo se escapa; la IA nunca inyecta HTML). El cajón del tutor se puede mover (arrastrando la cabecera), redimensionar, maximizar (⤢ o doble clic) y siempre hay un botón flotante «Habla con el tutor».
 
+## 🗓️ Mantenimiento anual
+
+**Problema Preparatorio (Inicio)** — cada año:
+1. Reemplaza `Assets/docs/home.pdf` por el nuevo PDF (mismo nombre) y sube el cambio.
+2. El workflow `home-preview.yml` lo optimiza (linealizado, sin pérdida: la primera página se ve antes de bajar todo), genera la portada `Assets/docs/home-preview.jpg` y `Data/home_docs.json` (título, edición `2026-2027` leída de la primera página, páginas y tamaño). En local: `npm run home` (necesita poppler: `pdfinfo`, `pdftotext`, `pdftoppm`).
+3. La URL lleva `?v=<tamaño>` para saltarse cachés antiguas, y `vercel.json` cachea `home*` solo 1 h en el CDN.
+
+**Concurso Nacional (CNQ)** — para añadir una edición, sube los archivos a `Assets/docs/CNQ/<año>/` y ejecuta `npm run manifest` (o deja que lo haga `cnq-manifest.yml`). El sitio **clasifica cada archivo por su nombre**, así que no hay que tocar código:
+
+| Nombre | Qué es |
+|---|---|
+| `Day1_common_exam_ES.pdf` / `Day1_10grade_ES.docx` | Día 1 común / de un grado (10, 11 o 12) |
+| `Day2_10grade_ES.doc`, `Day2_ES.doc`, `Day2_exam_ES.doc`, `Day2_ES.pdf.doc` | Día 2 por grado o para todos |
+| `Day1_and_Day2_ES.doc` | Días 1 y 2 en un solo archivo |
+| `…(with_Sol).doc` | El examen trae las soluciones integradas (aparece también en «Soluciones y Resultados») |
+| `Solutions_ES.rar` / `.zip` / `.doc` / `.pdf`, `Results_ES.pdf` | Soluciones y resultados (los comprimidos solo se descargan) |
+| `Preparatory_Problems_ES.pdf`, `Preparatory_Solutions_ES.pdf` | Material preparatorio |
+
+Sufijo `_ES` / `_EN` = idioma (si falta el del idioma activo se muestra el otro). `enlace.txt` (opcional) = enlace a la fuente. Un nombre que no encaje **se omite y avisa en la consola del navegador**, y `npm test` falla.
+
+## ✅ Pruebas y CI
+
+`npm test` (Node ≥ 22, sin dependencias) ejecuta `tests/`: clasificación de nombres del CNQ y coherencia del manifiesto con los archivos reales; títulos de los equipos (p. ej. la OCACQ lleva un solo número), validez del `.docx` (zip, CRC, XML) para todos los años y modelo de Excel/CSV; integridad de `Data/` (medallas, provincias, duplicados, ediciones coherentes, profesores sin equipo); coherencia de `home_docs.json` y del sitemap; y el buscador. El workflow `tests.yml` las corre en cada push y pull request.
+
+Scripts: `npm run manifest` · `npm run home` · `npm run sitemap` (regenera `sitemap.xml`) · `npm run dev` (servidor local con chatbot).
+
+## 🔎 Buscador global, equipos y accesibilidad
+
+- **Buscador** (`Assets/UI/buscar.js`, en `index.html`): `Ctrl/⌘ + K`, `/` o «Buscar» en el menú. Busca por comienzo de palabra, sin tildes, en secciones, competidores (con medalla → su tarjeta), equipos (olimpiada + año), años y ediciones del Concurso Nacional. Navegable con flechas, Enter y Esc.
+- **Equipos por año** (`Assets/UI/equipos.js`): agrupa los datos de todas las olimpiadas de un año y genera, sin librerías y sin conexión, **Excel, CSV, PDF impreso y Word (.docx)**. El Word y la impresión replican el formato del «Anexo»: Times New Roman, título centrado *Anexo. Resultados obtenidos en las olimpiadas internacionales de Química de <año>*, cada olimpiada con su número en negrita y subrayada y, debajo, los nombres con su medalla a la derecha (los datos solo traen la provincia, no colegio ni grado).
+- **Accesibilidad** (`Assets/UI/a11y.js`, cargado en todas las páginas): las tarjetas y chips con `onclick` pasan a ser operables con teclado y lectores de pantalla (`role`, `tabindex`, Enter/Espacio, también en contenido que se pinta después), enlace «Saltar al contenido» y landmark principal. Foco visible y movimiento reducido están en `modern-ui.css`.
+- **Tipografía**: una sola familia, DM Sans (`Assets/UI/typography.css`); pesos 400–700.
+
 ## 🛠️ Notas técnicas (lecciones aprendidas)
 
 - `<base id="app-base-href">` se fija a `/` fuera de GitHub Pages para que `fetch('Data/…')` y las imágenes relativas funcionen bajo cualquier URL bonita.
@@ -175,13 +215,19 @@ Pestañas: Enunciado · ✍️ Tu respuesta · 🔑 Respuesta (pide confirmació
 
 ## 📋 Funcionalidades por añadir
 
-- [ ] Buscador global (competidores, profesores, problemas) en la cabecera.
+- [x] Buscador global (secciones, competidores, equipos, años, Concurso Nacional). *Pendiente: profesores y problemas del banco.*
 - [ ] Página de perfil por profesor/entrenador compartible.
 - [ ] Comparador de equipos entre años y países.
 - [ ] Más fotos/vídeos por equipo y descarga de la ficha del equipo como imagen (para redes).
 - [ ] Mirror/subida propia de imágenes (menos dependencia de Imgur) y aviso del cron por Telegram.
 - [ ] Panel de edición de datos (formulario que genere las entradas de `Data/`).
 - [ ] Traducción completa al inglés de todas las secciones.
+- [ ] Alojar DM Sans en el propio sitio (sin Google Fonts: más privacidad y arranque sin conexión).
+- [ ] CSP completa (hoy solo directivas seguras): requiere sacar los `<script>` en línea a archivos.
+- [ ] Datos estructurados (schema.org `Person`/`Event`) en tarjetas y equipos, y `hreflang` ES/EN.
+- [ ] Colegio y grado por estudiante en `olympiad_data.html` (para completar el Word «Anexo» como el original).
+- [ ] Comprimir más `home.pdf` (≈ 9,4 MB) y servir las fotos del Sitial en WebP.
+- [ ] Notificación/aviso cuando se publique un nuevo Problema Preparatorio.
 
 ---
 

@@ -1905,6 +1905,29 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
             .inicio-card p { font-size: 12px; }
             .inicio-footer-links { gap: 24px; }
         }
+        /* ── Problema Preparatorio anual (Inicio) ── */
+        .prep-outer { display: flex; flex-direction: column; align-items: center; margin-top: 20px; }
+        .prep-card { position: relative; overflow: hidden; width: 100%; max-width: 760px; display: flex; gap: 18px; align-items: center;
+            padding: 16px 20px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 20px; box-shadow: 0 6px 28px rgba(4,18,43,.07); }
+        .prep-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #7a0a0a, #fff, #0a1f8f); }
+        .prep-poster { position: relative; flex: 0 0 96px; aspect-ratio: 8.5 / 11; padding: 0; overflow: hidden; cursor: pointer;
+            background: var(--bg); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 3px 10px rgba(0,0,0,.14); transition: transform .2s; }
+        .prep-poster:hover { transform: translateY(-2px); }
+        .prep-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .prep-badge { position: absolute; right: 4px; bottom: 4px; padding: 1px 5px; border-radius: 4px; background: #c0392b; color: #fff; font-size: 9px; font-weight: 700; letter-spacing: .04em; }
+        .prep-info { flex: 1; min-width: 0; }
+        .prep-eyebrow { margin: 0 0 4px; font-size: 11px; font-weight: 600; letter-spacing: .8px; text-transform: uppercase; color: var(--text-muted); }
+        .prep-title { margin: 0 0 4px; font-size: 18px; font-weight: 700; letter-spacing: var(--tracking-heading,-.02em); color: var(--navy-text); }
+        .prep-text { margin: 0 0 10px; font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+        .prep-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .prep-btn { display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--card-bg); color: var(--text);
+            font-family: var(--font-primary,'DM Sans',sans-serif); font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; transition: border-color .15s, color .15s; }
+        .prep-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .prep-btn-main { background: var(--navy); color: var(--bg); border-color: var(--navy); }
+        .prep-btn-main:hover { color: var(--bg); opacity: .88; }
+        .prep-viewer { width: 100%; max-width: 760px; margin-top: 12px; overflow: hidden; background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; }
+        .prep-viewer iframe { display: block; width: 100%; height: 78vh; min-height: 420px; border: 0; }
+        @media (max-width: 500px) { .prep-outer { margin-left: 4px; margin-right: 4px; } .prep-card { padding: 14px; gap: 12px; } .prep-poster { flex-basis: 72px; } .prep-title { font-size: 16px; } }
         /* ═══════════════════════════════════════════
            IChO COUNTDOWN
         ═══════════════════════════════════════════ */
@@ -2461,6 +2484,7 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
     <button class="menu-item" id="menu-btn-noticias" onclick="location.href='noticias.html'">📰 <span data-i18n="nav.noticias">Noticias y Entrevistas</span></button>
     <button class="menu-item" id="menu-btn-media" onclick="location.href='media.html'">📸 <span data-i18n="nav.media">Media</span></button>
     <button class="menu-item" id="menu-btn-contacto" onclick="cambiarSeccion('contacto')">📌 <span data-i18n="nav.contacto">Enlaces y Contacto</span></button>
+    <button class="menu-item" id="menu-btn-buscar" onclick="SitialBuscar.abrir()">🔎 <span data-i18n="nav.buscar">Buscar</span></button>
     <div class="menu-pie" data-i18n="footer.copy">© 2026 · Sitial de Talentos Cubanos</div>
 </div>
 
@@ -2532,6 +2556,27 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
                 </div>
             </div>
         </div>
+        </div>
+
+        <!-- Problema Preparatorio anual del Concurso Nacional (datos: Data/home_docs.json) -->
+        <div class="prep-outer" id="prep-home" style="display:none;">
+            <div class="prep-card">
+                <button type="button" class="prep-poster" id="prep-poster" onclick="prepToggle()" aria-label="Previsualizar el PDF">
+                    <img id="prep-img" alt="" decoding="async" loading="lazy" onerror="this.style.display='none'">
+                    <span class="prep-badge">PDF</span>
+                </button>
+                <div class="prep-info">
+                    <p class="prep-eyebrow">📘 <span data-i18n="home.prep.eyebrow">Concurso Nacional de Química</span><span id="prep-edicion"></span></p>
+                    <h3 class="prep-title" id="prep-title" data-i18n="home.prep.title">Problemas Preparatorios</h3>
+                    <p class="prep-text"><span data-i18n="home.prep.text">Aquí está el Problema Preparatorio anual.</span> <span class="prep-meta" id="prep-meta"></span></p>
+                    <div class="prep-actions">
+                        <button type="button" class="prep-btn prep-btn-main" id="prep-view-btn" onclick="prepToggle()" data-i18n="home.prep.view">👁 Ver aquí</button>
+                        <a class="prep-btn" id="prep-dl" href="#" download data-i18n="home.prep.download">⬇ Descargar</a>
+                        <a class="prep-btn" id="prep-open" href="#" target="_blank" rel="noopener" data-i18n="home.prep.open">↗ Abrir</a>
+                    </div>
+                </div>
+            </div>
+            <div class="prep-viewer" id="prep-viewer" hidden></div>
         </div>
 
         <!-- IChO Countdown Banner -->
@@ -4678,7 +4723,7 @@ function renderCNQRanking() {
 
 // ─── Concurso Nacional ──────────────────────────────
 // Ediciones y archivos salen de Data/CNQ_files.json (lo genera
-// scripts/build-cnq-manifest.mjs a partir de Assets/CNQ/<año>/). Cada archivo
+// scripts/build-cnq-manifest.mjs a partir de Assets/docs/CNQ/<año>/). Cada archivo
 // se clasifica por su nombre (ver _cnqClasificar), así que añadir una edición
 // nueva es solo subir los archivos: no hay que tocar este código ni sondear
 // rutas con peticiones HEAD.
@@ -4693,7 +4738,7 @@ try { localStorage.removeItem('cnqExists_v2'); } catch (e) {}   // caché antigu
 function _getLang() {
     return (window._lang || 'es') === 'es' ? 'ES' : 'EN';
 }
-function _cnqBaseUrl(año) { return `Assets/CNQ/${año}/`; }
+function _cnqBaseUrl(año) { return `Assets/docs/CNQ/${año}/`; }
 
 function _cnqCargarManifiesto() {
     if (_cnqManifest) return Promise.resolve(_cnqManifest);
@@ -5212,7 +5257,64 @@ function _cnqCambiarVisor(a, visor) {
 }
 
 // ─── i18n refresh for CNQ ──────────────────────────
+// ════════════════════════════════════════════════════
+// PROBLEMA PREPARATORIO ANUAL (Inicio). Los datos (portada, páginas, edición, tamaño)
+// salen de Data/home_docs.json, que genera scripts/build-home-preview.mjs a partir de
+// Assets/docs/home.pdf. El PDF pesa ~10 MB: no se descarga hasta pulsar "Ver aquí".
+// ════════════════════════════════════════════════════
+let _prepDoc = null;
+
+async function _prepCargar() {
+    const box = document.getElementById('prep-home');
+    if (!box) return;
+    try {
+        const r = await fetch('Data/home_docs.json');
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const d = await r.json();
+        if (!d || !d.pdf) throw new Error('sin pdf');
+        _prepDoc = d;
+    } catch (e) { box.style.display = 'none'; return; }     // sin datos: la tarjeta no aparece
+    _prepRender();
+}
+// ?v=<bytes>: si el PDF cambia con el mismo nombre, se salta cualquier caché antigua
+function _prepUrl(path) { return encodeURI(path) + '?v=' + ((_prepDoc && _prepDoc.bytes) || 1); }
+function _prepTam(b) { return !b ? '' : b < 1048576 ? Math.round(b / 1024) + ' KB' : (b / 1048576).toFixed(1).replace('.', _prepEs() ? ',' : '.') + ' MB'; }
+function _prepEs() { return (window._lang || 'es') === 'es'; }
+
+function _prepRender() {
+    const box = document.getElementById('prep-home');
+    if (!box || !_prepDoc) return;
+    const d = _prepDoc, es = _prepEs();
+    box.style.display = '';
+    const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+    set('prep-edicion', d.edicion ? ' · ' + d.edicion : '');
+    set('prep-meta', [d.pages ? d.pages + (es ? ' páginas' : ' pages') : '', _prepTam(d.bytes)].filter(Boolean).join(' · '));
+    const img = document.getElementById('prep-img');
+    if (img) { if (d.poster) { if (!img.getAttribute('src')) img.src = _prepUrl(d.poster); } else img.style.display = 'none'; }
+    const url = _prepUrl(d.pdf), dl = document.getElementById('prep-dl'), op = document.getElementById('prep-open');
+    if (dl) { dl.href = url; dl.setAttribute('download', (d.titulo || 'Problemas_Preparatorios').replace(/\s+/g, '_') + '.pdf'); }
+    if (op) op.href = url;
+    const pst = document.getElementById('prep-poster');
+    if (pst) pst.setAttribute('aria-label', es ? 'Previsualizar el PDF de ' + (d.titulo || '') : 'Preview the PDF of ' + (d.titulo || ''));
+    const b = document.getElementById('prep-view-btn'), v = document.getElementById('prep-viewer');
+    if (b && v && !v.hidden) b.textContent = '▲ ' + (es ? 'Ocultar' : 'Hide');
+}
+
+function prepToggle() {
+    const v = document.getElementById('prep-viewer'), b = document.getElementById('prep-view-btn');
+    if (!v || !_prepDoc) return;
+    if (!v.hidden) { v.hidden = true; v.innerHTML = ''; if (b) b.textContent = T('home.prep.view'); return; }
+    // Navegadores sin visor de PDF integrado (móviles): abrir en pestaña nueva
+    if (navigator.pdfViewerEnabled === false) { window.open(_prepUrl(_prepDoc.pdf), '_blank', 'noopener'); return; }
+    v.hidden = false;
+    v.innerHTML = `<iframe src="${_prepUrl(_prepDoc.pdf)}#view=FitH" title="${(_prepDoc.titulo || 'PDF').replace(/"/g, '')}"></iframe>`;
+    if (b) b.textContent = '▲ ' + (_prepEs() ? 'Ocultar' : 'Hide');
+    setTimeout(() => v.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _prepCargar); else _prepCargar();
+
 function _refreshCNQ() {
+    if (typeof _prepRender === 'function') _prepRender();
     const gradeSel = document.getElementById('cnq-selector-grado');
     if (gradeSel) {
         const map = { todos: T('cnq.grade.all'), 'décimo': T('cnq.grade.10'), 'onceno': T('cnq.grade.11'), 'duodécimo': T('cnq.grade.12') };
@@ -7268,7 +7370,7 @@ function renderNoticias() {
     }
     container.innerHTML = visibles.map(item => {
         const fotoHTML = item.imagen
-            ? `<div class="foto-noticia-wrap"><img src="${item.imagen}" loading="lazy" onerror="var w=this.closest('.foto-noticia-wrap');if(w)w.style.display='none';"></div>`
+            ? `<div class="foto-noticia-wrap"><img src="${item.imagen}" alt="" loading="lazy" onerror="var w=this.closest('.foto-noticia-wrap');if(w)w.style.display='none';"></div>`
             : '';
         const claseExtra = item.imagen ? ' con-foto' : '';
         return `<a href="${item.link}" target="_blank" rel="noopener" class="noticia-full${claseExtra}">${fotoHTML}<div class="info-noticia"><span class="fecha-etiqueta">${item.fecha}</span><h4>${item.titulo}</h4></div></a>`;
@@ -7291,7 +7393,7 @@ function renderVideos() {
     container.innerHTML = visibles.map(item => {
         const thumb = getYoutubeThumbnail(item.link);
         const thumbHTML = thumb
-            ? `<img src="${thumb}" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block;margin-bottom:12px;" loading="lazy">`
+            ? `<img src="${thumb}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block;margin-bottom:12px;" loading="lazy">`
             : `<div class="video-thumb">▶</div>`;
         return `
         <a href="${item.link}" target="_blank" rel="noopener" class="video-item">
@@ -7789,6 +7891,7 @@ const _i18n = {
         'nav.noticias':             'Noticias y Entrevistas',
         'nav.media':                'Media',
         'nav.contacto':             'Enlaces y Contacto',
+        'nav.buscar':               'Buscar',
         // Compartir foto
         'share.title':              'Compartir',
         'share.copyLink':           'Copiar enlace',
@@ -7808,6 +7911,12 @@ const _i18n = {
         'cnq.btn.equipos':'Equipos Internacionales',
         'cnq.btn.equipos.desc':'Los equipos cubanos de cada año: IChO, OIAQ, OCACQ y más',
         'cnq.equipos.title':'Equipos Internacionales',
+        'home.prep.eyebrow':'Concurso Nacional de Química',
+        'home.prep.title':'Problemas Preparatorios',
+        'home.prep.text':'Aquí está el Problema Preparatorio anual.',
+        'home.prep.view':'👁 Ver aquí',
+        'home.prep.download':'⬇ Descargar',
+        'home.prep.open':'↗ Abrir',
         'stats.title':              'Estadísticas por Provincias',
         'stats.modo.cnq':           'Concurso Nacional (CNQ)',
         'stats.modo.intl':          'Olimpiadas Internacionales',
@@ -8034,6 +8143,7 @@ const _i18n = {
         'nav.noticias':             'News & Interviews',
         'nav.media':                'Media',
         'nav.contacto':             'Links & Contact',
+        'nav.buscar':               'Search',
         // Share photo
         'share.title':              'Share',
         'share.copyLink':           'Copy link',
@@ -8053,6 +8163,12 @@ const _i18n = {
         'cnq.btn.equipos':'International Teams',
         'cnq.btn.equipos.desc':'Cuba\'s teams each year: IChO, OIAQ, OCACQ and more',
         'cnq.equipos.title':'International Teams',
+        'home.prep.eyebrow':'Cuban National Chemistry Contest',
+        'home.prep.title':'Preparatory Problems',
+        'home.prep.text':'Here is the annual Preparatory Problem set.',
+        'home.prep.view':'👁 View here',
+        'home.prep.download':'⬇ Download',
+        'home.prep.open':'↗ Open',
         'stats.title':              'Statistics by Province',
         'stats.modo.cnq':           'National Contest (CNQ)',
         'stats.modo.intl':          'International Olympiads',
@@ -8515,6 +8631,8 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 <script src="Assets/UI/pwa.js" defer></script>
+<script src="Assets/UI/a11y.js" defer></script>
+<script src="Assets/UI/buscar.js" defer></script>
 <script src="Assets/UI/chatbot.js" defer></script>
 <script src="Assets/UI/equipos.js" defer></script>
 <script src="Assets/UI/tools.js" defer></script>

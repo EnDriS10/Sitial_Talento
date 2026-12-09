@@ -631,7 +631,7 @@ function renderNoticias() {
     }
     container.innerHTML = visibles.map(item => {
         const fotoHTML = item.imagen
-            ? `<div class="foto-noticia-wrap"><img src="${item.imagen}" loading="lazy" onerror="var w=this.closest('.foto-noticia-wrap');if(w)w.style.display='none';"></div>`
+            ? `<div class="foto-noticia-wrap"><img src="${item.imagen}" alt="" loading="lazy" onerror="var w=this.closest('.foto-noticia-wrap');if(w)w.style.display='none';"></div>`
             : '';
         return `<a href="${item.link}" target="_blank" rel="noopener" class="noticia-full">${fotoHTML}<div class="info-noticia"><span class="fecha-etiqueta">${item.fecha}</span><h4>${item.titulo}</h4></div></a>`;
     }).join('');
@@ -654,7 +654,7 @@ function renderVideos() {
     container.innerHTML = visibles.map(item => {
         const thumb = getYoutubeThumbnail(item.link);
         const thumbHTML = thumb
-            ? `<img src="${thumb}" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block;margin-bottom:12px;" loading="lazy">`
+            ? `<img src="${thumb}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block;margin-bottom:12px;" loading="lazy">`
             : `<div class="video-thumb">▶</div>`;
         return `
         <a href="${item.link}" target="_blank" rel="noopener" class="video-item">
@@ -868,6 +868,7 @@ inicializarNoticias();
 inicializarEntrevistas();
 </script>
 <script src="Assets/UI/pwa.js" defer></script>
+<script src="Assets/UI/a11y.js" defer></script>
 <script src="Assets/UI/menu.js" defer></script>
 <script src="Assets/UI/chatbot.js" defer></script>
 <script type="module" src="Assets/UI/modern-ui.js"></script>

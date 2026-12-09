@@ -20,6 +20,6 @@
     { "name": "Resultados por evento", "url": "./Historial_Eventos/IChO", "icons": [{ "src": "Assets/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Sitial de Honor", "url": "./Historial_Medallas", "icons": [{ "src": "Assets/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Banco de Problemas", "url": "./Banco_Problemas", "icons": [{ "src": "Assets/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Media", "url": "./media", "icons": [{ "src": "Assets/icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Equipos por año", "url": "./Olimpiada_Cubana/Equipos", "icons": [{ "src": "Assets/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

@@ -1,0 +1,25 @@
+name: Portada del Problema Preparatorio
+# Cuando se sube un nuevo Assets/docs/home.pdf: lo optimiza para la web (linealizado,
+# sin pérdida), genera la portada (Assets/docs/home-preview.jpg) y Data/home_docs.json.
+on:
+  push:
+    branches: [main]
+    paths: ['Assets/docs/home.pdf']
+permissions:
+  contents: write
+jobs:
+  portada:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils qpdf
+      - run: qpdf --linearize --replace-input Assets/docs/home.pdf
+      - run: node scripts/build-home-preview.mjs
+      - name: Commit si cambió
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add Assets/docs/home.pdf Assets/docs/home-preview.jpg Data/home_docs.json
+          git diff --cached --quiet || (git commit -m "Actualizar portada y datos del Problema Preparatorio" && git pull --rebase && git push)

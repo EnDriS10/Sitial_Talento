@@ -2,7 +2,7 @@ name: Actualizar manifiesto CNQ
 on:
   push:
     branches: [main]
-    paths: ['Assets/CNQ/**']
+    paths: ['Assets/docs/CNQ/**']
 permissions:
   contents: write
 jobs:

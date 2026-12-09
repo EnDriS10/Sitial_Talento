@@ -53,7 +53,7 @@ export default async function handler(request) {
 
     // Olimpiada Cubana
     add('/Olimpiada_Cubana', 'monthly', '0.9');
-    for (const s of ['Ranking', 'Concursos', 'Estadisticas']) add(`/Olimpiada_Cubana/${s}`, 'monthly', '0.6');
+    for (const s of ['Ranking', 'Concursos', 'Estadisticas', 'Equipos']) add(`/Olimpiada_Cubana/${s}`, 'monthly', '0.6');
 
     // Honor a Quien Honor Merece (+ un perfil por entrada de honor_merece_ES.html)
     add('/Honor_Merece', 'monthly', '0.7');

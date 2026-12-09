@@ -1,8 +1,8 @@
-// Genera Data/CNQ_files.json a partir del contenido real de Assets/CNQ/<año>/.
+// Genera Data/CNQ_files.json a partir del contenido real de Assets/docs/CNQ/<año>/.
 //
 // El sitio ya no "adivina" nombres de archivo con peticiones HEAD: lee este
 // manifiesto (una sola petición) y clasifica cada archivo por su nombre.
-// Ejecuta esto cada vez que añadas/quites archivos en Assets/CNQ:
+// Ejecuta esto cada vez que añadas/quites archivos en Assets/docs/CNQ:
 //
 //     node scripts/build-cnq-manifest.mjs
 //
@@ -12,7 +12,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
-const base = join(raiz, 'Assets', 'CNQ');
+const base = join(raiz, 'Assets', 'docs', 'CNQ');
 const salida = join(raiz, 'Data', 'CNQ_files.json');
 
 const years = {};

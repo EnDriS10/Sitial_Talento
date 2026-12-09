@@ -18,10 +18,13 @@
 // ════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
+// La raíz es la carpeta que contiene Data/ (este archivo puede estar en la raíz o en scripts/)
+const AQUI = dirname(fileURLToPath(import.meta.url));
+const RAIZ = existsSync(join(AQUI, 'Data')) ? AQUI : join(AQUI, '..');
 const ORIGEN = 'https://sitialtalento.vercel.app';
 
 // Pon a false si no quieres las ~150 URLs de tarjetas individuales.
@@ -95,7 +98,7 @@ add('/Historial_Medallas', dSPA, 'monthly', '0.8');
 
 // Olimpiada Cubana (CNQ)
 add('/Olimpiada_Cubana', dCNQ, 'monthly', '0.9');
-for (const s of ['Ranking', 'Concursos', 'Estadisticas']) add(`/Olimpiada_Cubana/${s}`, dCNQ, 'monthly', '0.6');
+for (const s of ['Ranking', 'Concursos', 'Estadisticas', 'Equipos']) add(`/Olimpiada_Cubana/${s}`, dCNQ, 'monthly', '0.6');
 
 // Honor a Quien Honor Merece
 add('/Honor_Merece', dHonor, 'monthly', '0.7');

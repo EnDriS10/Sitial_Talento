@@ -35,13 +35,13 @@ const PRECACHE_SHELL = [
   'equipo.html', 'offline.html', 'manifest.webmanifest',
   'Problem_Data/visor.html',
   'Assets/UI/modern-ui.css', 'Assets/UI/modern-ui.js', 'Assets/UI/typography.css', 'Assets/UI/equipos.js',
-  'Assets/UI/pwa.js', 'Assets/UI/tools.js', 'Assets/UI/chatbot.js',
+  'Assets/UI/pwa.js', 'Assets/UI/a11y.js', 'Assets/UI/buscar.js', 'Assets/UI/tools.js', 'Assets/UI/chatbot.js',
   'Assets/UI/menu.js', 'Assets/UI/tabla-periodica.js', 'Assets/vendor/xlsx.mini.min.js',
   'Assets/icons/icon-192.png', 'Assets/icons/icon-512.png'
 ];
 const PRECACHE_DATA = [
   'Data/olympiad_data.html', 'Data/professor_data.html', 'Data/olympiad_date.html',
-  'Data/media_data.html', 'Data/newspapers.html', 'Data/CNQ_data.html', 'Data/CNQ_files.json',
+  'Data/media_data.html', 'Data/newspapers.html', 'Data/CNQ_data.html', 'Data/CNQ_files.json', 'Data/home_docs.json',
   'Data/honor_merece_ES.html', 'Data/honor_merece_EN.html', 'Data/entrevistas_data.html',
   'Problem_Data/problemas_data.html', 'Problem_Data/problemas_contenido.html',
   'Problem_Data/imagenes.html', 'Problem_Data/mol-graph.html'
@@ -204,7 +204,9 @@ self.addEventListener('fetch', (event) => {
   }
 
   const rel = rutaRel(req.url);
-  if (rel.startsWith('api/') || rel === 'sw.js') return;
+  // Assets/docs: PDF/Word pesados que se piden por rangos (visor de PDF): se dejan pasar tal cual,
+  // sin cachearlos (cache.put no admite respuestas parciales y no queremos 10 MB por visita).
+  if (rel.startsWith('api/') || rel === 'sw.js' || rel.startsWith('Assets/docs/')) return;
 
   if (req.mode === 'navigate') { event.respondWith(navegacion(req)); return; }
 
