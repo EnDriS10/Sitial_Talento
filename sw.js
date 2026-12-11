@@ -32,9 +32,9 @@ const ROOT      = self.registration.scope;               // termina en "/"
 
 const PRECACHE_SHELL = [
   '', 'index.html', 'media.html', 'noticias.html', 'Banco_Problemas.html',
-  'equipo.html', 'offline.html', 'manifest.webmanifest',
+  'equipo.html', 'persona.html', 'offline.html', 'manifest.webmanifest',
   'Problem_Data/visor.html',
-  'Assets/UI/modern-ui.css', 'Assets/UI/modern-ui.js', 'Assets/UI/typography.css', 'Assets/UI/equipos.js',
+  'Assets/UI/modern-ui.css', 'Assets/UI/modern-ui.js', 'Assets/UI/typography.css', 'Assets/UI/equipos.js', 'Assets/UI/personas.js',
   'Assets/UI/pwa.js', 'Assets/UI/a11y.js', 'Assets/UI/buscar.js', 'Assets/UI/tools.js', 'Assets/UI/chatbot.js',
   'Assets/UI/menu.js', 'Assets/UI/tabla-periodica.js', 'Assets/vendor/xlsx.mini.min.js',
   'Assets/icons/icon-192.png', 'Assets/icons/icon-512.png'
@@ -150,6 +150,9 @@ async function paginaParaRuta(rel, url) {
   if (seg[0] === 'Banco_Problemas' && seg.length >= 2) {
     const q = '?id=' + encodeURIComponent(seg[1]) + '&tab=' + encodeURIComponent(seg[2] || 'enunciado');
     return Response.redirect(ROOT + 'Problem_Data/visor.html' + q, 302);
+  }
+  if (seg[0] === 'Persona' && seg.length >= 2) {
+    return Response.redirect(ROOT + 'persona.html?n=' + encodeURIComponent(seg[1]), 302);
   }
   if (seg[0] === 'Equipo' && seg.length === 2 && /^\d{4}$/.test(seg[1])) {
     return Response.redirect(ROOT + 'equipo.html?anio=' + seg[1], 302);

@@ -1804,7 +1804,8 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
             pointer-events: none;
         }
         #menu-panel.abierto {
-            max-height: 480px;
+            max-height: min(88vh, 660px);
+            overflow-y: auto;
             opacity: 1;
             transform: translateY(0);
             pointer-events: auto;
@@ -1825,6 +1826,44 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
         .menu-item:hover { background: rgba(255,255,255,.07); color: #fff; }
         /* la sección en la que ya estás no se muestra en el menú */
         .menu-item.activo { display: none; }
+        /* ── Menú compacto con buscador integrado ── */
+        .mn-wrap { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 16px; }
+        .mn-search { padding: 16px 0 8px; }
+        .mn-box { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 12px; cursor: text;
+            background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16); border-radius: 14px; transition: background .18s, border-color .18s, box-shadow .18s; }
+        .mn-box:focus-within { background: rgba(255,255,255,.14); border-color: var(--gold-light); box-shadow: 0 0 0 3px rgba(240,200,74,.18); }
+        .mn-lupa { font-size: 15px; opacity: .8; }
+        .mn-field { position: relative; flex: 1; min-width: 0; height: 100%; }
+        .mn-field input, .mn-ghost { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; font: 500 15px/46px var(--font-primary,'DM Sans',sans-serif); letter-spacing: 0; }
+        .mn-field input { z-index: 2; background: transparent; border: 0; outline: 0; color: #fff; }
+        .mn-field input::placeholder { color: rgba(255,255,255,.45); }
+        .mn-ghost { z-index: 1; color: rgba(255,255,255,.4); white-space: pre; overflow: hidden; pointer-events: none; }
+        .mn-kbd { font: 600 11px var(--font-primary,'DM Sans',sans-serif); color: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.22); border-radius: 6px; padding: 2px 7px; }
+        .mn-clear { background: rgba(255,255,255,.14); color: #fff; border: 0; width: 24px; height: 24px; border-radius: 50%; font-size: 11px; cursor: pointer; }
+        .mn-clear:hover { background: rgba(255,255,255,.26); }
+        .mn-rec { display: flex; gap: 8px; flex-wrap: wrap; padding: 10px 0 0; }
+        .mn-rc { background: rgba(255,255,255,.08); color: rgba(255,255,255,.75); border: 0; border-radius: 999px; padding: 5px 12px; font: 500 12px var(--font-primary,'DM Sans',sans-serif); cursor: pointer; }
+        .mn-rc:hover { background: rgba(255,255,255,.16); color: #fff; }
+        .mn-nav { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px 10px; padding: 6px 0 12px; }
+        .mn-nav[hidden], .mn-res[hidden], .mn-rec[hidden] { display: none; }
+        .mn-nav .menu-item { padding: 11px 14px; border-radius: 10px; border-left: 0; }
+        .mn-res { padding: 4px 0 12px; }
+        .mn-it { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 10px; cursor: pointer; color: rgba(255,255,255,.85); }
+        .mn-it.on { background: rgba(255,255,255,.12); color: #fff; }
+        .mn-it.ia { border: 1px dashed rgba(240,200,74,.45); margin-top: 4px; }
+        .mn-ic { flex: 0 0 24px; text-align: center; font-size: 16px; }
+        .mn-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+        .mn-t { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .mn-t b { font-weight: 700; color: #fff; }
+        .mn-t mark { background: transparent; color: var(--gold-light); font-weight: 700; }
+        .mn-s { font-size: 12px; color: rgba(255,255,255,.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .mn-tipo { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.38); }
+        .mn-dym { padding: 6px 12px 8px; font-size: 13px; color: rgba(255,255,255,.65); }
+        .mn-dymb { background: none; border: 0; padding: 0; color: var(--gold-light); font: 700 13px var(--font-primary,'DM Sans',sans-serif); cursor: pointer; text-decoration: underline; }
+        @media (max-width: 640px) { .mn-nav { grid-template-columns: 1fr; } .mn-kbd { display: none; } .mn-tipo { display: none; } }
+        .tarjeta-modal-perfil { text-align: center; margin: 14px 0 2px; }
+        .tarjeta-modal-perfil a { display: inline-block; padding: 7px 16px; border-radius: 999px; background: var(--navy); color: var(--bg); font-size: 13px; font-weight: 600; text-decoration: none; }
+        .tarjeta-modal-perfil a:hover { opacity: .88; }
         .menu-pie { padding: 14px 24px; border-top: 1px solid rgba(255,255,255,.1); font-size: 11px; color: rgba(255,255,255,.28); text-align: center; }
 
         /* ── SECCIÓN INICIO ── */
@@ -1928,6 +1967,47 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
         .prep-viewer { width: 100%; max-width: 760px; margin-top: 12px; overflow: hidden; background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; }
         .prep-viewer iframe { display: block; width: 100%; height: 78vh; min-height: 420px; border: 0; }
         @media (max-width: 500px) { .prep-outer { margin-left: 4px; margin-right: 4px; } .prep-card { padding: 14px; gap: 12px; } .prep-poster { flex-basis: 72px; } .prep-title { font-size: 16px; } }
+        /* ── Inicio (rediseño): minimalista, todo a un clic ── */
+        .hm-hero { max-width: 760px; margin: 4px auto 34px; text-align: center; }
+        .hm-lead { margin: 0 0 22px; font-size: 17px; line-height: 1.7; color: var(--text-muted); }
+        .hm-lead strong { color: var(--navy-text); font-weight: 600; }
+        .hm-search { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 580px; height: 54px; margin: 0 auto 14px; padding: 0 18px; text-align: left; cursor: text;
+            background: var(--card-bg); color: var(--text-muted); border: 1.5px solid var(--border); border-radius: 16px; box-shadow: 0 4px 20px rgba(4,18,43,.06);
+            font: 500 15px var(--font-primary,'DM Sans',sans-serif); transition: border-color .18s, box-shadow .18s; }
+        .hm-search:hover, .hm-search:focus-visible { border-color: var(--navy-light); box-shadow: 0 6px 26px rgba(4,18,43,.11); }
+        .hm-search-t { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .hm-search kbd { font: 600 11px var(--font-primary,'DM Sans',sans-serif); color: var(--text-muted); border: 1px solid var(--border); border-radius: 6px; padding: 2px 7px; }
+        .hm-chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+        .hm-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--card-bg);
+            color: var(--text); font-size: 13px; font-weight: 500; text-decoration: none; transition: border-color .15s, color .15s; }
+        .hm-chip:hover { border-color: var(--accent); color: var(--accent); }
+        .hm-grupo { margin-bottom: 30px; }
+        .hm-gtit { margin: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); }
+        .hm-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+        .hm-tile { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 18px 18px 16px; background: var(--card-bg);
+            border: 1px solid var(--border); border-radius: 16px; transition: border-color .18s, transform .18s, box-shadow .18s; }
+        .hm-tile:hover { border-color: var(--navy-light); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(4,18,43,.08); }
+        .hm-ti { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; margin-bottom: 8px; font-size: 19px; background: var(--bg); border-radius: 11px; }
+        .hm-tt { font-size: 15.5px; font-weight: 700; letter-spacing: -.015em; color: var(--navy-text); text-decoration: none; }
+        .hm-tt::after { content: ''; position: absolute; inset: 0; border-radius: 16px; }      /* toda la tarjeta es el enlace */
+        .hm-td { font-size: 13px; line-height: 1.45; color: var(--text-muted); }
+        .hm-subs { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+        .hm-subs a { padding: 3px 10px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); font-size: 12px; font-weight: 600; color: var(--text); text-decoration: none; }
+        .hm-subs a:hover { border-color: var(--accent); color: var(--accent); }
+        .hm-eq { max-width: 760px; margin: 30px auto; }
+        .hm-eq-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+        .hm-eq-h .hm-gtit { margin: 0; }
+        .hm-eq-all { font-size: 13px; font-weight: 600; color: var(--accent); text-decoration: none; }
+        .hm-eq-all:hover { text-decoration: underline; }
+        .hm-eq-l { display: flex; flex-wrap: wrap; gap: 8px; }
+        .hm-eq-p { display: inline-flex; align-items: baseline; gap: 8px; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card-bg); color: var(--text); text-decoration: none; transition: border-color .15s; }
+        .hm-eq-p:hover { border-color: var(--accent); }
+        .hm-eq-p b { font-size: 14px; } .hm-eq-p span { font-size: 12px; color: var(--text-muted); }
+        .prep-outer { margin: 6px 0 4px; }
+        /* «En números»: sin caja, solo dos líneas finas */
+        [data-theme] .en-numeros-wrap { background: transparent; border: 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); border-radius: 0; box-shadow: none; padding: 26px 8px 22px; }
+        [data-theme] .en-numeros-wrap::before { display: none; }
+        @media (max-width: 560px) { .hm-lead { font-size: 15.5px; } .hm-search { height: 50px; } .hm-search kbd { display: none; } .hm-tiles { grid-template-columns: 1fr 1fr; } .hm-td { display: none; } .hm-tile { padding: 14px; } .hm-subs { margin-top: 6px; } }
         /* ═══════════════════════════════════════════
            IChO COUNTDOWN
         ═══════════════════════════════════════════ */
@@ -2475,62 +2555,133 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
 
 <div id="menu-overlay" onclick="cerrarMenu()"></div>
 <div id="menu-panel">
-    <button class="menu-item activo" id="menu-btn-inicio" onclick="cambiarSeccion('inicio')">🏠 <span data-i18n="nav.home">Inicio</span></button>
-    <button class="menu-item" id="menu-btn-eventos" onclick="cambiarSeccion('eventos')">🔍 <span data-i18n="nav.eventos">Historial por Eventos</span></button>
-    <button class="menu-item" id="menu-btn-sitial" onclick="cambiarSeccion('sitial')">🏅 <span data-i18n="nav.sitial">Historial por Medallas</span></button>
-    <button class="menu-item" id="menu-btn-cnq" onclick="cambiarSeccion('cnq')">🧪 <span data-i18n="nav.cnq">Olimpiada Cubana de Química</span></button>
-    <button class="menu-item" id="menu-btn-banco" onclick="location.href='Banco_Problemas.html'">📝 <span data-i18n="nav.banco">Banco de Problemas</span></button>
-    <button class="menu-item" id="menu-btn-honor" onclick="cambiarSeccion('honor')">🎓 <span data-i18n="nav.honor">Honor a quien Honor Merece</span></button>
-    <button class="menu-item" id="menu-btn-noticias" onclick="location.href='noticias.html'">📰 <span data-i18n="nav.noticias">Noticias y Entrevistas</span></button>
-    <button class="menu-item" id="menu-btn-media" onclick="location.href='media.html'">📸 <span data-i18n="nav.media">Media</span></button>
-    <button class="menu-item" id="menu-btn-contacto" onclick="cambiarSeccion('contacto')">📌 <span data-i18n="nav.contacto">Enlaces y Contacto</span></button>
-    <button class="menu-item" id="menu-btn-buscar" onclick="SitialBuscar.abrir()">🔎 <span data-i18n="nav.buscar">Buscar</span></button>
+  <div class="mn-wrap">
+    <div class="mn-search">
+        <label class="mn-box" for="mn-input">
+            <span class="mn-lupa" aria-hidden="true">🔎</span>
+            <span class="mn-field">
+                <span class="mn-ghost" id="mn-ghost" aria-hidden="true"></span>
+                <input id="mn-input" type="text" role="combobox" aria-expanded="false" aria-controls="mn-res" aria-autocomplete="both" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Buscar">
+            </span>
+            <kbd class="mn-kbd" id="mn-kbd" aria-hidden="true">Ctrl K</kbd>
+            <button type="button" class="mn-clear" id="mn-clear" hidden aria-label="Borrar">✕</button>
+        </label>
+        <div class="mn-rec" id="mn-rec" hidden></div>
+    </div>
+    <nav class="mn-nav" id="mn-nav">
+        <button class="menu-item activo" id="menu-btn-inicio" onclick="cambiarSeccion('inicio')">🏠 <span data-i18n="nav.home">Inicio</span></button>
+        <button class="menu-item" id="menu-btn-eventos" onclick="cambiarSeccion('eventos')">🔍 <span data-i18n="nav.eventos">Historial por Eventos</span></button>
+        <button class="menu-item" id="menu-btn-sitial" onclick="cambiarSeccion('sitial')">🏅 <span data-i18n="nav.sitial">Historial por Medallas</span></button>
+        <button class="menu-item" id="menu-btn-cnq" onclick="cambiarSeccion('cnq')">🧪 <span data-i18n="nav.cnq">Olimpiada Cubana de Química</span></button>
+        <button class="menu-item" id="menu-btn-banco" onclick="location.href='Banco_Problemas.html'">📝 <span data-i18n="nav.banco">Banco de Problemas</span></button>
+        <button class="menu-item" id="menu-btn-honor" onclick="cambiarSeccion('honor')">🎓 <span data-i18n="nav.honor">Honor a quien Honor Merece</span></button>
+        <button class="menu-item" id="menu-btn-noticias" onclick="location.href='noticias.html'">📰 <span data-i18n="nav.noticias">Noticias y Entrevistas</span></button>
+        <button class="menu-item" id="menu-btn-media" onclick="location.href='media.html'">📸 <span data-i18n="nav.media">Media</span></button>
+        <button class="menu-item" id="menu-btn-contacto" onclick="cambiarSeccion('contacto')">📌 <span data-i18n="nav.contacto">Enlaces y Contacto</span></button>
+    </nav>
+    <div class="mn-res" id="mn-res" role="listbox" hidden></div>
+  </div>
     <div class="menu-pie" data-i18n="footer.copy">© 2026 · Sitial de Talentos Cubanos</div>
 </div>
 
 <div class="contenedor">
     <div id="inicio" class="seccion activa">
-        <div class="inicio-bienvenida">
-            <p data-i18n="home.welcome">Bienvenido al registro oficial de estudiantes cubanos que han representado a Cuba en las principales <strong>olimpiadas internacionales de química</strong>. Explora medallas, historias y legados de décadas de excelencia científica.</p>
+        <!-- ══ INICIO (rediseño): buscar · accesos · destacado · números · cuenta atrás ══ -->
+        <section class="hm-hero">
+            <p class="hm-lead" data-i18n="home.welcome">Bienvenido al registro oficial de estudiantes cubanos que han representado a Cuba en las principales <strong>olimpiadas internacionales de química</strong>. Explora medallas, historias y legados de décadas de excelencia científica.</p>
+            <button type="button" class="hm-search" onclick="SitialBuscar.abrir()" aria-label="Buscar en el Sitial">
+                <span class="hm-search-ic" aria-hidden="true">🔎</span>
+                <span class="hm-search-t" data-i18n="home.search">Busca personas, equipos, años, problemas…</span>
+                <kbd id="hm-kbd">Ctrl K</kbd>
+            </button>
+            <div class="hm-chips" id="hm-chips">
+                <a class="hm-chip" href="Olimpiada_Cubana/Ranking" data-go="cnq:ranking">🏆 <span data-i18n="home.chip.ranking">Ranking del Nacional</span></a>
+                <a class="hm-chip" href="Olimpiada_Cubana/Concursos" data-go="cnq:concurso">📄 <span data-i18n="home.chip.concurso">Exámenes del Nacional</span></a>
+                <a class="hm-chip" href="Banco_Problemas.html">📝 <span data-i18n="home.chip.problemas">Banco de problemas</span></a>
+                <a class="hm-chip" href="#" data-go="prep">📘 <span data-i18n="home.chip.prep">Problemas preparatorios</span></a>
+            </div>
+        </section>
+
+        <section class="hm-grupo">
+            <h2 class="hm-gtit" data-i18n="home.g.results">Resultados y competidores</h2>
+            <div class="hm-tiles">
+                <div class="hm-tile">
+                    <span class="hm-ti">🔍</span>
+                    <a class="hm-tt" href="Historial_Eventos" data-go="sec:eventos" data-i18n="nav.eventos">Historial por Eventos</a>
+                    <span class="hm-td" data-i18n="home.t.eventos">Resultados por olimpiada y por año</span>
+                </div>
+                <div class="hm-tile">
+                    <span class="hm-ti">🏅</span>
+                    <a class="hm-tt" href="Historial_Medallas" data-go="sec:sitial" data-i18n="nav.sitial">Historial por Medallas</a>
+                    <span class="hm-td" data-i18n="home.t.sitial">Cada medallista y su cuadrito</span>
+                </div>
+                <div class="hm-tile">
+                    <span class="hm-ti">🧪</span>
+                    <a class="hm-tt" href="Olimpiada_Cubana" data-go="sec:cnq" data-i18n="nav.cnq">Olimpiada Cubana de Química</a>
+                    <span class="hm-td" data-i18n="home.t.cnq">Ranking, exámenes, estadísticas y equipos</span>
+                    <span class="hm-subs">
+                        <a href="Olimpiada_Cubana/Ranking" data-go="cnq:ranking" data-i18n="home.s.ranking">Ranking</a>
+                        <a href="Olimpiada_Cubana/Concursos" data-go="cnq:concurso" data-i18n="home.s.concurso">Concurso Nacional</a>
+                        <a href="Olimpiada_Cubana/Estadisticas" data-go="cnq:estadisticas" data-i18n="home.s.stats">Estadísticas</a>
+                        <a href="Olimpiada_Cubana/Equipos" data-go="cnq:equipos" data-i18n="home.s.equipos">Equipos</a>
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <section class="hm-grupo">
+            <h2 class="hm-gtit" data-i18n="home.g.learn">Aprende y recuerda</h2>
+            <div class="hm-tiles">
+                <div class="hm-tile">
+                    <span class="hm-ti">📝</span>
+                    <a class="hm-tt" href="Banco_Problemas.html" data-i18n="nav.banco">Banco de Problemas</a>
+                    <span class="hm-td" data-i18n="home.t.banco">Problemas para entrenar, con solución</span>
+                </div>
+                <div class="hm-tile">
+                    <span class="hm-ti">🎓</span>
+                    <a class="hm-tt" href="Honor_Merece" data-go="sec:honor" data-i18n="nav.honor">Honor a quien Honor Merece</a>
+                    <span class="hm-td" data-i18n="home.t.honor">Quienes forjaron la excelencia</span>
+                </div>
+                <div class="hm-tile">
+                    <span class="hm-ti">📰</span>
+                    <a class="hm-tt" href="noticias.html" data-i18n="nav.noticias">Noticias y Entrevistas</a>
+                    <span class="hm-td" data-i18n="home.t.noticias">Crónicas, entrevistas y videos</span>
+                </div>
+                <div class="hm-tile">
+                    <span class="hm-ti">📸</span>
+                    <a class="hm-tt" href="media.html" data-i18n="nav.media">Media</a>
+                    <span class="hm-td" data-i18n="home.t.media">Fotos de equipos y eventos</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Problema Preparatorio anual del Concurso Nacional (datos: Data/home_docs.json) -->
+        <div class="prep-outer" id="prep-home" style="display:none;">
+            <div class="prep-card">
+                <button type="button" class="prep-poster" id="prep-poster" onclick="prepToggle()" aria-label="Previsualizar el PDF">
+                    <img id="prep-img" alt="" decoding="async" loading="lazy" onerror="this.style.display='none'">
+                    <span class="prep-badge">PDF</span>
+                </button>
+                <div class="prep-info">
+                    <p class="prep-eyebrow">📘 <span data-i18n="home.prep.eyebrow">Concurso Nacional de Química</span><span id="prep-edicion"></span></p>
+                    <h3 class="prep-title" id="prep-title" data-i18n="home.prep.title">Problemas Preparatorios</h3>
+                    <p class="prep-text"><span data-i18n="home.prep.text">Aquí está el Problema Preparatorio anual.</span> <span class="prep-meta" id="prep-meta"></span></p>
+                    <div class="prep-actions">
+                        <button type="button" class="prep-btn prep-btn-main" id="prep-view-btn" onclick="prepToggle()" data-i18n="home.prep.view">👁 Ver aquí</button>
+                        <a class="prep-btn" id="prep-dl" href="#" download data-i18n="home.prep.download">⬇ Descargar</a>
+                        <a class="prep-btn" id="prep-open" href="#" target="_blank" rel="noopener" data-i18n="home.prep.open">↗ Abrir</a>
+                    </div>
+                </div>
+            </div>
+            <div class="prep-viewer" id="prep-viewer" hidden></div>
         </div>
 
-        <div class="inicio-grid">
-            <div class="inicio-card" onclick="cambiarSeccion('eventos')">
-                <span class="inicio-card-icon">🔍</span>
-                <h3 data-i18n="nav.eventos">Historial por Eventos</h3>
-                <p data-i18n="home.card.eventos">Resultados detallados por olimpiada: IChO, IMChO, OIAQ y OCACQ</p>
-            </div>
-            <div class="inicio-card" onclick="cambiarSeccion('sitial')">
-                <span class="inicio-card-icon">🏅</span>
-                <h3 data-i18n="nav.sitial">Historial por Medallas</h3>
-                <p data-i18n="home.card.sitial">Todos los estudiantes cubanos medallistas y mencionados en olimpiadas internacionales de química</p>
-            </div>
-            <div class="inicio-card" onclick="cambiarSeccion('cnq')">
-                <span class="inicio-card-icon">🧪</span>
-                <h3 data-i18n="nav.cnq">Olimpiada Cubana de Química</h3>
-                <p data-i18n="home.card.cnq">Rankings y exámenes del Concurso Nacional de Química — décimo, onceno y duodécimo grado</p>
-            </div>
-            <div class="inicio-card" onclick="location.href='Banco_Problemas.html'">
-                <span class="inicio-card-icon">📝</span>
-                <h3 data-i18n="nav.banco">Banco de Problemas</h3>
-                <p data-i18n="home.card.banco">Problemas de química para entrenar por tu cuenta, organizados por dificultad y tema, con sus respuestas</p>
-            </div>
-            <div class="inicio-card" onclick="cambiarSeccion('honor')">
-                <span class="inicio-card-icon">🎓</span>
-                <h3 data-i18n="nav.honor">Honor a quien Honor Merece</h3>
-                <p data-i18n="home.card.honor">Los entrenadores y profesores que forjaron la excelencia química cubana durante décadas</p>
-            </div>
-            <div class="inicio-card" onclick="location.href='noticias.html'">
-                <span class="inicio-card-icon">📰</span>
-                <h3 data-i18n="nav.noticias">Noticias y Entrevistas</h3>
-                <p data-i18n="home.card.noticias">Crónicas, entrevistas y videos sobre las olimpiadas de química cubanas</p>
-            </div>
-            <div class="inicio-card" onclick="location.href='media.html'">
-                <span class="inicio-card-icon">📸</span>
-                <h3 data-i18n="nav.media">Media</h3>
-                <p data-i18n="home.card.media">Fotos de eventos, equipos y momentos de las olimpiadas de química cubanas</p>
-            </div>
-        </div>
+
+        <!-- Equipos del último año (se rellena con los datos: Assets/UI/equipos.js) -->
+        <section class="hm-eq" id="hm-eq" style="display:none;">
+            <div class="hm-eq-h"><h2 class="hm-gtit" id="hm-eq-t"></h2><a class="hm-eq-all" id="hm-eq-all" href="#"></a></div>
+            <div class="hm-eq-l" id="hm-eq-l"></div>
+        </section>
 
         <!-- ══ EN NÚMEROS ══ -->
         <div class="en-numeros-outer">
@@ -2556,27 +2707,6 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
                 </div>
             </div>
         </div>
-        </div>
-
-        <!-- Problema Preparatorio anual del Concurso Nacional (datos: Data/home_docs.json) -->
-        <div class="prep-outer" id="prep-home" style="display:none;">
-            <div class="prep-card">
-                <button type="button" class="prep-poster" id="prep-poster" onclick="prepToggle()" aria-label="Previsualizar el PDF">
-                    <img id="prep-img" alt="" decoding="async" loading="lazy" onerror="this.style.display='none'">
-                    <span class="prep-badge">PDF</span>
-                </button>
-                <div class="prep-info">
-                    <p class="prep-eyebrow">📘 <span data-i18n="home.prep.eyebrow">Concurso Nacional de Química</span><span id="prep-edicion"></span></p>
-                    <h3 class="prep-title" id="prep-title" data-i18n="home.prep.title">Problemas Preparatorios</h3>
-                    <p class="prep-text"><span data-i18n="home.prep.text">Aquí está el Problema Preparatorio anual.</span> <span class="prep-meta" id="prep-meta"></span></p>
-                    <div class="prep-actions">
-                        <button type="button" class="prep-btn prep-btn-main" id="prep-view-btn" onclick="prepToggle()" data-i18n="home.prep.view">👁 Ver aquí</button>
-                        <a class="prep-btn" id="prep-dl" href="#" download data-i18n="home.prep.download">⬇ Descargar</a>
-                        <a class="prep-btn" id="prep-open" href="#" target="_blank" rel="noopener" data-i18n="home.prep.open">↗ Abrir</a>
-                    </div>
-                </div>
-            </div>
-            <div class="prep-viewer" id="prep-viewer" hidden></div>
         </div>
 
         <!-- IChO Countdown Banner -->
@@ -3219,6 +3349,7 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
         <p id="tarjeta-modal-subtitulo"></p>
         <div class="tarjeta-modal-divider"></div>
         <div id="tarjeta-modal-chips"></div>
+        <div id="tarjeta-modal-perfil" class="tarjeta-modal-perfil" style="display:none;"></div>
 
         <div id="tarjeta-share-panel" class="foto-share-panel" onclick="event.stopPropagation()">
             <p class="foto-share-panel-titulo" data-i18n="share.title">Compartir</p>
@@ -5262,6 +5393,45 @@ function _cnqCambiarVisor(a, visor) {
 // salen de Data/home_docs.json, que genera scripts/build-home-preview.mjs a partir de
 // Assets/docs/home.pdf. El PDF pesa ~10 MB: no se descarga hasta pulsar "Ver aquí".
 // ════════════════════════════════════════════════════
+// ── Inicio: accesos (navegación sin recargar, pero con enlaces reales) y equipos del último año ──
+document.addEventListener('click', function (e) {
+    const a = e.target.closest && e.target.closest('#inicio [data-go]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;
+    e.preventDefault();
+    _inicioIr(a.getAttribute('data-go'));
+});
+function _inicioIr(go) {
+    const [tipo, dest] = go.split(':');
+    if (tipo === 'sec') cambiarSeccion(dest);
+    else if (tipo === 'cnq') { cambiarSeccion('cnq'); mostrarSubseccionCNQ(dest); }
+    else if (go === 'prep') { const b = document.getElementById('prep-home'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+}
+function _inicioEquipos() {
+    const box = document.getElementById('hm-eq');
+    if (!box || typeof SitialEquipos === 'undefined') return false;
+    let años = []; try { años = SitialEquipos.años(); } catch (e) {}
+    if (!años.length) return false;
+    const E = SitialEquipos, a = años[0], gs = E.grupos(a), es = (window._lang || 'es') === 'es';
+    document.getElementById('hm-eq-t').textContent = (es ? 'Equipos ' : 'Teams ') + a;
+    const all = document.getElementById('hm-eq-all'); all.href = E.hrefAño(a); all.textContent = es ? 'Ver todos →' : 'See all →'; all.onclick = () => E.recordarOrigen();
+    document.getElementById('hm-eq-l').innerHTML = gs.map(g =>
+        `<a class="hm-eq-p" href="${E.hrefEquipo(g)}" onclick="SitialEquipos.recordarOrigen()"><b>${g.corto}</b><span>${g.est.length} ${es ? 'participantes' : 'participants'}${g.sede ? ' · ' + g.sede : ''}</span></a>`).join('');
+    box.style.display = '';
+    const chips = document.getElementById('hm-chips'), ic = gs.find(g => g.key === 'icho');
+    if (chips) {
+        chips.querySelectorAll('[data-dyn]').forEach(n => n.remove());
+        chips.insertAdjacentHTML('afterbegin', (ic ? `<a class="hm-chip" data-dyn href="${E.hrefEquipo(ic)}" onclick="SitialEquipos.recordarOrigen()">👥 IChO ${a}</a>` : '') +
+            `<a class="hm-chip" data-dyn href="${E.hrefAño(a)}" onclick="SitialEquipos.recordarOrigen()">🌐 ${es ? 'Equipos' : 'Teams'} ${a}</a>`);
+    }
+    return true;
+}
+(function _inicioIniciar() {
+    const kbd = document.getElementById('hm-kbd');
+    if (kbd) kbd.textContent = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '') ? '⌘ K' : 'Ctrl K';
+    let n = 0; const esperar = () => { if (!_inicioEquipos() && n++ < 60) setTimeout(esperar, 250); };   // espera a que carguen los datos
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', esperar); else esperar();
+})();
+
 let _prepDoc = null;
 
 async function _prepCargar() {
@@ -5315,6 +5485,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 
 function _refreshCNQ() {
     if (typeof _prepRender === 'function') _prepRender();
+    if (typeof _inicioEquipos === 'function') _inicioEquipos();
     const gradeSel = document.getElementById('cnq-selector-grado');
     if (gradeSel) {
         const map = { todos: T('cnq.grade.all'), 'décimo': T('cnq.grade.10'), 'onceno': T('cnq.grade.11'), 'duodécimo': T('cnq.grade.12') };
@@ -7067,6 +7238,12 @@ function abrirTarjetaModal(nombre) {
             </span>
         </span>`;
     }).join('');
+    // Quien además fue (o es) profesor tiene una página conjunta: biografía + trayectoria + este cuadrito
+    const _pf = document.getElementById('tarjeta-modal-perfil'), _per = window.SitialPersonas && SitialPersonas.perfil(nombre);
+    if (_pf && _per && SitialPersonas.esDoble(_per)) {
+        _pf.innerHTML = `<a href="${SitialPersonas.hrefPersona(_per)}" onclick="try{SitialEquipos.recordarOrigen()}catch(e){}">🎓 ${(window._lang || 'es') === 'es' ? 'También es profesor · Ver perfil completo' : 'Also a teacher · See full profile'} →</a>`;
+        _pf.style.display = '';
+    } else if (_pf) { _pf.style.display = 'none'; _pf.innerHTML = ''; }
     document.getElementById('tarjeta-modal-overlay').classList.add('abierto');
     document.body.style.overflow = 'hidden';
     if (window._seccionActual === 'sitial') _sincronizarURL();
@@ -7323,6 +7500,8 @@ function cerrarLogoZoom() {
 
 document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
+        const _mp = document.getElementById('menu-panel');
+        if (_mp && _mp.classList.contains('abierto')) { cerrarMenu(); return; }
         const panelMedia   = document.getElementById('foto-share-panel');
         const panelTarjeta = document.getElementById('tarjeta-share-panel');
         if (panelMedia && panelMedia.classList.contains('abierto')) {
@@ -8017,6 +8196,24 @@ const _i18n = {
         'home.card.banco':          'Problemas de química para entrenar por tu cuenta, organizados por dificultad y tema, con sus respuestas',
         'home.card.noticias':       'Crónicas, entrevistas y videos sobre las olimpiadas de química cubanas',
         'home.card.media':          'Fotos de eventos, equipos y momentos de las olimpiadas de química cubanas',
+        'home.search':'Busca personas, equipos, años, problemas…',
+        'home.chip.ranking':'Ranking del Nacional',
+        'home.chip.concurso':'Exámenes del Nacional',
+        'home.chip.problemas':'Banco de problemas',
+        'home.chip.prep':'Problemas preparatorios',
+        'home.g.results':'Resultados y competidores',
+        'home.g.learn':'Aprende y recuerda',
+        'home.t.eventos':'Resultados por olimpiada y por año',
+        'home.t.sitial':'Cada medallista y su cuadrito',
+        'home.t.cnq':'Ranking, exámenes, estadísticas y equipos',
+        'home.t.banco':'Problemas para entrenar, con solución',
+        'home.t.honor':'Quienes forjaron la excelencia',
+        'home.t.noticias':'Crónicas, entrevistas y videos',
+        'home.t.media':'Fotos de equipos y eventos',
+        'home.s.ranking':'Ranking',
+        'home.s.concurso':'Concurso Nacional',
+        'home.s.stats':'Estadísticas',
+        'home.s.equipos':'Equipos',
         'home.innumbers':           'En <em>Números</em>',
         'home.yearsimpact':         'Años de impacto',
         'home.countries':           'Países visitados',
@@ -8267,6 +8464,24 @@ const _i18n = {
         'home.card.banco':          'Chemistry problems to train on your own, organized by difficulty and topic, with their answers',
         'home.card.noticias':       'Chronicles, interviews and videos about Cuban chemistry olympiads',
         'home.card.media':          'Photos of events, teams and moments from Cuban chemistry olympiads',
+        'home.search':'Search people, teams, years, problems…',
+        'home.chip.ranking':'National Contest ranking',
+        'home.chip.concurso':'National Contest exams',
+        'home.chip.problemas':'Problem bank',
+        'home.chip.prep':'Preparatory problems',
+        'home.g.results':'Results and competitors',
+        'home.g.learn':'Learn and remember',
+        'home.t.eventos':'Results by olympiad and year',
+        'home.t.sitial':'Every medallist and their card',
+        'home.t.cnq':'Ranking, exams, statistics and teams',
+        'home.t.banco':'Problems to train, with solutions',
+        'home.t.honor':'Those who forged excellence',
+        'home.t.noticias':'Chronicles, interviews and videos',
+        'home.t.media':'Photos of teams and events',
+        'home.s.ranking':'Ranking',
+        'home.s.concurso':'National Contest',
+        'home.s.stats':'Statistics',
+        'home.s.equipos':'Teams',
         'home.innumbers':           'By the <em>Numbers</em>',
         'home.yearsimpact':         'Years of impact',
         'home.countries':           'Countries visited',
@@ -8632,6 +8847,7 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 <script src="Assets/UI/pwa.js" defer></script>
 <script src="Assets/UI/a11y.js" defer></script>
+<script src="Assets/UI/personas.js" defer></script>
 <script src="Assets/UI/buscar.js" defer></script>
 <script src="Assets/UI/chatbot.js" defer></script>
 <script src="Assets/UI/equipos.js" defer></script>

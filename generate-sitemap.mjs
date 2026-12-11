@@ -123,6 +123,19 @@ for (const [, ruta] of ARRAYS) {
   for (const año of añosPor[ruta] || []) add(`/Equipo/${ruta}/${año}`, dEquipo, 'yearly', ruta === 'IChO' ? '0.6' : '0.5');
 }
 
+// Perfiles conjuntos (estudiante que también es profesor): se calculan con el mismo
+// módulo que usa el sitio (Assets/UI/personas.js) para que nunca difieran.
+{
+  const vm = await import('node:vm');
+  const ctx = { console, fetch: async () => ({ ok: false }) }; ctx.window = ctx; ctx.localStorage = { getItem: () => 'es' };
+  vm.createContext(ctx);
+  const script = (f, id) => new RegExp('<script[^>]*id="' + id + '"[^>]*>([\\s\\S]*?)</script>').exec(leer(f))[1];
+  vm.runInContext(script('Data/olympiad_data.html', 'olympiad-data'), ctx);
+  vm.runInContext(script('Data/professor_data.html', 'professor-data'), ctx);
+  vm.runInContext(leer('Assets/UI/personas.js'), ctx);
+  for (const p of ctx.SitialPersonas.dobles()) add(`/Persona/${p.slug}`, dEquipo, 'monthly', '0.6');
+}
+
 // Todos los equipos de un año
 for (const año of [...new Set(Object.values(añosPor).flat())].sort((a, b) => b - a)) add(`/Equipo/${año}`, dEquipo, 'yearly', '0.5');
 

@@ -17,7 +17,7 @@
 // resolviendo la petición normalmente (archivo estático, rewrite, 404).
 // ════════════════════════════════════════════════════════════════════
 
-import { datosEquipo, datosEquiposAño, perfilHonor, fotoMedia, describirFoto, recortar } from './api/_lib/sitial-data.js';
+import { datosEquipo, datosEquiposAño, datosPersona, perfilHonor, fotoMedia, describirFoto, recortar } from './api/_lib/sitial-data.js';
 
 export const config = {
   matcher: [
@@ -27,6 +27,8 @@ export const config = {
     '/Banco_Problemas/:path*',
     '/Equipo/:path*',
     '/equipo.html',
+    '/Persona/:path*',
+    '/persona.html',
     '/Honor_Merece/:path*',
   ],
 };
@@ -177,6 +179,17 @@ async function buildEquiposAñoOG(origin, año) {
   };
 }
 
+async function buildPersonaOG(origin, slug) {
+  const p = await datosPersona(origin, slug);
+  if (!p) return null;
+  return {
+    title: `${p.nombre} — Perfil | Sitial de Talentos`,
+    description: recortar(p.descripcion, 200),
+    image: p.honorId ? `${origin}/api/og?${new URLSearchParams({ tipo: 'profesor', id: p.honorId }).toString()}` : `${origin}/api/og`,
+    url: origin + p.ruta,
+  };
+}
+
 async function buildHonorOG(origin, id) {
   const p = await perfilHonor(origin, id);
   if (!p) return null;
@@ -321,6 +334,17 @@ export default async function middleware(request) {
           request.url,
           fixScript
         );
+        if (out) return out;
+      }
+    }
+
+    // 4b) Perfil de una persona (/Persona/<slug> o persona.html?n=<slug>)
+    const personaPath = pathname.match(/^\/Persona\/([^/]+)\/?$/);
+    const personaSlug = personaPath ? decodeURIComponent(personaPath[1]) : (pathname === '/persona.html' ? searchParams.get('n') : null);
+    if (personaSlug) {
+      const og = await buildPersonaOG(origin, personaSlug);
+      if (og) {
+        const out = await injectMeta(fetch(`${origin}/persona.html`), og, request.url);
         if (out) return out;
       }
     }

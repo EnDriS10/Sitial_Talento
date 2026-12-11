@@ -195,6 +195,41 @@ export async function datosEquiposAño(origin, año) {
   return { año, olimpiadas: nombres, participantes, nMed, ruta: `/Equipo/${año}` };
 }
 
+// ── Personas: estudiante + profesor + biografía de Honor (página /Persona/<slug>) ──
+const HONORIFICOS = new Set(['msc', 'dr', 'dra', 'drc', 'lic', 'licda', 'ing', 'prof', 'profa']);
+export function claveNombre(nombre) {
+  const t = slugify(nombre).split('-').filter(Boolean);
+  while (t.length > 1 && HONORIFICOS.has(t[0])) t.shift();
+  return t.join('-');
+}
+// Todas las personas con más de una faceta (estudiante y profesor, o con biografía).
+async function indicePersonas(origin) {
+  const [olim, prof, honor] = await Promise.all([cargarOlimpiadas(origin), cargarProfesores(origin), cargarHonor(origin)]);
+  const mapa = new Map();
+  const get = (nombre) => { const c = claveNombre(nombre); if (!c) return null; if (!mapa.has(c)) mapa.set(c, { slug: c, nombre: String(nombre).trim(), est: [], prof: [], honor: null }); return mapa.get(c); };
+  for (const k of OL_KEYS) {
+    for (const r of olim[k] || []) { const p = get(r.nombre); if (p) p.est.push({ k, año: r.año, medalla: r.medalla, corto: k === 'otras' ? (r.Olimp || 'Otras') : OL[k].corto }); }
+    for (const r of prof[k] || []) { const p = get(r.nombre); if (p) p.prof.push({ k, año: r.año, corto: k === 'otras' ? (r.Olimp || 'Otras') : OL[k].corto }); }
+  }
+  for (const h of honor) { const p = mapa.get(claveNombre(h.nombreArticulo || h.nombre)); if (p) p.honor = h; }
+  return mapa;
+}
+export async function listaPersonasDobles(origin) {
+  return [...(await indicePersonas(origin)).values()].filter((p) => p.est.length && p.prof.length).map((p) => p.slug);
+}
+export async function datosPersona(origin, slug) {
+  const p = (await indicePersonas(origin)).get(claveNombre(String(slug || '').replace(/-/g, ' ')));
+  if (!p || (!p.est.length && !p.prof.length)) return null;
+  const lista = (l) => [...new Set(l.map((e) => `${e.corto} ${e.año}`))].join(', ');
+  const nombre = p.honor ? (p.honor.nombreArticulo || p.honor.nombre) : p.nombre;
+  const roles = [p.est.length ? `estudiante en ${lista(p.est)}` : '', p.prof.length ? `profesor en ${lista(p.prof)}` : ''].filter(Boolean).join(' y ');
+  return {
+    slug: p.slug, nombre, honorId: p.honor ? p.honor.id : null,
+    descripcion: (p.honor && p.honor.descripcionCorta) || `${nombre}: ${roles}.`,
+    ruta: `/Persona/${p.slug}`,
+  };
+}
+
 // Perfil de honor (entrenador / prócer) por id.
 export async function perfilHonor(origin, id) {
   const lista = await cargarHonor(origin);

@@ -71,6 +71,8 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
             l.replace(repoBase + '/media.html' + l.search + l.hash);
         } else if (resto.length === 1 && resto[0] === 'noticias') {
             l.replace(repoBase + '/noticias.html' + l.search + l.hash);
+        } else if (resto.length >= 2 && resto[0] === 'Persona') {
+            l.replace(repoBase + '/persona.html?n=' + encodeURIComponent(resto[1]) + (l.search ? '&' + l.search.slice(1) : '') + l.hash);
         } else if (resto.length === 2 && resto[0] === 'Equipo' && /^\d{4}$/.test(resto[1])) {
             l.replace(repoBase + '/equipo.html?anio=' + resto[1] + (l.search ? '&' + l.search.slice(1) : '') + l.hash);
         } else if (resto.length >= 2 && resto[0] === 'Equipo') {

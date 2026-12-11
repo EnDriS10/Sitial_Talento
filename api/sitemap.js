@@ -17,7 +17,7 @@
 // Vercel sirve primero los archivos estáticos y taparía esta función.
 // ════════════════════════════════════════════════════════════════════
 import {
-  OL, OL_KEYS, slugify,
+  OL, OL_KEYS, slugify, listaPersonasDobles,
   cargarOlimpiadas, cargarProfesores, cargarHonor, cargarIdsProblemas,
 } from './_lib/sitial-data.js';
 
@@ -87,6 +87,9 @@ export default async function handler(request) {
       for (const k of OL_KEYS) for (const r of [...(olim[k] || []), ...(prof[k] || [])]) if (r.año) todos.add(r.año);
       for (const año of [...todos].sort((a, b) => b - a)) add(`/Equipo/${año}`, 'yearly', '0.5');
     }
+
+    // Perfiles conjuntos (estudiante que también es profesor): /Persona/<slug>
+    for (const slug of await listaPersonasDobles(origin)) add(`/Persona/${slug}`, 'monthly', '0.6');
 
     // Tarjetas individuales del Historial por Medallas (una por persona)
     if (INCLUIR_CUADRITOS) {

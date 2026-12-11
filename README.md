@@ -12,12 +12,13 @@ Sitio web estático que recoge la historia de la participación cubana en las **
 
 | Sección | Qué muestra |
 |---|---|
-| **Inicio** | Presentación, «En números», el **Problema Preparatorio anual** del Concurso Nacional (portada + visor del PDF; no descarga los ~10 MB hasta pulsar «Ver aquí») y la cuenta atrás de la IChO. |
+| **Inicio** | Rediseño minimalista: **búsqueda** destacada con accesos rápidos (último equipo, Ranking, exámenes del Nacional…), **mosaico de accesos agrupado** (Resultados y competidores · Aprende y recuerda; la tarjeta de la Olimpiada Cubana lleva enlaces directos a Ranking, Concurso Nacional, Estadísticas y Equipos), el **Problema Preparatorio anual** (portada + visor del PDF; no descarga los ~10 MB hasta pulsar «Ver aquí») *encima* de «En números», los **equipos del último año**, «En números» y la cuenta atrás de la IChO. Todos los accesos son enlaces reales (se pueden abrir en pestaña nueva). |
 | **Sitial** (`index.html`) | Tarjetas ("cuadritos") por competidor con sus medallas, búsqueda, filtros y enlace compartible por persona. |
 | **Historial por Eventos** | Tablas por olimpiada (IChO, IMChO, OIAQ, OCACQ y otras) y año, con filtros y orden. |
 | **Historial por Medallas / Ranking / Estadísticas** | Rankings y gráficos (SVG propios) por provincia, medallas y puntos. |
 | **Olimpiada Cubana (CNQ)** | Cuatro apartados: **Ranking**; **Concurso Nacional** (exámenes, soluciones y resultados por edición desde 1990, con vista previa de PDF/Word, descarga de .rar/.zip, buscador de año, filtro *Desde/Hasta*, décadas y contador); **Estadísticas** por provincia; y **Equipos Internacionales** (lista de años; cada año se despliega con todos sus equipos). |
 | **Honor a quien honor merece** | Artículos sobre entrenadores y figuras destacadas (ES/EN). |
+| **Perfil** (`persona.html`) | Página conjunta de una persona que fue **estudiante y es profesor** (o tiene biografía): **biografía como contenido principal** (la de *Honor a quien Honor Merece*; si no existe, una reseña generada con los datos), trayectoria por año y **su cuadrito**. URL: `/Persona/<nombre-apellidos>`. El buscador y el cuadrito del Sitial enlazan a ella. |
 | **Equipo** (`equipo.html`) | Página compartible de un equipo concreto (olimpiada + año): participantes con medallas, profesores y fotos. URL: `/Equipo/IChO/2026`. Desde ahí, **«Todas las olimpiadas de 2026»** abre la página del año (`/Equipo/2026`) con IChO, IMChO, OIAQ, OCACQ y las demás, y un botón **← Volver** que regresa al mismo lugar de donde se entró. |
 | **Media** (`media.html`) | Galería de fotos con visor ampliado y enlace por foto. |
 | **Noticias** (`noticias.html`) | Recortes de prensa. |
@@ -31,7 +32,8 @@ Extras: **buscador global (Ctrl/⌘ + K o «/»)**, **funciona sin conexión (PW
 
 ```
 ├── index.html              Aplicación principal (SPA con secciones)
-├── equipo.html             Página de equipo por olimpiada+año
+├── equipo.html             Página de equipo por olimpiada+año (y de todos los equipos de un año)
+├── persona.html            Perfil conjunto estudiante + profesor (biografía + cuadrito)
 ├── media.html              Galería de fotos
 ├── noticias.html           Prensa
 ├── Banco_Problemas.html    Listado del banco de problemas
@@ -45,7 +47,7 @@ Extras: **buscador global (Ctrl/⌘ + K o «/»)**, **funciona sin conexión (PW
 ├── Problem_Data/           Datos y visor del Banco de Problemas
 ├── Assets/
 │   ├── docs/               home.pdf (Problema Preparatorio anual), home-preview.jpg (portada, se genera) y CNQ/<año>/ (material del Concurso Nacional)
-│   ├── UI/                 typography.css, modern-ui.*, menu.js, pwa.js, a11y.js, buscar.js, equipos.js, tools.js, chatbot.js…
+│   ├── UI/                 typography.css, modern-ui.*, menu.js, pwa.js, a11y.js, buscar.js, personas.js, equipos.js, tools.js, chatbot.js…
 │   └── logos/ icons/ vendor/
 ├── scripts/                build-cnq-manifest.mjs, build-home-preview.mjs (+ chat-dev.mjs, build-vectores.mjs)
 ├── tests/                  Pruebas automáticas (`npm test`)
@@ -193,13 +195,14 @@ Sufijo `_ES` / `_EN` = idioma (si falta el del idioma activo se muestra el otro)
 
 ## ✅ Pruebas y CI
 
-`npm test` (Node ≥ 22, sin dependencias) ejecuta `tests/`: clasificación de nombres del CNQ y coherencia del manifiesto con los archivos reales; títulos de los equipos (p. ej. la OCACQ lleva un solo número), validez del `.docx` (zip, CRC, XML) para todos los años y modelo de Excel/CSV; integridad de `Data/` (medallas, provincias, duplicados, ediciones coherentes, profesores sin equipo); coherencia de `home_docs.json` y del sitemap; y el buscador. El workflow `tests.yml` las corre en cada push y pull request.
+`npm test` (Node ≥ 22, sin dependencias) ejecuta `tests/`: clasificación de nombres del CNQ y coherencia del manifiesto con los archivos reales; títulos de los equipos (p. ej. la OCACQ lleva un solo número), validez del `.docx` (zip, CRC, XML) para todos los años y modelo de Excel/CSV; integridad de `Data/` (medallas, provincias, duplicados, ediciones coherentes, profesores sin equipo); coherencia de `home_docs.json` y del sitemap; el buscador (sinónimos, erratas, autocompletado, problemas), las personas (estudiante+profesor, biografías, coherencia cliente/servidor) y el orden del Inicio. El workflow `tests.yml` las corre en cada push y pull request.
 
 Scripts: `npm run manifest` · `npm run home` · `npm run sitemap` (regenera `sitemap.xml`) · `npm run dev` (servidor local con chatbot).
 
 ## 🔎 Buscador global, equipos y accesibilidad
 
-- **Buscador** (`Assets/UI/buscar.js`, en `index.html`): `Ctrl/⌘ + K`, `/` o «Buscar» en el menú. Busca por comienzo de palabra, sin tildes, en secciones, competidores (con medalla → su tarjeta), equipos (olimpiada + año), años y ediciones del Concurso Nacional. Navegable con flechas, Enter y Esc.
+- **Buscador global** (`Assets/UI/buscar.js`): vive **dentro del menú hamburguesa** (barra arriba del menú, que además ahora es compacto: 2 columnas). Se abre con `Ctrl/⌘ + K`, `/` o la barra del Inicio. Busca en secciones y subsecciones, **personas (estudiantes y profesores)**, biografías de *Honor*, equipos (olimpiada + año), años, ediciones del Concurso Nacional y **problemas del banco** (también por su contenido). Cómo «piensa»: **autocompletado tipo Google** (texto fantasma; `Tab`/`→` lo acepta; lo sugerido en negrita), **sinónimos** (ibero → OIAQ, caribe → OCACQ, mendeleev → IMChO, nacional → Concurso Nacional, entrenador → profesor…), **tolerancia a erratas** («¿Quisiste decir…?»), orden por relevancia (medallas, años recientes), búsquedas **recientes**, y **«Preguntar al asistente»** (el chatbot con IA) cuando la consulta es una pregunta o no hay resultados. El autocompletado es local y predictivo: no llama a ningún modelo por cada tecla (rapidez y sin coste); la IA se usa al pulsar «Preguntar al asistente». En las demás páginas el menú tiene la misma barra y continúa la búsqueda en el Inicio (`?buscar=`).
+- **Perfil conjunto** (`Assets/UI/personas.js` + `persona.html`): une por nombre lo que se sabe de cada persona (estudiante, profesor, biografía de Honor). Cuando alguien es **estudiante y profesor** —hoy 4 personas, se detecta solo— el buscador y el cuadrito del Sitial llevan a `/Persona/<slug>`: biografía (principal), trayectoria y su cuadrito. Si no hay biografía escrita se genera una reseña con los datos y se avisa. Para añadir una biografía, créala en `Data/honor_merece_*.html` (el enlace se hace por nombre, ignorando títulos como «MSc.»).
 - **Equipos por año** (`Assets/UI/equipos.js`): agrupa los datos de todas las olimpiadas de un año y genera, sin librerías y sin conexión, **Excel, CSV, PDF impreso y Word (.docx)**. El Word y la impresión replican el formato del «Anexo»: Times New Roman, título centrado *Anexo. Resultados obtenidos en las olimpiadas internacionales de Química de <año>*, cada olimpiada con su número en negrita y subrayada y, debajo, los nombres con su medalla a la derecha (los datos solo traen la provincia, no colegio ni grado).
 - **Accesibilidad** (`Assets/UI/a11y.js`, cargado en todas las páginas): las tarjetas y chips con `onclick` pasan a ser operables con teclado y lectores de pantalla (`role`, `tabindex`, Enter/Espacio, también en contenido que se pinta después), enlace «Saltar al contenido» y landmark principal. Foco visible y movimiento reducido están en `modern-ui.css`.
 - **Tipografía**: una sola familia, DM Sans (`Assets/UI/typography.css`); pesos 400–700.
@@ -215,7 +218,9 @@ Scripts: `npm run manifest` · `npm run home` · `npm run sitemap` (regenera `si
 
 ## 📋 Funcionalidades por añadir
 
-- [x] Buscador global (secciones, competidores, equipos, años, Concurso Nacional). *Pendiente: profesores y problemas del banco.*
+- [x] Buscador global (secciones, personas, profesores, biografías, equipos, años, Concurso Nacional y problemas del banco), con autocompletado y corrección de erratas.
+- [ ] Biografías escritas para quienes hoy solo tienen reseña automática (Fidel Ernesto Morales Vicente, Sergio Modesto Reyes Díaz).
+- [ ] Autocompletado con modelo de lenguaje en el servidor (sugerencias semánticas) si el coste lo permite.
 - [ ] Página de perfil por profesor/entrenador compartible.
 - [ ] Comparador de equipos entre años y países.
 - [ ] Más fotos/vídeos por equipo y descarga de la ficha del equipo como imagen (para redes).

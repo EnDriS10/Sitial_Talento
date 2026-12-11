@@ -21,6 +21,7 @@
     { "source": "/Honor_Merece/:path*", "destination": "/index.html" },
     { "source": "/Contacto", "destination": "/index.html" },
     { "source": "/Equipo/:path*", "destination": "/equipo.html" },
+    { "source": "/Persona/:slug", "destination": "/persona.html" },
     { "source": "/sitemap.xml", "destination": "/api/sitemap" }
   ],
 

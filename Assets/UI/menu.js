@@ -7,7 +7,7 @@
     if (!bar || document.getElementById('sm-btn')) return;
 
     var path = location.pathname;
-    var ROOT = path.replace(/(Equipo\/.*|Banco_Problemas\/.*|Problem_Data\/.*|media(\.html)?|noticias(\.html)?|Banco_Problemas(\.html)?|equipo(\.html)?)$/, '');
+    var ROOT = path.replace(/(Equipo\/.*|Persona\/.*|persona(\.html)?|Banco_Problemas\/.*|Problem_Data\/.*|media(\.html)?|noticias(\.html)?|Banco_Problemas(\.html)?|equipo(\.html)?)$/, '');
     if (!/\/$/.test(ROOT)) ROOT = ROOT.replace(/[^/]*$/, '');
 
     var ITEMS = [
@@ -41,6 +41,11 @@
         '#sm-panel a{display:flex;gap:10px;align-items:center;padding:14px 22px;color:rgba(255,255,255,.85);text-decoration:none;border-left:3px solid transparent;font-family:\'DM Sans\',system-ui,sans-serif;font-size:14px;font-weight:500;line-height:1.2}' +
         '#sm-panel a:hover{background:rgba(255,255,255,.07);color:#fff}' +
         '#sm-panel .sm-pie{padding:12px 22px 16px;color:rgba(255,255,255,.4);font:11px \'DM Sans\',system-ui,sans-serif}';
+    st.textContent +=
+        '#sm-panel .sm-search{padding:14px 22px 6px}' +
+        '#sm-panel .sm-search input{width:100%;height:42px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.09);color:#fff;font:500 14px \'DM Sans\',system-ui,sans-serif;outline:0}' +
+        '#sm-panel .sm-search input::placeholder{color:rgba(255,255,255,.45)}' +
+        '#sm-panel .sm-search input:focus{border-color:#f0c84a;box-shadow:0 0 0 3px rgba(240,200,74,.18)}';
     document.head.appendChild(st);
 
     var btn = document.createElement('button');
@@ -52,7 +57,8 @@
 
     function pinta() {
         var l = lang();
-        panel.innerHTML = ITEMS.filter(function (x) { return x.id !== actual; }).map(function (x) {
+        var en = l === 'en';
+        panel.innerHTML = '<form class="sm-search" role="search"><input type="search" id="sm-q" autocomplete="off" aria-label="' + (en ? 'Search' : 'Buscar') + '" placeholder="' + (en ? 'Search people, teams, years, problems…' : 'Buscar personas, equipos, años, problemas…') + '"></form>' + ITEMS.filter(function (x) { return x.id !== actual; }).map(function (x) {
             return '<a href="' + x.href + '">' + x.ico + ' <span>' + (l === 'en' ? x.en : x.es) + '</span></a>';
         }).join('') + '<div class="sm-pie">© 2026 · Sitial de Talentos Cubanos</div>';
     }
@@ -66,6 +72,19 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') abre(false); });
     window.addEventListener('scroll', function () { if (panel.classList.contains('on')) abre(false); }, { passive: true });
     pinta();
+    // El buscador vive en la página principal: aquí se escribe y se continúa allí (con el texto ya puesto)
+    panel.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var q = (panel.querySelector('#sm-q') || {}).value || '';
+        location.href = ROOT + (q.trim() ? '?buscar=' + encodeURIComponent(q.trim()) : '');
+    });
+    document.addEventListener('keydown', function (e) {
+        var tag = (e.target && e.target.tagName) || '';
+        var escribiendo = /^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (e.target && e.target.isContentEditable);
+        if (((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) || (e.key === '/' && !escribiendo && !e.ctrlKey && !e.metaKey && !e.altKey)) {
+            e.preventDefault(); abre(true); var i = panel.querySelector('#sm-q'); if (i) i.focus();
+        }
+    });
     // Si cambia el idioma (botón ES/EN de la página) se vuelve a pintar
     var lb = document.getElementById('mp-lang-btn') || document.getElementById('np-lang-btn') || document.getElementById('pv-lang-btn');
     if (lb) new MutationObserver(pinta).observe(lb, { childList: true, characterData: true, subtree: true });
