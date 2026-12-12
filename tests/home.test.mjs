@@ -37,3 +37,27 @@ test('Inicio: todas las secciones tienen un acceso y el menú lleva el buscador'
   assert.ok(html.includes('id="mn-input"') && html.includes('id="mn-res"'), 'el buscador debe estar en el menú');
   assert.ok(!html.includes('id="menu-btn-buscar"'), 'ya no hay una fila «Buscar» en el menú');
 });
+
+test('Inicio: sin los títulos genéricos de grupo; el separador es temático y la tarjeta de la Olimpiada Cubana ocupa todo el ancho en móvil', () => {
+  const html = leer('index.html');
+  assert.ok(!html.includes('class="hm-gtit" data-i18n="home.g.results"') && !html.includes('class="hm-gtit" data-i18n="home.g.learn"'));
+  assert.equal((html.match(/class="hm-sep"/g) || []).length, 2);
+  assert.match(html, /class="hm-tile hm-tile-wide">\s*<span class="hm-ti">🧪/);
+  assert.match(html, /\.hm-tile-wide \{ grid-column: 1 \/ -1; \}/);
+});
+
+test('Honor: abrir /Honor_Merece/<categoría>/<id> espera a los datos de Honor (si no, el artículo se «buggea»)', () => {
+  const html = leer('index.html');
+  assert.ok(html.includes('window._honorListo = _pHo'));
+  assert.match(html, /Promise\.resolve\(window\._honorListo\)\.then\(\(\) => \{ mostrarCategoriaHonor\(_hSub\)/);
+});
+
+test('Menú: lupa entre «sección» y «modo», panel en el flujo de la página y animado, sin overlay ni cierre por scroll', () => {
+  const html = leer('index.html');
+  assert.ok(html.indexOf('id="search-toggle"') > 0 && html.indexOf('id="search-toggle"') < html.indexOf('id="theme-toggle"'));
+  assert.ok(html.indexOf('id="topbar-titulo-seccion"') < html.indexOf('id="search-toggle"'));
+  assert.ok(!html.includes('id="menu-overlay"') && !html.includes("getElementById('menu-overlay')"));
+  assert.match(html, /#menu-panel \{\s*position: relative;/);
+  assert.ok(!/dy > 8\) cerrarMenu/.test(html), 'el menú ya no se cierra al hacer scroll');
+  assert.ok(html.includes("panel.style.height = '0px'") && html.includes('t.closest(\'#menu-panel\')'));
+});

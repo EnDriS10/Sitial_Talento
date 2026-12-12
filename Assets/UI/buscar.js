@@ -243,6 +243,19 @@
             if (año) setTimeout(function () { if (typeof _cnqIrAlAño === 'function') _cnqIrAlAño(año); }, 250);
         });
     }
+    // Honor: dentro de la propia página se abre el artículo sin recargar (esperando a que lleguen sus datos);
+    // desde otra página se navega a /Honor_Merece/<categoría>/<id>, que ahora también espera a los datos.
+    function irHonor(h, salir) {
+        var cat = String(h.Entrenador) !== '1' ? 'cientificos' : 'entrenadores';
+        if (window._honorListo && typeof abrirArticulo === 'function' && typeof mostrarCategoriaHonor === 'function') {
+            Promise.resolve(window._honorListo).then(function () {
+                if (typeof cambiarSeccion === 'function') cambiarSeccion('honor');
+                mostrarCategoriaHonor(cat); abrirArticulo(h.id);
+            });
+            return;
+        }
+        salir(window.SitialPersonas.hrefHonor(h));
+    }
     function ir(it) {
         if (!it) return;
         if (it.t !== 'ia') recordar(it.txt);
@@ -258,12 +271,12 @@
             return;
         }
         if (it.t === 'cnq') return irCNQ('concurso', it.año);
-        if (it.t === 'honor') return salir(S.hrefHonor(it.honor));
+        if (it.t === 'honor') return irHonor(it.honor, salir);
         if (it.t === 'persona' || it.t === 'profesor') {
             var p = it.persona, h = S.honorDe(p, honorLista);
             if (S.esDoble(p)) return salir(S.hrefPersona(p));                              // estudiante + profesor: página conjunta
             if (p.est.some(function (e) { return e.medalla !== 'participante'; })) return salir(S.hrefCuadrito(p));
-            if (h) return salir(S.hrefHonor(h));
+            if (h) return irHonor(h, salir);
             if (p.prof.length) return salir(S.hrefPersona(p));
             return salir(S.hrefEvento(p.est[p.est.length - 1]));
         }
