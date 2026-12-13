@@ -238,10 +238,8 @@
     }
     function recientes() { try { return JSON.parse(localStorage.getItem('sitial-recientes') || '[]'); } catch (e) { return []; } }
     function irCNQ(sub, año) {
+        if (typeof irSubseccionCNQ === 'function') return irSubseccionCNQ(sub, año);
         if (typeof cambiarSeccion === 'function') cambiarSeccion('cnq');
-        Promise.resolve(typeof mostrarSubseccionCNQ === 'function' ? mostrarSubseccionCNQ(sub) : 0).then(function () {
-            if (año) setTimeout(function () { if (typeof _cnqIrAlAño === 'function') _cnqIrAlAño(año); }, 250);
-        });
     }
     // Honor: dentro de la propia página se abre el artículo sin recargar (esperando a que lleguen sus datos);
     // desde otra página se navega a /Honor_Merece/<categoría>/<id>, que ahora también espera a los datos.
@@ -249,8 +247,8 @@
         var cat = String(h.Entrenador) !== '1' ? 'cientificos' : 'entrenadores';
         if (window._honorListo && typeof abrirArticulo === 'function' && typeof mostrarCategoriaHonor === 'function') {
             Promise.resolve(window._honorListo).then(function () {
-                if (typeof cambiarSeccion === 'function') cambiarSeccion('honor');
-                mostrarCategoriaHonor(cat); abrirArticulo(h.id);
+                var abrirArt = function () { mostrarCategoriaHonor(cat); abrirArticulo(h.id); };
+                if (typeof irSeccionYLuego === 'function') irSeccionYLuego('honor', abrirArt); else abrirArt();
             });
             return;
         }

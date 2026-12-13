@@ -61,3 +61,12 @@ test('Menú: lupa entre «sección» y «modo», panel en el flujo de la página
   assert.ok(!/dy > 8\) cerrarMenu/.test(html), 'el menú ya no se cierra al hacer scroll');
   assert.ok(html.includes("panel.style.height = '0px'") && html.includes('t.closest(\'#menu-panel\')'));
 });
+
+test('Inicio: los sublinks de la tarjeta Olimpiada Cubana esperan a que termine el cambio de sección (si no, ganaba la general)', () => {
+  const html = leer('index.html');
+  assert.match(html, /function irSeccionYLuego\(p, fn\)/);
+  assert.match(html, /function irSubseccionCNQ\(sub, año\)/);
+  assert.match(html, /else if \(tipo === 'cnq'\) irSubseccionCNQ\(dest\)/);
+  assert.match(html, /window\.cambiarSeccion = function\(p, alTerminar\) \{\s*actualizarBreadcrumb\(p\);\s*_orig\(p, alTerminar\);/, 'el envoltorio debe reenviar el 2.º argumento');
+  assert.ok(leer('Assets/UI/buscar.js').includes('irSubseccionCNQ') && leer('Assets/UI/buscar.js').includes('irSeccionYLuego'));
+});

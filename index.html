@@ -1847,6 +1847,9 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
         .mn-dym { padding: 6px 12px 8px; font-size: 13px; color: rgba(255,255,255,.65); }
         .mn-dymb { background: none; border: 0; padding: 0; color: var(--gold-light); font: 700 13px var(--font-primary,'DM Sans',sans-serif); cursor: pointer; text-decoration: underline; }
         @media (max-width: 640px) { .mn-nav { grid-template-columns: 1fr; } .mn-kbd { display: none; } .mn-tipo { display: none; } }
+        .tarjeta-modal-vermas { margin: 18px 0 2px; text-align: left; }
+        .vt-titulo { margin: 0 0 8px; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); text-align: center; }
+        .vt-card { cursor: pointer; }
         .tarjeta-modal-perfil { text-align: center; margin: 14px 0 2px; }
         .tarjeta-modal-perfil a { display: inline-block; padding: 7px 16px; border-radius: 999px; background: var(--navy); color: var(--bg); font-size: 13px; font-weight: 600; text-decoration: none; }
         .tarjeta-modal-perfil a:hover { opacity: .88; }
@@ -3348,6 +3351,7 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
         <div class="tarjeta-modal-divider"></div>
         <div id="tarjeta-modal-chips"></div>
         <div id="tarjeta-modal-perfil" class="tarjeta-modal-perfil" style="display:none;"></div>
+        <div id="tarjeta-modal-vermas" class="tarjeta-modal-vermas" style="display:none;"></div>
 
         <div id="tarjeta-share-panel" class="foto-share-panel" onclick="event.stopPropagation()">
             <p class="foto-share-panel-titulo" data-i18n="share.title">Compartir</p>
@@ -3441,6 +3445,52 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
 // Los datos se cargan dinámicamente desde honor_merece.html
 // ════════════════════════════════════════════════════
 let articulos = {};   // se puebla en tiempo de ejecución por cargarHonorData()
+
+// ── «Ver también»: el artículo del creador del Sitial ──
+// Vive aparte (Data/autor_ES|EN.html), NO en Honor: no sale en ninguna lista, ni en el buscador, ni en el
+// sitemap. Solo aparece bajo el cuadrito de su dueño (campo "vinculo") con el aspecto de una tarjeta de profesor.
+let _autorPromesa = null, _autorLang = null;
+function _cargarAutor() {
+    const lang = (window._lang || 'es') === 'en' ? 'en' : 'es';
+    if (_autorPromesa && _autorLang === lang) return _autorPromesa;
+    _autorLang = lang;
+    _autorPromesa = fetch('Data/autor_' + lang.toUpperCase() + '.html').then(r => r.ok ? r.text() : '')
+        .then(t => { const m = /<script[^>]*id="autor-data"[^>]*>([\s\S]*?)<\/script>/.exec(t); return m ? JSON.parse(m[1]) : null; })
+        .catch(() => null);
+    return _autorPromesa;
+}
+async function _tarjetaVerTambien(nombre) {
+    const box = document.getElementById('tarjeta-modal-vermas');
+    if (!box) return;
+    box.style.display = 'none'; box.innerHTML = '';
+    const d = await _cargarAutor();
+    if (!d || !window.SitialPersonas) return;
+    const per = SitialPersonas.perfil(nombre);
+    if (!per || per.slug !== d.vinculo) return;
+    const abierto = document.getElementById('tarjeta-modal-nombre');
+    if (abierto && abierto.textContent.trim() && abierto.textContent.trim() !== d.nombre && abierto.textContent.trim() !== nombre) return;   // se abrió otro cuadrito mientras cargaba
+    const foto = d.foto || (typeof fotosPorNombre !== 'undefined' && fotosPorNombre[d.nombre]) || '';
+    d.foto = foto;
+    articulos['autor-' + d.id] = {
+        nombre: d.nombreArticulo,
+        contenido: generarContenidoArticulo(Object.assign({}, d, { id: 'autor-' + d.id })),
+        urlCompartir: location.origin + _rutaBaseSinIndex() + 'Historial_Medallas/cuadrito=' + encodeURIComponent(d.vinculo),
+    };
+    const es = (window._lang || 'es') !== 'en';
+    box.innerHTML = `<p class="vt-titulo">${es ? 'Ver también' : 'See also'}</p>
+        <div class="honor-card vt-card" role="button" tabindex="0" onclick="abrirArticulo('autor-${d.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirArticulo('autor-${d.id}')}">
+            <div class="honor-avatar">
+                ${foto ? `<img src="${foto}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" alt="${d.nombre}">` : ''}
+                <span class="honor-initials" style="display:${foto ? 'none' : 'flex'}">${d.iniciales || ''}</span>
+            </div>
+            <div class="honor-info">
+                <p class="honor-role">${d.role}</p>
+                <h3>${d.nombreArticulo}</h3>
+                <p class="honor-desc">${d.descripcionCorta} <span style="color:var(--accent);font-size:12px;">${T('honor.readmore')}</span></p>
+            </div>
+        </div>`;
+    box.style.display = '';
+}
 window.articulosPorNombre = {};  // mapa nombre → id de artículo
 
 // Busca en todasLosProfesores todas las apariciones de un nombre
@@ -3662,7 +3712,7 @@ function generarContenidoArticulo(d) {
 
     return `
         <div style="background:var(--navy);padding:36px 40px 28px;color:#fff;flex-shrink:0;">
-            <p style="font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--gold-light);margin-bottom:8px;">${T('honor.honorlabel')}</p>
+            <p style="font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--gold-light);margin-bottom:8px;">${d.etiqueta || T('honor.honorlabel')}</p>
             <h2 style="font-family: var(--font-display,'DM Sans',sans-serif);font-size:clamp(22px,4vw,32px);font-weight: 700;line-height:1.15;margin-bottom:8px;">${d.nombreArticulo}</h2>
             <p style="font-size:13px;color:rgba(255,255,255,.6);font-weight: 400;">${d.subtituloArticulo}</p>
         </div>
@@ -3828,6 +3878,7 @@ function abrirArticulo(id) {
     const art = articulos[id];
     if (!art) return;
     window._honorShareId = id;
+    window._honorShareUrl = art.urlCompartir || null;      // p. ej. el artículo del creador comparte su cuadrito, no una ruta de Honor
     document.getElementById('modal-body').innerHTML = art.contenido;
     const overlay = document.getElementById('modal-overlay');
     overlay.style.display = 'flex';
@@ -3843,6 +3894,7 @@ function abrirArticulo(id) {
 function _urlArticuloHonor() {
     const id = window._honorShareId;
     if (!id) return null;
+    if (window._honorShareUrl) return window._honorShareUrl;
     const d = (_honorDataGlobal || []).find(x => x.id === id);
     const sub = d && String(d.Entrenador) !== '1' ? 'Proceres' : 'Entrenadores';
     return location.origin + _rutaBaseSinIndex() + 'Honor_Merece/' + sub + '/' + encodeURIComponent(id);
@@ -3872,7 +3924,8 @@ function compartirArticuloHonor() {
 }
 function cerrarArticulo() {
     document.getElementById('modal-overlay').style.display = 'none';
-    document.body.style.overflow = '';
+    const _tm = document.getElementById('tarjeta-modal-overlay');
+    document.body.style.overflow = _tm && _tm.classList.contains('abierto') ? 'hidden' : '';
     if (window._seccionActual === 'honor' && window._articuloAbiertoId) {
         window._articuloAbiertoId = null;
         _sincronizarURL();
@@ -5400,8 +5453,8 @@ document.addEventListener('click', function (e) {
 });
 function _inicioIr(go) {
     const [tipo, dest] = go.split(':');
-    if (tipo === 'sec') cambiarSeccion(dest);
-    else if (tipo === 'cnq') { cambiarSeccion('cnq'); mostrarSubseccionCNQ(dest); }
+    if (tipo === 'sec') irSeccionYLuego(dest, () => {});     // si hay una transición en curso, espera en vez de ignorar el toque
+    else if (tipo === 'cnq') irSubseccionCNQ(dest);
     else if (go === 'prep') { const b = document.getElementById('prep-home'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 }
 function _inicioEquipos() {
@@ -7095,7 +7148,7 @@ function _actualizarURLSeccion(p) {
     _sincronizarURL();
 }
 
-function cambiarSeccion(p) {
+function cambiarSeccion(p, alTerminar) {
     if (_transicionEnCurso) return;
     cerrarMenu();
     const actualEl  = document.querySelector('.seccion.activa');
@@ -7174,6 +7227,23 @@ function cambiarSeccion(p) {
         try { sessionStorage.setItem('seccionActiva', p); } catch(e) {}
         // Reflejar la sección (y su subsección, si la hay) en la URL visible
         _sincronizarURL();
+        if (typeof alTerminar === 'function') alTerminar();      // p. ej. abrir una subsección ya con la sección lista
+    });
+}
+
+// Ir a una sección y DESPUÉS hacer algo (abrir una subsección, un artículo…). cambiarSeccion es asíncrona y al
+// terminar vuelve a mostrar siempre el gateway de CNQ/Honor: llamar a la subsección «a la vez» dejaba la
+// general a la vista según quién acabara último. Aquí se espera a que la sección esté lista.
+function irSeccionYLuego(p, fn) {
+    const activa = () => { const a = document.querySelector('.seccion.activa'); return a && a.id; };
+    if (activa() === p) { fn(); return; }                                   // ya está en la sección: no se reinicia nada
+    const intentar = () => { if (_transicionEnCurso) { setTimeout(intentar, 60); return; } cambiarSeccion(p, fn); };
+    intentar();
+}
+function irSubseccionCNQ(sub, año) {
+    irSeccionYLuego('cnq', async () => {
+        await mostrarSubseccionCNQ(sub);
+        if (año && typeof _cnqIrAlAño === 'function') setTimeout(() => _cnqIrAlAño(año), 250);
     });
 }
 
@@ -7245,6 +7315,7 @@ function abrirTarjetaModal(nombre) {
         _pf.innerHTML = `<a href="${SitialPersonas.hrefPersona(_per)}" onclick="try{SitialEquipos.recordarOrigen()}catch(e){}">🎓 ${(window._lang || 'es') === 'es' ? 'También es profesor · Ver perfil completo' : 'Also a teacher · See full profile'} →</a>`;
         _pf.style.display = '';
     } else if (_pf) { _pf.style.display = 'none'; _pf.innerHTML = ''; }
+    _tarjetaVerTambien(nombre);
     document.getElementById('tarjeta-modal-overlay').classList.add('abierto');
     document.body.style.overflow = 'hidden';
     if (window._seccionActual === 'sitial') _sincronizarURL();
@@ -7513,6 +7584,8 @@ document.addEventListener('keydown', e => {
             cerrarLogoZoom();
         } else if (document.getElementById('foto-zoom-overlay').classList.contains('abierto')) {
             cerrarFotoZoom();
+        } else if (document.getElementById('modal-overlay').style.display === 'flex') {
+            cerrarArticulo();
         } else if (document.getElementById('tarjeta-modal-overlay').classList.contains('abierto')) {
             cerrarTarjetaModal(null, true);
         } else {
@@ -8837,9 +8910,9 @@ function actualizarBreadcrumb(seccion) {
 // Patch cambiarSeccion to also update breadcrumb
 (function() {
     const _orig = window.cambiarSeccion;
-    window.cambiarSeccion = function(p) {
+    window.cambiarSeccion = function(p, alTerminar) {
         actualizarBreadcrumb(p);
-        _orig(p);
+        _orig(p, alTerminar);
     };
 })();
 

@@ -72,6 +72,7 @@ Los datos son archivos `.html` con un `<script id="…">` que la página descarg
   - `name: "DD_MM_AAAA_evento[_num]"` (entre comillas). `evento` ∈ `icho, imcho, oiaq, ocacq, otras`; `_num` es opcional para varias fotos del mismo día/evento (`_1`, `_2`…).
   - `link: "URL directa de la imagen"` (entre comillas).
 - `CNQ_files.json`: listado de archivos de `Assets/docs/CNQ/<año>/` (lo genera `npm run manifest`, o el workflow `cnq-manifest.yml` en cada push). Ver *Mantenimiento anual*.
+- `autor_ES.html` / `autor_EN.html`: el artículo del creador del Sitial («Ver también»). **No es una entrada de Honor**: vive aparte y solo se abre desde su cuadrito (campo `vinculo` = slug del cuadrito). No aparece en las listas de Honor, ni en el buscador, ni en el sitemap, ni en el chatbot; un test lo vigila (y que no lleve datos de contacto). Para cambiar el texto, edita los `paragrafos` de esos dos archivos.
 - `home_docs.json`: título, edición, páginas y tamaño del PDF de Inicio (lo genera `npm run home`, o el workflow `home-preview.yml`).
 - `CNQ_data.html`, `honor_merece_ES/EN.html`, `newspapers.html`, `entrevistas_data.html`, `olympiad_date.html`.
 
@@ -209,6 +210,7 @@ Scripts: `npm run manifest` · `npm run home` · `npm run sitemap` (regenera `si
 
 ## 🛠️ Notas técnicas (lecciones aprendidas)
 
+- **Cambiar de sección y abrir una subsección**: `cambiarSeccion()` es asíncrona (anima la salida, espera datos) y **al terminar siempre muestra el gateway** de CNQ/Honor. Llamar a `mostrarSubseccionCNQ()` «a la vez» dejaba la general a la vista según quién acabara último (fallaban los sublinks del Inicio y el buscador). Usa `irSeccionYLuego(sección, fn)` / `irSubseccionCNQ(sub, año)`, que esperan a que la sección esté lista; `cambiarSeccion(p, alTerminar)` acepta un callback (y el envoltorio de las migas de pan debe reenviarlo).
 - **Menú hamburguesa** (`index.html` y `Assets/UI/menu.js`): el panel vive **en el flujo de la página, justo bajo la barra** (`position: relative`, no `fixed`): no flota ni tapa el texto, y al hacer scroll se mueve con el contenido y pasa por debajo de la barra fija (se «scrollea por el menú»). Se abre y se cierra **animando la altura** (de 0 a su contenido y luego `auto`, para que crezca con los resultados de búsqueda). Cierra el botón, `Esc` o **tocar fuera** (ese toque no activa lo que haya debajo); el scroll ya no lo cierra. Si se abre con la barra «pegada» por el scroll, se sube hasta dejarlo justo bajo ella. Antes era un panel `fixed` con *overlay* que se cerraba al hacer scroll: de ahí el «volar» sobre el texto.
 - **Rutas de Honor (`/Honor_Merece/<categoría>/<id>`)**: los datos de Honor **no bloquean la primera pantalla** (se cargan después). Quien necesite artículos al arrancar debe esperar `window._honorListo`; si no, la categoría salía vacía y el artículo no se abría (el fallo de «Ver artículo en Honor» desde el buscador o desde un perfil). Un test lo vigila.
 - `<base id="app-base-href">` se fija a `/` fuera de GitHub Pages para que `fetch('Data/…')` y las imágenes relativas funcionen bajo cualquier URL bonita.
