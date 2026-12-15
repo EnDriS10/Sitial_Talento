@@ -1849,7 +1849,11 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
         @media (max-width: 640px) { .mn-nav { grid-template-columns: 1fr; } .mn-kbd { display: none; } .mn-tipo { display: none; } }
         .tarjeta-modal-vermas { margin: 18px 0 2px; text-align: left; }
         .vt-titulo { margin: 0 0 8px; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); text-align: center; }
-        .vt-card { cursor: pointer; }
+        .vt-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 10px 16px; cursor: pointer; text-align: left;
+            background: var(--bg); color: var(--navy-text); border: 1px solid var(--border); border-radius: 12px;
+            font: 600 13.5px var(--font-primary,'DM Sans',sans-serif); transition: border-color .15s, transform .15s; }
+        .vt-link:hover { border-color: var(--accent); transform: translateY(-1px); }
+        .vt-go { color: var(--accent); font-size: 12.5px; white-space: nowrap; }
         .tarjeta-modal-perfil { text-align: center; margin: 14px 0 2px; }
         .tarjeta-modal-perfil a { display: inline-block; padding: 7px 16px; border-radius: 999px; background: var(--navy); color: var(--bg); font-size: 13px; font-weight: 600; text-decoration: none; }
         .tarjeta-modal-perfil a:hover { opacity: .88; }
@@ -3469,26 +3473,17 @@ async function _tarjetaVerTambien(nombre) {
     if (!per || per.slug !== d.vinculo) return;
     const abierto = document.getElementById('tarjeta-modal-nombre');
     if (abierto && abierto.textContent.trim() && abierto.textContent.trim() !== d.nombre && abierto.textContent.trim() !== nombre) return;   // se abrió otro cuadrito mientras cargaba
-    const foto = d.foto || (typeof fotosPorNombre !== 'undefined' && fotosPorNombre[d.nombre]) || '';
-    d.foto = foto;
     articulos['autor-' + d.id] = {
         nombre: d.nombreArticulo,
         contenido: generarContenidoArticulo(Object.assign({}, d, { id: 'autor-' + d.id })),
         urlCompartir: location.origin + _rutaBaseSinIndex() + 'Historial_Medallas/cuadrito=' + encodeURIComponent(d.vinculo),
+        tituloBarra: d.tituloBarra || null,
     };
     const es = (window._lang || 'es') !== 'en';
     box.innerHTML = `<p class="vt-titulo">${es ? 'Ver también' : 'See also'}</p>
-        <div class="honor-card vt-card" role="button" tabindex="0" onclick="abrirArticulo('autor-${d.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirArticulo('autor-${d.id}')}">
-            <div class="honor-avatar">
-                ${foto ? `<img src="${foto}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" alt="${d.nombre}">` : ''}
-                <span class="honor-initials" style="display:${foto ? 'none' : 'flex'}">${d.iniciales || ''}</span>
-            </div>
-            <div class="honor-info">
-                <p class="honor-role">${d.role}</p>
-                <h3>${d.nombreArticulo}</h3>
-                <p class="honor-desc">${d.descripcionCorta} <span style="color:var(--accent);font-size:12px;">${T('honor.readmore')}</span></p>
-            </div>
-        </div>`;
+        <button type="button" class="vt-link" onclick="abrirArticulo('autor-${d.id}')">
+            <span>${d.etiqueta}</span><span class="vt-go">${es ? 'Leer' : 'Read'} →</span>
+        </button>`;
     box.style.display = '';
 }
 window.articulosPorNombre = {};  // mapa nombre → id de artículo
@@ -3879,6 +3874,8 @@ function abrirArticulo(id) {
     if (!art) return;
     window._honorShareId = id;
     window._honorShareUrl = art.urlCompartir || null;      // p. ej. el artículo del creador comparte su cuadrito, no una ruta de Honor
+    window._modalTitulo = art.tituloBarra || null;         // barra superior: por defecto «Honor a quien Honor Merece»
+    const _tt = document.getElementById('modal-topbar-title'); if (_tt) _tt.textContent = window._modalTitulo || T('honor.modal.title');
     document.getElementById('modal-body').innerHTML = art.contenido;
     const overlay = document.getElementById('modal-overlay');
     overlay.style.display = 'flex';
@@ -3924,6 +3921,7 @@ function compartirArticuloHonor() {
 }
 function cerrarArticulo() {
     document.getElementById('modal-overlay').style.display = 'none';
+    window._modalTitulo = null;
     const _tm = document.getElementById('tarjeta-modal-overlay');
     document.body.style.overflow = _tm && _tm.classList.contains('abierto') ? 'hidden' : '';
     if (window._seccionActual === 'honor' && window._articuloAbiertoId) {
@@ -8738,7 +8736,7 @@ function _refreshDynamic() {
     const backBtn = document.getElementById('honor-back-btn-el');
     if (backBtn) backBtn.textContent = T('honor.back');
     const modalTitle = document.getElementById('modal-topbar-title');
-    if (modalTitle) modalTitle.textContent = T('honor.modal.title');
+    if (modalTitle) modalTitle.textContent = window._modalTitulo || T('honor.modal.title');
     const modalBack = document.getElementById('modal-back-btn');
     if (modalBack) modalBack.textContent = T('honor.back');
 

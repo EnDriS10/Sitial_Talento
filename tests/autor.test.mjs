@@ -22,7 +22,8 @@ test('el artículo del creador existe en ES y EN con los mismos campos y está v
 test('el artículo NO contiene datos de contacto ni identificadores personales', () => {
   for (const d of [ES, EN]) {
     const todo = JSON.stringify(d);
-    assert.doesNotMatch(todo, /@|\+\d{6,}|\b\d{9}\b|https?:\/\/|gmail|hotmail|orcid|researchgate/i);
+    const sinPermitidos = todo.replace(/https:\/\/t\.me\/(Concursantes_Quimica|TChO_Quimica)/g, '').replace(/https:\/\/i\.imgur\.com\/1PPBW5i\.jpeg/g, '');
+    assert.doesNotMatch(sinPermitidos, /@|\+\d{6,}|\b\d{9}\b|https?:\/\/|gmail|hotmail|orcid|researchgate/i, 'solo se permiten los dos enlaces de Telegram acordados y la foto');
   }
 });
 
@@ -36,4 +37,25 @@ test('solo se ve desde el cuadrito: no está en Honor, ni en el servidor (sitema
   assert.ok(!/\/(creador|autor)/i.test(leer('sitemap.xml')));
   const html = leer('index.html');
   assert.ok(html.includes('id="tarjeta-modal-vermas"') && html.includes("_tarjetaVerTambien(nombre)"));
+});
+
+test('el artículo solo publica lo acordado con el autor (nada de otros trabajos, clases ni aficiones del CV)', () => {
+  for (const d of [ES, EN]) {
+    const todo = JSON.stringify(d).toLowerCase();
+    assert.doesNotMatch(todo, /particular|private|ajedrez|chess|pódcast|podcast|filosof|anthropolog|antropolog|matlab|python|c\+\+/);
+    assert.match(todo, /tchO|telegram/i); assert.match(todo, /f[ií]sica|physics/); assert.match(todo, /camag/);
+  }
+});
+
+test('enlaces de Telegram, foto propia del artículo y barra superior sin «Honor a quien Honor Merece»', () => {
+  for (const d of [ES, EN]) {
+    const todo = d.paragrafos.join(' ');
+    assert.match(todo, /href="https:\/\/t\.me\/Concursantes_Quimica"/); assert.match(todo, /href="https:\/\/t\.me\/TChO_Quimica"/);
+    assert.equal(d.foto, 'https://i.imgur.com/1PPBW5i.jpeg');
+    assert.ok(d.tituloBarra && !/honor|hall of fame/i.test(d.tituloBarra));
+  }
+  const html = leer('index.html');
+  assert.ok(html.includes("window._modalTitulo || T('honor.modal.title')"));
+  const card = html.slice(html.indexOf('box.innerHTML = `<p class="vt-titulo">'), html.indexOf("box.style.display = '';\n}"));
+  assert.ok(!/<img|honor-desc|honor-avatar/.test(card), 'la tarjeta de «Ver también» no lleva foto ni texto largo');
 });
