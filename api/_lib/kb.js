@@ -498,19 +498,26 @@ Todo lo anterior es de Cuba. Cuando busques en internet, el tema es siempre las 
   });
 
   // ── 6) Noticias y entrevistas ───────────────────────────────────
+  // Cada fila: enlace, titular, fecha, imagen y, OPCIONALES, resumen y palabras clave. Con ellos el asistente
+  // encuentra la noticia por tema (no solo por titular) y puede recomendarla con su enlace.
   const htmlNews = leer('Data/newspapers.html') || '';
   const noticias = [];
-  const reTr = /<tr>\s*<td>([\s\S]*?)<\/td>\s*<td>([\s\S]*?)<\/td>\s*<td>([\s\S]*?)<\/td>/gi;
+  const reFila = /<tr>\s*((?:<td>[\s\S]*?<\/td>\s*)+)<\/tr>/gi;
   let m;
-  while ((m = reTr.exec(htmlNews))) {
-    const link = decode(m[1]), titulo = decode(m[2]), fecha = decode(m[3]);
+  while ((m = reFila.exec(htmlNews))) {
+    const c = [...m[1].matchAll(/<td>([\s\S]*?)<\/td>/gi)].map((x) => decode(x[1]).trim());
+    const [link = '', titulo = '', fecha = '', , resumen = '', claves = ''] = c;
     if (!/^https?:\/\//i.test(link)) continue;
-    noticias.push({ link, titulo, fecha });
+    noticias.push({ link, titulo, fecha, resumen, claves });
   }
   noticias.sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
   noticias.forEach((n, i) => {
     let host = ''; try { host = new URL(n.link).hostname.replace(/^www\./, ''); } catch (e) {}
-    add({ id: 'n:' + i, tipo: 'noticia', title: n.titulo, text: `Noticia publicada el ${n.fecha} en ${host}.`, extra: host + ' noticia prensa', url: n.link, etiqueta: n.titulo });
+    add({
+      id: 'n:' + i, tipo: 'noticia', title: n.titulo,
+      text: `Noticia publicada el ${n.fecha} en ${host}.` + (n.resumen ? ` Resumen: ${n.resumen}` : '') + (n.claves ? ` Palabras clave: ${n.claves}.` : ''),
+      extra: host + ' noticia prensa reportaje artículo ' + n.claves, url: n.link, etiqueta: n.titulo, prioridad: n.resumen ? 1.1 : 1,
+    });
   });
   if (noticias.length) add({
     id: 'n:indice', tipo: 'noticia', title: 'Últimas noticias sobre las olimpiadas de química cubanas',

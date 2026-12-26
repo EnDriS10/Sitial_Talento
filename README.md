@@ -174,6 +174,20 @@ Pestañas: Enunciado · ✍️ Tu respuesta · 🔑 Respuesta (pide confirmació
 
 `Problem_Data/mol-graph.html` incluye un motor de **esquemas libres**: nodos en rejilla `@columna,fila`, flechas en cualquier dirección (→ ← ↓ ↑, en escuadra `ruta=hv`, equilibrio `<=>`, resonancia `<->`, punteada `-->`), reactivos arriba (azul) y abajo (rojo), nota gris entre corchetes, cajas de resalte (`caja amarillo: a, b | Stobbe`), átomos resaltados (`resaltar=3,4`) y flechas curvas de mecanismo (`curva: a:3 -> a:5`). La sintaxis completa está en `api/_lib/dibujo.js`; es la misma que se le da al tutor, que puede responder con `[[MOL: SMILES | nombre]]` o con bloques ```esquema``` y el visor los dibuja (todo se escapa; la IA nunca inyecta HTML). El cajón del tutor se puede mover (arrastrando la cabecera), redimensionar, maximizar (⤢ o doble clic) y siempre hay un botón flotante «Habla con el tutor».
 
+## 📰 Noticias: resumen y palabras clave (buscador + asistente con IA)
+
+`Data/newspapers.html` tiene ahora dos columnas **opcionales** al final: **Resumen** y **Palabras clave** (una noticia se publica igual sin ellas). Sirven para dos cosas:
+- **Buscador global**: las noticias de prensa (no los vídeos) salen por tema, persona, olimpiada o año («mendeleiev 2025», «agustín plasencia», «noticias medallas IChO 2025»…); el clic abre la noticia en pestaña nueva.
+- **Asistente con IA**: el resumen y las palabras clave entran en su contexto; ante «recomiéndame noticias sobre…» puede recomendar 1–3 con titular, medio, fecha y enlace (regla en `api/_lib/prompts.js`; solo recomienda noticias que estén en la tabla).
+
+**Cómo añadir una noticia**: una fila nueva con enlace, titular, fecha e imagen, y —si quieres que salga en el buscador y la recomiende la IA— resumen de 1–2 frases con hechos (quién, qué olimpiada, año, medallas) y palabras clave separadas por coma (acrónimo de la olimpiada, año, personas, lugares). **Regla de contenido: solo ciencia, olimpiadas, educación y personas; nada político** (un test lo vigila).
+
+**Estado y pendientes**
+- Rellenadas las **57 noticias de prensa**; los **21 vídeos** de YouTube se dejan sin resumen a propósito.
+- **Los resúmenes se escribieron a partir del titular y de los datos del propio Sitial** (nombres, medallas y sedes se toman de `olympiad_data.html`, así que coinciden), porque no se pudieron abrir los artículos originales. Son conservadores, pero conviene **sustituir por lo que diga el artículo** los más genéricos: «¡Cuatro cubanos: cuatro medallas!», «Reacción de oro con la Química», la entrevista del CIGB, «Oro parece…», «Un camino difícil que se disfruta», «Cubanos arrasan en olimpiada de Química» (2019), «Ser químico "no es hacer explosiones"», «Olimpiada Iberoamericana» (SCQ 2025), «Cuando se lleva la Química en vena…», el reportaje de TV Camagüey, «La felicidad de sentirse medallista» y «Concurso nacional de DÉCIMO».
+- *Posible incoherencia en los datos*: una noticia de marzo de 2025 dice que Cuba participa **por primera vez** en la Olimpiada Mendeléiev, pero `olympiad_data.html` registra la IMChO 2024. Conviene revisarlo.
+- Pendiente (no hecho): mostrar el resumen en las tarjetas de `noticias.html` (hoy solo se usa en el buscador y la IA) y rellenar los vídeos si se quiere.
+
 ## 🗓️ Mantenimiento anual
 
 **Problema Preparatorio (Inicio)** — cada año:
@@ -196,7 +210,7 @@ Sufijo `_ES` / `_EN` = idioma (si falta el del idioma activo se muestra el otro)
 
 ## ✅ Pruebas y CI
 
-`npm test` (Node ≥ 22, sin dependencias) ejecuta `tests/`: clasificación de nombres del CNQ y coherencia del manifiesto con los archivos reales; títulos de los equipos (p. ej. la OCACQ lleva un solo número), validez del `.docx` (zip, CRC, XML) para todos los años y modelo de Excel/CSV; integridad de `Data/` (medallas, provincias, duplicados, ediciones coherentes, profesores sin equipo); coherencia de `home_docs.json` y del sitemap; el buscador (sinónimos, erratas, autocompletado, problemas), las personas (estudiante+profesor, biografías, coherencia cliente/servidor) y el orden del Inicio. El workflow `tests.yml` las corre en cada push y pull request.
+`npm test` (Node ≥ 22, sin dependencias) ejecuta `tests/`: clasificación de nombres del CNQ y coherencia del manifiesto con los archivos reales; títulos de los equipos (p. ej. la OCACQ lleva un solo número), validez del `.docx` (zip, CRC, XML) para todos los años y modelo de Excel/CSV; integridad de `Data/` (medallas, provincias, duplicados, ediciones coherentes, profesores sin equipo); coherencia de `home_docs.json` y del sitemap; el buscador (sinónimos, erratas, autocompletado, problemas, noticias), las noticias (estructura, resumen y palabras clave, neutralidad, hechos, KB del asistente), las personas (estudiante+profesor, biografías, coherencia cliente/servidor) y el orden del Inicio. El workflow `tests.yml` las corre en cada push y pull request.
 
 Scripts: `npm run manifest` · `npm run home` · `npm run sitemap` (regenera `sitemap.xml`) · `npm run dev` (servidor local con chatbot).
 

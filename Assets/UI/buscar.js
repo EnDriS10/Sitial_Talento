@@ -33,15 +33,16 @@
         ejercicio: ['problema'], ejercicios: ['problema'], exercise: ['problema'], exercises: ['problema'], problems: ['problema'],
         entrenador: ['profesor'], entrenadores: ['profesor'], mentor: ['profesor'], mentores: ['profesor'], coach: ['profesor'], teacher: ['profesor'], teachers: ['profesor'], profesora: ['profesor'],
         alumno: ['estudiante'], alumnos: ['estudiante'], student: ['estudiante'], students: ['estudiante'],
-        gold: ['oro'], silver: ['plata'], bronze: ['bronce'], medal: ['medalla'], medallista: ['medalla']
+        gold: ['oro'], silver: ['plata'], bronze: ['bronce'], medal: ['medalla', 'oro', 'plata', 'bronce'], medals: ['medalla', 'oro', 'plata', 'bronce'], medalla: ['oro', 'plata', 'bronce'], medallas: ['medalla', 'oro', 'plata', 'bronce'], medallista: ['medalla'],
+        noticias: ['noticia'], prensa: ['noticia'], articulo: ['noticia'], articulos: ['noticia'], reportaje: ['noticia'], reportajes: ['noticia'], news: ['noticia'], article: ['noticia']
     };
     var PREGUNTA = /^(que|quien|quienes|cuando|donde|como|cual|cuales|cuanto|cuantos|cuantas|por que|who|what|when|where|how|which|why)\b/;
     var MAX = 9, MAX_TIPO = 4;
     var ETIQ = {
         seccion: ['Sección', 'Section'], persona: ['Persona', 'Person'], profesor: ['Profesor', 'Teacher'], honor: ['Honor', 'Honor'],
-        equipo: ['Equipo', 'Team'], 'año': ['Año', 'Year'], cnq: ['Nacional', 'National'], problema: ['Problema', 'Problem'], ia: ['IA', 'AI']
+        equipo: ['Equipo', 'Team'], 'año': ['Año', 'Year'], cnq: ['Nacional', 'National'], problema: ['Problema', 'Problem'], noticia: ['Noticia', 'News'], ia: ['IA', 'AI']
     };
-    var PRIORIDAD = { seccion: 0, persona: 1, profesor: 1, honor: 1, equipo: 2, 'año': 2, cnq: 2, problema: 3 };
+    var PRIORIDAD = { seccion: 0, persona: 1, profesor: 1, honor: 1, equipo: 2, 'año': 2, cnq: 2, problema: 3, noticia: 3 };
 
     var SECCIONES = [
         { id: 'inicio',  k: 'nav.home',     ic: '🏠', es: 'Inicio', en: 'Home' },
@@ -60,7 +61,7 @@
         { id: 'prep',    ic: '📘', es: 'Problemas Preparatorios (PDF del Inicio)', en: 'Preparatory Problems (PDF on Home)', extra: 'preparatorio pdf concurso nacional' }
     ];
 
-    var idx = null, firma = '', cnqAños = null, honorLista = [], problemas = [], vocab = null, sel = -1, items = [], ghost = '', ghostFull = '', el = {};
+    var idx = null, firma = '', cnqAños = null, honorLista = [], problemas = [], noticias = [], vocab = null, sel = -1, items = [], ghost = '', ghostFull = '', el = {};
 
     // ── Datos auxiliares: se cargan una sola vez, al primer uso ──
     function cargarAuxiliares() {
@@ -72,6 +73,7 @@
                 .then(function (j) { cnqAños = Object.keys(j.years || {}).map(Number).sort(function (a, b) { return b - a; }); invalidar(); })
                 .catch(function () { cnqAños = []; }));
             if (window.SitialPersonas) ps.push(window.SitialPersonas.cargarHonor(es() ? 'es' : 'en').then(function (l) { honorLista = l || []; invalidar(); }));
+            ps.push(fetch('Data/newspapers.html').then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { noticias = parseNoticias(t); invalidar(); }).catch(function () {}));
             ps.push(fetch('Problem_Data/problemas_data.html').then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
                 var m = /<script[^>]*id="problemas-data"[^>]*>([\s\S]*?)<\/script>/.exec(t);
                 if (!m) return;
@@ -81,6 +83,17 @@
         } catch (e) {}
         cargarAuxiliares.p = Promise.all(ps.map(function (x) { return x.catch(function () {}); }));
         return cargarAuxiliares.p;
+    }
+    // Noticias de prensa (no vídeos) con su resumen y palabras clave opcionales: Data/newspapers.html
+    function parseNoticias(t) {
+        var out = [], re = /<tr>\s*((?:<td>[\s\S]*?<\/td>\s*)+)<\/tr>/gi, m;
+        var un = function (s) { return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').trim(); };
+        while ((m = re.exec(t))) {
+            var c = (m[1].match(/<td>[\s\S]*?<\/td>/gi) || []).map(function (x) { return un(x.replace(/^<td>|<\/td>$/gi, '')); });
+            if (!/^https?:\/\//i.test(c[0] || '') || /youtube\.com|youtu\.be|facebook\.com/i.test(c[0])) continue;
+            out.push({ link: c[0], titulo: c[1] || '', fecha: c[2] || '', resumen: c[4] || '', claves: c[5] || '' });
+        }
+        return out;
     }
     function invalidar() { idx = null; if (el.input && document.activeElement === el.input) pintar(); }
 
@@ -126,6 +139,11 @@
         (cnqAños || []).forEach(function (a) {
             out.push({ t: 'cnq', txt: (es() ? 'Concurso Nacional ' : 'National Contest ') + a, sub: es() ? 'Exámenes, soluciones y resultados' : 'Exams, solutions and results', ic: '🧪', n: norm('concurso nacional cnq national contest ' + a), n2: norm('examen soluciones resultados'), año: a, peso: 0 });
         });
+        noticias.forEach(function (n) {
+            var host = ''; try { host = new URL(n.link).hostname.replace(/^www\./, ''); } catch (e) {}
+            out.push({ t: 'noticia', txt: n.titulo, sub: [host, n.fecha].filter(Boolean).join(' · '), ic: '📰', n: norm(n.titulo + ' ' + n.claves),
+                n2: norm(n.resumen + ' noticia prensa articulo reportaje ' + host), href: n.link, año: Number(String(n.fecha).slice(0, 4)) || 0, peso: 0 });
+        });
         problemas.forEach(function (p) {
             out.push({
                 t: 'problema', txt: (p.numero ? p.numero + ' · ' : '') + p.titulo, sub: [p.fuente, '★'.repeat(p.dificultad || 1)].filter(Boolean).join(' · '), ic: '📝',
@@ -142,7 +160,7 @@
     }
     function indice() {
         var S = window.SitialPersonas, E = window.SitialEquipos;
-        var f = (S ? S.todas().length : 0) + '|' + (E ? E.años().length : 0) + '|' + honorLista.length + '|' + problemas.length + '|' + (cnqAños || []).length + '|' + (es() ? 'es' : 'en');
+        var f = (S ? S.todas().length : 0) + '|' + (E ? E.años().length : 0) + '|' + honorLista.length + '|' + problemas.length + '|' + noticias.length + '|' + (cnqAños || []).length + '|' + (es() ? 'es' : 'en');
         if (!idx || f !== firma) { idx = construir(); firma = f; }
         return idx;
     }
@@ -153,6 +171,7 @@
         var total = 0;
         for (var i = 0; i < toks.length; i++) {
             var alts = [toks[i]].concat(ALIAS[toks[i]] || []), mejor = 0;
+            if (toks[i].length > 4 && /s$/.test(toks[i])) alts.push(toks[i].replace(/(es|s)$/, ''));          // plural → singular
             for (var j = 0; j < alts.length; j++) {
                 var p = pos(it.n, alts[j]);
                 if (p === 0) mejor = Math.max(mejor, 5); else if (p > 0) mejor = Math.max(mejor, 4);
@@ -268,6 +287,7 @@
             if (typeof cambiarSeccion === 'function') cambiarSeccion(it.id);
             return;
         }
+        if (it.t === 'noticia') { window.open(it.href, '_blank', 'noopener'); return; }
         if (it.t === 'cnq') return irCNQ('concurso', it.año);
         if (it.t === 'honor') return irHonor(it.honor, salir);
         if (it.t === 'persona' || it.t === 'profesor') {

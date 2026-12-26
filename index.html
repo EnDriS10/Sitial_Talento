@@ -7757,7 +7757,9 @@ async function inicializarNoticias() {
                 link:   (c[0]?.textContent || '').trim(),
                 titulo: (c[1]?.textContent || '').trim(),
                 fecha:  (c[2]?.textContent || '').trim(),
-                imagen: (c[3]?.textContent || '').trim() || ''
+                imagen: (c[3]?.textContent || '').trim() || '',
+                resumen: (c[4]?.textContent || '').trim(),      // opcional: para el buscador y el asistente
+                claves: (c[5]?.textContent || '').trim()         // opcional: palabras clave
             };
         }).filter(d => d.link && d.titulo);
         // Deduplicar: si un mismo link aparece más de una vez, conservar solo la primera entrada
