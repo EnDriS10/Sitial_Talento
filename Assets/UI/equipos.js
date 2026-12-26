@@ -378,7 +378,10 @@
             '.eqm-n{flex:1;min-width:0;color:var(--text,#1a1a2e);font-weight:500;text-decoration:none}a.eqm-n:hover{color:var(--accent,#1a6fb5)}' +
             '.eqm-pv{font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--text-muted,#667)}' +
             '.eqm-med{font-size:12px;color:var(--text-muted,#667);min-width:54px;text-align:right}' +
-            '.eqm-prof .eqm-dot{background:transparent;border:1.5px solid var(--border,#cbd2e0)}.eqm-prof .eqm-n{font-weight:400;font-style:italic}';
+            '.eqm-profs{margin:10px 0 0;padding:8px 12px 9px;border-left:3px solid #c9a227;border-radius:0 10px 10px 0;background:rgba(201,162,39,.09);display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}' +
+            '.eqm-profs-t{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted,#667)}' +
+            '.eqm-profs ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 20px}' +
+            '.eqm-profs li{font-size:13.5px;color:var(--text,#1a1a2e)}.eqm-rol{font-size:11.5px;color:var(--text-muted,#667);margin-left:6px}';
         document.head.appendChild(s);
     }
 
@@ -399,21 +402,23 @@
         var meta = [g.ed ? (es ? 'Edición ' : 'Edition ') + g.ed : '', [g.sede, g.pais].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
         var href = esc(hrefEquipo(g));
         var li = '';
-        g.prof.forEach(function (p) {
-            li += '<li class="eqm-prof"><i class="eqm-dot"></i><span class="eqm-n">' + esc(p.nombre) + '</span><span class="eqm-med">' + esc(rolTxt(p.rol)) + '</span></li>';
-        });
         g.est.forEach(function (e) {
             var nombre = sit[e.nombre] ? '<a class="eqm-n" href="' + esc('Historial_Medallas/cuadrito=' + encodeURIComponent(slug(e.nombre)) + '#sitial') + '">' + esc(e.nombre) + '</a>'
                                       : '<span class="eqm-n">' + esc(e.nombre) + '</span>';
             li += '<li data-m="' + esc(e.medalla) + '"><i class="eqm-dot"></i>' + nombre + (e.prov ? '<span class="eqm-pv" title="' + esc(PROV[e.prov] || '') + '">' + esc(e.prov) + '</span>' : '') +
                   '<span class="eqm-med">' + esc(MC[e.medalla] || '') + '</span></li>';
         });
+        // Profesores: aparte y después de los estudiantes, para distinguirlos de un vistazo
+        var profs = g.prof.map(function (p) {
+            return '<li><span>' + esc(p.nombre) + '</span><span class="eqm-rol">' + esc(rolTxt(p.rol)) + '</span></li>';
+        }).join('');
+        if (profs) profs = '<div class="eqm-profs"><span class="eqm-profs-t">👨‍🏫 ' + (es ? 'Profesores' : 'Teachers') + '</span><ul>' + profs + '</ul></div>';
         return '<section class="eqm-ol" id="eqm-' + esc(g.key + (g.key === 'otras' ? '-' + slug(g.sub) : '')) + '"><div class="eqm-h">' +
             '<a class="eqm-t" href="' + href + '"' + on + '>' + esc(g.corto) + ' ' + g.año + '</a>' +
             (meta ? '<span class="eqm-m">' + esc(meta) + '</span>' : '') +
             (chips ? '<span class="eqm-c">' + chips + '</span>' : '') +
             '<a class="eqm-go" href="' + href + '"' + on + '>' + (es ? 'Ver equipo →' : 'View team →') + '</a></div>' +
-            '<ul class="eqm-list">' + li + '</ul></section>';
+            '<ul class="eqm-list">' + li + '</ul>' + profs + '</section>';
     }
 
     window.SitialEquipos = {
