@@ -41,6 +41,8 @@ function mountIcon(button, initialNodes) {
 }
 
 async function loadMorph() {
+    const c = navigator.connection;   // animación opcional: no se descarga con conexión limitada
+    if (c && (c.saveData || /(2g|3g)$/.test(c.effectiveType || ""))) return null;
     try {
         const mod = await import("https://esm.sh/morphicons/dom@latest");
         return mod.createMorph || mod.default?.createMorph || null;

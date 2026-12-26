@@ -616,6 +616,12 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
     .pv-title-row { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; }
     .pv-title-row .pv-heading { margin: 0; }
     .pv-title-row .mp-icon-btn { flex-shrink: 0; }
+    .ptb { overflow-x: clip; }
+    @media (max-width: 560px) {
+        .mp-breadcrumb, .pv-breadcrumb { min-width: 0; overflow: hidden; }
+        #pv-back-label { display: none; }
+        .mp-crumb-sep, .mp-crumb-current { display: none; }
+    }
 </style>
 
 <link rel="stylesheet" href="../Assets/UI/typography.css">

@@ -244,6 +244,11 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
         border-radius: 8px; display: flex; align-items: center; justify-content: center;
         margin-bottom: 12px; color: #fff; font-size: 1.8rem;
     }
+    .noticia-resumen {
+        margin: 10px 0 0; font-size: .92rem; line-height: 1.6; color: var(--text-muted); max-width: 68ch;
+        display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .info-noticia .fecha-etiqueta { align-self: flex-start; }
     .fecha-etiqueta {
         font-size: .7rem; color: #fff; background: var(--accent); font-weight: 700;
         text-transform: uppercase; letter-spacing: .4px; margin-bottom: 10px;
@@ -629,11 +634,15 @@ function renderNoticias() {
         btn.style.display = 'none';
         return;
     }
+    const c = navigator.connection;   // con ahorro de datos o 2G no se bajan las fotos
+    const ahorrar = !!c && (c.saveData || /2g$/.test(c.effectiveType || ''));
+    const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     container.innerHTML = visibles.map(item => {
-        const fotoHTML = item.imagen
+        const resumenHTML = item.resumen ? `<p class="noticia-resumen" lang="es">${esc(item.resumen)}</p>` : '';
+        const fotoHTML = item.imagen && !ahorrar
             ? `<div class="foto-noticia-wrap"><img src="${item.imagen}" alt="" loading="lazy" onerror="var w=this.closest('.foto-noticia-wrap');if(w)w.style.display='none';"></div>`
             : '';
-        return `<a href="${item.link}" target="_blank" rel="noopener" class="noticia-full">${fotoHTML}<div class="info-noticia"><span class="fecha-etiqueta">${item.fecha}</span><h4>${item.titulo}</h4></div></a>`;
+        return `<a href="${item.link}" target="_blank" rel="noopener" class="noticia-full">${fotoHTML}<div class="info-noticia"><span class="fecha-etiqueta">${item.fecha}</span><h4>${item.titulo}</h4>${resumenHTML}</div></a>`;
     }).join('');
     btn.style.display = filtradas.length > visibles.length ? 'block' : 'none';
 }

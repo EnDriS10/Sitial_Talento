@@ -19,14 +19,18 @@
    Todas las rutas se calculan relativas al scope del SW, así que
    funciona igual en Vercel (raíz) y en GitHub Pages (/Sitial_Talento/).
 
+   · Con «ahorro de datos» o red 2G/3G no se precargan los archivos
+     pesados: se guardan la primera vez que se usan.
+
    Para forzar que todos los usuarios renueven la caché de la "carcasa"
    tras un cambio grande, sube VERSION.
    ══════════════════════════════════════════════════════════════ */
-const VERSION   = 'v24';
+const VERSION   = 'v25';
 const SHELL     = 'sitial-shell-' + VERSION;
-const DATA      = 'sitial-data-' + VERSION;
+// Datos e imágenes conservan nombre fijo: subir VERSION no obliga a volver a descargarlos.
+const DATA      = 'sitial-data-v24';
 const STATIC    = 'sitial-static-' + VERSION;
-const IMAGES    = 'sitial-img-' + VERSION;
+const IMAGES    = 'sitial-img-v24';
 const MAX_IMGS  = 250;
 const ROOT      = self.registration.scope;               // termina en "/"
 
@@ -36,16 +40,23 @@ const PRECACHE_SHELL = [
   'Problem_Data/visor.html',
   'Assets/UI/modern-ui.css', 'Assets/UI/modern-ui.js', 'Assets/UI/typography.css', 'Assets/UI/equipos.js', 'Assets/UI/personas.js',
   'Assets/UI/pwa.js', 'Assets/UI/a11y.js', 'Assets/UI/buscar.js', 'Assets/UI/tools.js', 'Assets/UI/chatbot.js',
-  'Assets/UI/menu.js', 'Assets/UI/tabla-periodica.js', 'Assets/vendor/xlsx.mini.min.js',
+  'Assets/UI/menu.js', 'Assets/UI/tabla-periodica.js',
   'Assets/icons/icon-192.png', 'Assets/icons/icon-512.png'
 ];
 const PRECACHE_DATA = [
   'Data/olympiad_data.html', 'Data/professor_data.html', 'Data/olympiad_date.html',
   'Data/media_data.html', 'Data/newspapers.html', 'Data/CNQ_data.html', 'Data/CNQ_files.json', 'Data/home_docs.json',
   'Data/honor_merece_ES.html', 'Data/honor_merece_EN.html', 'Data/entrevistas_data.html',
-  'Problem_Data/problemas_data.html', 'Problem_Data/problemas_contenido.html',
-  'Problem_Data/imagenes.html', 'Problem_Data/mol-graph.html'
+  'Problem_Data/problemas_data.html', 'Problem_Data/imagenes.html'
 ];
+// Pesados (≈1,4 MB sin comprimir): solo se adelantan con buena conexión
+const PRECACHE_PESADOS_DATA = ['Problem_Data/problemas_contenido.html', 'Problem_Data/mol-graph.html'];
+const PRECACHE_PESADOS_SHELL = ['Assets/vendor/xlsx.mini.min.js'];
+
+function conexionLimitada() {
+  const c = self.navigator.connection;
+  return !!c && (c.saveData || /(^|-)(2g|3g)$/.test(c.effectiveType || ''));
+}
 
 const SPA_SECTIONS = ['Historial_Eventos', 'Historial_Medallas', 'Olimpiada_Cubana', 'Honor_Merece'];
 
@@ -54,10 +65,14 @@ self.addEventListener('install', (event) => {
     const add = async (name, list) => {
       const c = await caches.open(name);
       // allSettled: si un archivo no existe (404) no se cae toda la instalación
-      await Promise.allSettled(list.map((p) => c.add(new Request(ROOT + p, { cache: 'reload' }))));
+      await Promise.allSettled(list.map((p) => c.add(new Request(ROOT + p, { cache: 'no-cache' }))));
     };
     await add(SHELL, PRECACHE_SHELL);
     await add(DATA, PRECACHE_DATA);
+    if (!conexionLimitada()) {
+      await add(SHELL, PRECACHE_PESADOS_SHELL);
+      await add(DATA, PRECACHE_PESADOS_DATA);
+    }
     self.skipWaiting();
   })());
 });
@@ -83,30 +98,35 @@ function conTimeout(promise, ms) {
   });
 }
 
-async function redGuardando(req, cacheName, ms) {
+// La respuesta de red se guarda aunque llegue después del límite de espera: así
+// con conexión lenta se muestra la copia y queda actualizada para la próxima vez.
+function pedirYGuardar(event, req, cache) {
+  const net = fetch(req);
+  event.waitUntil(net.then((r) => (r && r.ok ? cache.put(req, r.clone()) : null)).catch(() => {}));
+  return net;
+}
+
+async function redGuardando(event, req, cacheName, ms) {
   const cache = await caches.open(cacheName);
+  const hit = await cache.match(req);
+  const net = pedirYGuardar(event, req, cache);
+  if (!hit) return net;               // sin copia no hay límite: se espera a la red
   try {
-    const net = fetch(req);
-    const res = ms ? await conTimeout(net, ms) : await net;
-    if (res && res.ok) cache.put(req, res.clone());
-    return res;
+    return await conTimeout(net, ms);
   } catch (err) {
-    const hit = await cache.match(req, { ignoreSearch: false });
-    if (hit) return hit;
-    throw err;
+    return hit;
   }
 }
 
-async function cachePrimero(req, cacheName, revalidar) {
+async function cachePrimero(event, req, cacheName, revalidar) {
   const cache = await caches.open(cacheName);
-  const hit = await cache.match(req);
+  // Lo precargado al instalar está en SHELL: también vale (si no, offline faltaban JS/CSS)
+  const hit = await cache.match(req) || await (await caches.open(SHELL)).match(req);
   if (hit) {
-    if (revalidar) fetch(req).then((r) => { if (r && r.ok) cache.put(req, r.clone()); }).catch(() => {});
+    if (revalidar) pedirYGuardar(event, req, cache).catch(() => {});
     return hit;
   }
-  const res = await fetch(req);
-  if (res && res.ok) cache.put(req, res.clone());
-  return res;
+  return pedirYGuardar(event, req, cache);
 }
 
 async function recortar(cacheName, max) {
@@ -164,18 +184,15 @@ async function paginaParaRuta(rel, url) {
   return null;
 }
 
-async function navegacion(req) {
+async function navegacion(event, req) {
   const rel = rutaRel(req.url);
   const cache = await caches.open(SHELL);
   try {
     // Con copia guardada no se espera más de 4 s a la red
     const tieneCopia = await cache.match(req, { ignoreSearch: true });
-    const net = fetch(req);
+    const net = pedirYGuardar(event, req, cache);
     const res = tieneCopia ? await conTimeout(net, 4000) : await net;
-    if (res.ok) {
-      cache.put(req, res.clone());
-      return res;
-    }
+    if (res.ok) return res;
     // 404 de una ruta bonita: la resolvemos directamente con su página real
     if (res.status === 404) {
       const alt = await paginaParaRuta(rel, req.url);
@@ -200,8 +217,8 @@ self.addEventListener('fetch', (event) => {
   // Cross-origin
   if (url.origin !== location.origin) {
     if (url.hostname === 'i.imgur.com') { event.respondWith(imagenImgur(req)); return; }
-    if (/(^|\.)(fonts\.googleapis\.com|fonts\.gstatic\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|unpkg\.com)$/.test(url.hostname)) {
-      event.respondWith(cachePrimero(req, STATIC, true).catch(() => Response.error()));
+    if (/(^|\.)(fonts\.googleapis\.com|fonts\.gstatic\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|unpkg\.com|esm\.sh)$/.test(url.hostname)) {
+      event.respondWith(cachePrimero(event, req, STATIC, true).catch(() => Response.error()));
     }
     return;
   }
@@ -209,17 +226,17 @@ self.addEventListener('fetch', (event) => {
   const rel = rutaRel(req.url);
   // Assets/docs: PDF/Word pesados que se piden por rangos (visor de PDF): se dejan pasar tal cual,
   // sin cachearlos (cache.put no admite respuestas parciales y no queremos 10 MB por visita).
-  if (rel.startsWith('api/') || rel === 'sw.js' || rel.startsWith('Assets/docs/')) return;
+  if (rel.startsWith('api/') || rel === 'sw.js' || (rel.startsWith('Assets/docs/') && !rel.endsWith('home-preview.jpg'))) return;
 
-  if (req.mode === 'navigate') { event.respondWith(navegacion(req)); return; }
+  if (req.mode === 'navigate') { event.respondWith(navegacion(event, req)); return; }
 
   if (rel.startsWith('Data/') || rel.startsWith('Problem_Data/')) {
-    event.respondWith(redGuardando(req, DATA, 3000).catch(() => Response.error()));
+    event.respondWith(redGuardando(event, req, DATA, 3000).catch(() => Response.error()));
     return;
   }
   if (rel.startsWith('Assets/') || rel === 'manifest.webmanifest') {
     // JS/CSS de UI cambian con los despliegues: revalidar. Imágenes/logos: caché primero.
     const revalidar = /\.(js|css|webmanifest)$/.test(rel);
-    event.respondWith(cachePrimero(req, STATIC, revalidar).catch(() => Response.error()));
+    event.respondWith(cachePrimero(event, req, STATIC, revalidar).catch(() => Response.error()));
   }
 });

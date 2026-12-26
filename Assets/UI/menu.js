@@ -113,4 +113,16 @@
     // Si cambia el idioma (botón ES/EN de la página) se vuelve a pintar
     var lb = document.getElementById('mp-lang-btn') || document.getElementById('np-lang-btn') || document.getElementById('pv-lang-btn');
     if (lb) new MutationObserver(pinta).observe(lb, { childList: true, characterData: true, subtree: true });
+    // Pie de página: que los enlaces sigan el idioma elegido
+    function traducirPie() {
+        var en = lang() === 'en';
+        Array.prototype.forEach.call(document.querySelectorAll('.footer-links a'), function (a) {
+            var h = a.getAttribute('href') || '';
+            if (/#noticias$|noticias\.html/.test(h)) a.textContent = '📰 ' + (en ? 'News & Interviews' : 'Noticias y Entrevistas');
+            else if (/#contacto$/.test(h)) a.textContent = '📌 ' + (en ? 'Links & Contact' : 'Enlaces y Contacto');
+            else if (/#inicio$/.test(h)) a.textContent = '🏠 ' + (en ? 'Home' : 'Inicio');
+        });
+    }
+    traducirPie();
+    document.addEventListener('click', function () { setTimeout(traducirPie, 0); });
 })();
