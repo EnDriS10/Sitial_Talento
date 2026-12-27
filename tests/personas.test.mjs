@@ -6,7 +6,7 @@ import { RAIZ, leer, contextoDatos, funcionDeIndex } from './helpers.mjs';
 
 const ctx = contextoDatos();
 ctx.fetch = async (u) => ({ ok: true, text: async () => leer(String(u).replace(/^\//, '')) });
-vm.runInContext(leer('Assets/UI/personas.js'), ctx);
+vm.runInContext(leer('Assets/js/funciones/personas.js'), ctx);
 const P = ctx.SitialPersonas;
 const lista = () => [...P.todas()];
 
@@ -54,7 +54,7 @@ test('el servidor (middleware/sitemap) y el sitio coinciden en quién tiene pág
 
 test('persona.html existe, carga los módulos y está en el sitemap y las rutas', () => {
   const html = leer('persona.html');
-  assert.ok(html.includes('Assets/UI/personas.js') && html.includes('eq-root'));
+  assert.ok(html.includes('Assets/js/funciones/personas.js') && html.includes('eq-root'));
   assert.ok(leer('sitemap.xml').includes('/Persona/gerardo-manuel-ojeda-carralero'));
   assert.ok(leer('vercel.json').includes('/Persona/:slug'));
   assert.ok(leer('sw.js').includes("seg[0] === 'Persona'"));

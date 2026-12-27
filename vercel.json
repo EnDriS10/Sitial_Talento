@@ -27,7 +27,13 @@
 
   "headers": [
     {
-      "source": "/Assets/UI/(.*)",
+      "source": "/Assets/js/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=3600" }
+      ]
+    },
+    {
+      "source": "/Assets/css/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=3600" }
       ]

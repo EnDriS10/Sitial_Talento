@@ -20,10 +20,10 @@ export function contextoDatos() {
 }
 export const valor = (ctx, nombre) => vm.runInContext(nombre, ctx);
 
-// Contexto con el módulo Assets/UI/equipos.js ya cargado
+// Contexto con el módulo Assets/js/funciones/equipos.js ya cargado
 export function contextoEquipos() {
   const ctx = contextoDatos();
-  vm.runInContext(leer('Assets/UI/equipos.js'), ctx);
+  vm.runInContext(leer('Assets/js/funciones/equipos.js'), ctx);
   return { ctx, E: ctx.SitialEquipos };
 }
 

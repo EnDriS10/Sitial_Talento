@@ -56,7 +56,7 @@ test('el buscador global encuentra las noticias por tema (y no mete vídeos)', a
   const { ctx } = contextoEquipos();
   ctx.fetch = async (u) => { const f = String(u).replace(/^\//, '').split('?')[0]; return { ok: true, text: async () => leer(f), json: async () => JSON.parse(leer(f)) }; };
   Object.assign(ctx, { T: (k) => k, document: { addEventListener() {}, readyState: 'complete', getElementById: () => null }, location: { search: '' }, navigator: {} });
-  vm.runInContext(leer('Assets/UI/personas.js'), ctx); vm.runInContext(leer('Assets/UI/buscar.js'), ctx);
+  vm.runInContext(leer('Assets/js/funciones/personas.js'), ctx); vm.runInContext(leer('Assets/js/comun/buscar.js'), ctx);
   const B = ctx.SitialBuscar; await B.listo();
   const n = (q) => [...B.buscar(q)].filter((i) => i.t === 'noticia');
   assert.ok(n('mendeleiev 2025').length > 0, 'por tema');

@@ -34,8 +34,9 @@ test('Inicio: todas las secciones tienen un acceso y el menú lleva el buscador'
   for (const go of ['sec:eventos', 'sec:sitial', 'sec:cnq', 'sec:honor', 'cnq:ranking', 'cnq:concurso', 'cnq:estadisticas', 'cnq:equipos'])
     assert.ok(html.includes(`data-go="${go}"`), 'falta el acceso ' + go);
   for (const href of ['Banco_Problemas.html', 'noticias.html', 'media.html']) assert.ok(html.includes(`class="hm-tt" href="${href}"`), href);
-  assert.ok(html.includes('id="mn-input"') && html.includes('id="mn-res"'), 'el buscador debe estar en el menú');
-  assert.ok(!html.includes('id="menu-btn-buscar"'), 'ya no hay una fila «Buscar» en el menú');
+  const menu = leer('Assets/js/comun/menu.js');
+  assert.ok(menu.includes('id="mn-input"') && menu.includes('id="mn-res"'), 'el buscador debe estar en el menú');
+  assert.ok(!menu.includes('menu-btn-buscar'), 'ya no hay una fila «Buscar» en el menú');
 });
 
 test('Inicio: sin los títulos genéricos de grupo; el separador es temático y la tarjeta de la Olimpiada Cubana ocupa todo el ancho en móvil', () => {
@@ -53,13 +54,23 @@ test('Honor: abrir /Honor_Merece/<categoría>/<id> espera a los datos de Honor (
 });
 
 test('Menú: lupa entre «sección» y «modo», panel en el flujo de la página y animado, sin overlay ni cierre por scroll', () => {
-  const html = leer('index.html');
-  assert.ok(html.indexOf('id="search-toggle"') > 0 && html.indexOf('id="search-toggle"') < html.indexOf('id="theme-toggle"'));
-  assert.ok(html.indexOf('id="topbar-titulo-seccion"') < html.indexOf('id="search-toggle"'));
-  assert.ok(!html.includes('id="menu-overlay"') && !html.includes("getElementById('menu-overlay')"));
-  assert.match(html, /#menu-panel \{\s*position: relative;/);
-  assert.ok(!/dy > 8\) cerrarMenu/.test(html), 'el menú ya no se cierra al hacer scroll');
-  assert.ok(html.includes("panel.style.height = '0px'") && html.includes('t.closest(\'#menu-panel\')'));
+  const menu = leer('Assets/js/comun/menu.js');
+  assert.ok(menu.indexOf('id="search-toggle"') > 0 && menu.indexOf('id="search-toggle"') < menu.indexOf('id="theme-toggle"'));
+  assert.ok(menu.indexOf('id="topbar-titulo-seccion"') < menu.indexOf('id="search-toggle"'));
+  assert.ok(!menu.includes('menu-overlay') && !leer('index.html').includes('menu-overlay'));
+  assert.match(menu, /#menu-panel \{\s*position: relative;/);
+  assert.ok(!/dy > 8\) cerrarMenu/.test(menu), 'el menú ya no se cierra al hacer scroll');
+  assert.ok(menu.includes("panel.style.height = '0px'") && menu.includes('t.closest(\'#menu-panel\')'));
+});
+
+test('Menú: todas las páginas usan el mismo (Assets/js/comun/menu.js) y en español dice «Inicio»', () => {
+  for (const p of ['index.html', 'media.html', 'noticias.html', 'Banco_Problemas.html', 'equipo.html', 'persona.html', 'Problem_Data/visor.html']) {
+    const html = leer(p);
+    assert.match(html, /<script src="(\.\.\/)?Assets\/js\/comun\/menu\.js" data-pagina="[a-z]+"/, p);
+    assert.ok(!/class="(mp|np)-topbar"/.test(html), p + ' no debe tener una barra propia');
+  }
+  const menu = leer('Assets/js/comun/menu.js');
+  assert.ok(menu.includes("en ? 'Home' : 'Inicio'"));
 });
 
 test('Inicio: los sublinks de la tarjeta Olimpiada Cubana esperan a que termine el cambio de sección (si no, ganaba la general)', () => {
@@ -68,5 +79,5 @@ test('Inicio: los sublinks de la tarjeta Olimpiada Cubana esperan a que termine 
   assert.match(html, /function irSubseccionCNQ\(sub, año\)/);
   assert.match(html, /else if \(tipo === 'cnq'\) irSubseccionCNQ\(dest\)/);
   assert.match(html, /window\.cambiarSeccion = function\(p, alTerminar\) \{\s*actualizarBreadcrumb\(p\);\s*_orig\(p, alTerminar\);/, 'el envoltorio debe reenviar el 2.º argumento');
-  assert.ok(leer('Assets/UI/buscar.js').includes('irSubseccionCNQ') && leer('Assets/UI/buscar.js').includes('irSeccionYLuego'));
+  assert.ok(leer('Assets/js/comun/buscar.js').includes('irSubseccionCNQ') && leer('Assets/js/comun/buscar.js').includes('irSeccionYLuego'));
 });

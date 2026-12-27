@@ -33,7 +33,7 @@ test('solo se ve desde el cuadrito: no está en Honor, ni en el servidor (sitema
     assert.ok(!lista.some((h) => /^(creador|autor)/.test(h.id) || /acosta mart/i.test(h.nombre + h.nombreArticulo)), 'el artículo del creador no debe estar en ' + f);
   }
   for (const f of readdirSync(new URL('../api', import.meta.url))) if (f.endsWith('.js')) assert.ok(!/autor_(ES|EN)/.test(leer('api/' + f)), 'api/' + f);
-  assert.ok(!/autor_(ES|EN)/.test(leer('middleware.js') + leer('generate-sitemap.mjs') + leer('Assets/UI/buscar.js') + leer('Assets/UI/personas.js')));
+  assert.ok(!/autor_(ES|EN)/.test(leer('middleware.js') + leer('scripts/generate-sitemap.mjs') + leer('Assets/js/comun/buscar.js') + leer('Assets/js/funciones/personas.js')));
   assert.ok(!/\/(creador|autor)/i.test(leer('sitemap.xml')));
   const html = leer('index.html');
   assert.ok(html.includes('id="tarjeta-modal-vermas"') && html.includes("_tarjetaVerTambien(nombre)"));

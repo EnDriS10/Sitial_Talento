@@ -8,6 +8,40 @@ Sitio web estático que recoge la historia de la participación cubana en las **
 
 ---
 
+## 🆕 Novedades (diciembre 2026)
+
+**Noticias**
+- `Data/newspapers.html` reorganizado por año, con espacio entre noticias para que sea fácil de editar.
+- **Los resúmenes de las noticias son generados, a partir de la información de cada noticia.** Se condensaron 33 para que no pasen de 480 caracteres y se redactó el que faltaba (a partir de su titular y de un artículo relacionado). Conviene revisarlos al añadir o corregir noticias.
+- En la tarjeta el resumen ocupa 3 líneas; con «ahorro de datos» no se cargan las fotos.
+- La sección de entrevistas, aún vacía, se oculta hasta que haya alguna en `Data/entrevistas_data.html`.
+
+**Velocidad, datos y modo sin conexión**
+- Logos reducidos (≈427 KB → 31 KB) y con carga diferida.
+- El service worker guarda lo descargado aunque la red tarde, no se rinde si no tiene copia y omite la precarga pesada con «ahorro de datos» o en 2G/3G.
+- Con conexión lenta no se descargan las animaciones de iconos.
+
+**App instalada en el teléfono (PWA)**
+- «Descargar» guarda el examen del Concurso Nacional y «Ver aquí» lo abre después **sin gastar datos**. La primera vez pregunta dónde guardarlo (por defecto, una carpeta `CNQ`) y lo recuerda.
+  - Elegir carpeta solo es posible en Chrome para Android (132 o posterior). Android no deja escoger la raíz de *Descargas*: hay que elegir o crear una subcarpeta.
+  - En iPhone/iPad se guarda dentro de la app y además se hace la descarga normal.
+  - Los archivos Word no se pueden previsualizar sin conexión. El visor de PDF (PDF.js, ≈500 KB) se descarga una sola vez.
+- En la web normal la descarga funciona como siempre.
+
+**Móvil**
+- La cabecera se ve grande al abrir y luego se encoge; al tocarla vuelve a su tamaño.
+- El botón del chat es pequeño y se puede arrastrar: un toque lo agranda y otro lo abre.
+
+**Menú común**
+- Todas las páginas usan la misma barra y el mismo menú (`Assets/js/comun/menu.js`): se abre tocando cualquier parte de la barra, dice «Inicio» en español y trae el mismo buscador.
+
+**Otros**
+- La página de equipos de un año distingue a estudiantes y profesores (estos al final); las exportaciones no cambian.
+- Arreglos en el visor de problemas, la traducción del pie y las estadísticas.
+- Carpetas reorganizadas: `Assets/UI/` pasó a `Assets/css/` y `Assets/js/`, y `generate-sitemap.mjs` a `scripts/`.
+
+---
+
 ## ✨ Qué incluye
 
 | Sección | Qué muestra |
@@ -37,31 +71,31 @@ Extras: **buscador global (Ctrl/⌘ + K o «/»)**, **funciona sin conexión (PW
 ├── media.html              Galería de fotos
 ├── noticias.html           Prensa
 ├── Banco_Problemas.html    Listado del banco de problemas
-├── 404.html                Enrutador de URLs bonitas (truco SPA de rafgraph)
+├── 404.html · offline.html Enrutador de URLs bonitas y pantalla sin conexión
 ├── sw.js                   Service Worker (modo offline)
-├── .env.example            Variables de entorno del chatbot (plantilla)
-├── scripts/chat-dev.mjs    Servidor local para probar sitio + chatbot
 ├── manifest.webmanifest    Manifiesto PWA (instalable)
-├── offline.html            Pantalla de respaldo sin conexión
-├── Data/                   Datos del sitio (ver abajo)
-├── Problem_Data/           Datos y visor del Banco de Problemas
-├── Assets/
-│   ├── docs/               home.pdf (Problema Preparatorio anual), home-preview.jpg (portada, se genera) y CNQ/<año>/ (material del Concurso Nacional)
-│   ├── UI/                 typography.css, modern-ui.*, menu.js, pwa.js, a11y.js, buscar.js, personas.js, equipos.js, tools.js, chatbot.js…
-│   └── logos/ icons/ vendor/
-├── scripts/                build-cnq-manifest.mjs, build-home-preview.mjs (+ chat-dev.mjs, build-vectores.mjs)
-├── tests/                  Pruebas automáticas (`npm test`)
-├── .github/workflows/      cnq-manifest.yml · home-preview.yml · tests.yml
-├── api/
-│   ├── og.js               Genera imágenes Open Graph (Edge, @vercel/og)
-│   ├── chat.js             Chatbot: POST /api/chat (streaming)
-│   └── _lib/               kb.js (búsqueda en los datos), llm.js + health.js (IA con relevo), guard.js (límites), prompts.js
-│   ├── check-links.js      Cron diario: detecta enlaces rotos de Imgur
 ├── middleware.js           Edge Middleware: meta tags OG por cuadrito/foto/problema
 ├── vercel.json             Rewrites, cabeceras de caché y cron
-├── package.json            Dependencia @vercel/og
 ├── robots.txt / sitemap.xml
+├── package.json            Scripts (test, manifest, home, sitemap, dev) y dependencia @vercel/og
+├── .env.example            Variables de entorno del chatbot (plantilla)
+├── Assets/
+│   ├── css/                typography.css, modern-ui.css
+│   ├── js/
+│   │   ├── comun/          Lo que comparten las páginas: menu, buscar, pwa, a11y, chatbot, cabecera, modern-ui
+│   │   └── funciones/      Funciones concretas: personas, equipos, descargas, tools (exportar), tabla-periodica
+│   ├── docs/               home.pdf (Problema Preparatorio anual), home-preview.jpg (portada) y CNQ/<año>/
+│   ├── vendor/             Librerías incluidas (xlsx, pdfjs)
+│   └── logos/ · icons/
+├── Data/                   Datos del sitio (ver abajo)
+├── Problem_Data/           Datos y visor del Banco de Problemas
+├── api/                    Funciones de Vercel: chat, tutor, og, sitemap, check-links (+ _lib/)
+├── scripts/                build-cnq-manifest, build-home-preview, build-vectores, generate-sitemap, chat-dev
+├── tests/                  Pruebas automáticas (`npm test`)
+└── .github/workflows/      cnq-manifest.yml · home-preview.yml · tests.yml
 ```
+
+Las páginas `.html`, `sw.js`, el manifiesto y `middleware.js` se quedan en la raíz a propósito: su ubicación forma parte de las direcciones públicas y de la configuración de Vercel. **Dónde poner código nuevo:** si lo usan varias páginas, en `Assets/js/comun/`; si es una función concreta, en `Assets/js/funciones/`. Cada script nuevo debe añadirse también a la lista de `sw.js`.
 
 ### Datos (`Data/`)
 Los datos son archivos `.html` con un `<script id="…">` que la página descarga con `fetch` y ejecuta. **Para actualizar contenido solo se editan estos archivos:**
@@ -84,7 +118,7 @@ Es un sitio 100 % estático: no hay build. En **Vercel** basta con importar el r
 
 - **URLs bonitas** (`/Historial_Eventos/IChO`, `/Equipo/IChO/2026`, `/Banco_Problemas/<id>/<tab>`): al no existir archivo real, Vercel/GitHub Pages sirven `404.html`, que redirige al archivo correcto.
 - **Vistas previas al compartir**: `middleware.js` intercepta `/Equipo/<olimpiada>/<año>`, `/Historial_Medallas/cuadrito=<slug>`, `/media?foto=<name>` y `/Banco_Problemas/<id>/<tab>` y devuelve el HTML con meta tags Open Graph propios; la imagen sale de `api/og.js`.
-- **Sitemap**: `/sitemap.xml` se sirve desde `api/sitemap.js`, que lo genera a partir de `Data/` (equipos, cuadritos, problemas); `generate-sitemap.mjs` crea la copia estática.
+- **Sitemap**: `/sitemap.xml` se sirve desde `api/sitemap.js`, que lo genera a partir de `Data/` (equipos, cuadritos, problemas); `scripts/generate-sitemap.mjs` crea la copia estática.
 - **Cron** (`vercel.json`): `/api/check-links` corre a diario y reporta imágenes de Imgur caídas en los logs (opcional: variable `WEBHOOK_URL` para recibir el aviso).
 - **Caché**: `Assets/` con caché larga (`Assets/docs/CNQ` 1 semana; `home.pdf`/portada 1 h en el CDN); el service worker **no** toca `Assets/docs/` (PDF pesados y peticiones parciales); cabecera CSP segura (`object-src 'none'; base-uri 'self'; frame-ancestors 'self'`); `Data/` con `s-maxage=300` + `stale-while-revalidate`, de modo que los cambios en los datos se ven en pocos minutos.
 
@@ -99,13 +133,13 @@ npx serve .        # o: python3 -m http.server
 ## 📲 PWA, impresión y exportación
 
 **Modo offline / app instalable**
-- `sw.js` (raíz) + `manifest.webmanifest` + `Assets/UI/pwa.js` (registro, botón *Instalar app*, aviso de "Sin conexión" y de "Nueva versión").
+- `sw.js` (raíz) + `manifest.webmanifest` + `Assets/js/comun/pwa.js` (registro, botón *Instalar app*, aviso de "Sin conexión" y de "Nueva versión").
 - Estrategias: páginas y `Data/` → **red primero** (siempre lo último publicado) con copia guardada si no hay red (4 s / 3 s); `Assets/`, fuentes y CDN → caché primero con actualización en segundo plano; fotos de Imgur → caché (máx. 250); `/api/` nunca se cachea.
 - Las rutas bonitas (`/Historial_Eventos/IChO`, `/Equipo/IChO/2026`, `/Banco_Problemas/<id>/<tab>`) también abren sin conexión.
 - Tras instalar, el sitio descarga la carcasa y todos los `Data/` y `Problem_Data/`. Si algún día cambias algo grande en la carcasa, sube `VERSION` en `sw.js`.
 - En Vercel: `vercel.json` sirve `sw.js` sin caché (con `Service-Worker-Allowed: /`), el manifiesto con su `Content-Type` y caché larga para iconos y `vendor/`. No requiere build.
 
-**Exportar e imprimir** (`Assets/UI/tools.js`)
+**Exportar e imprimir** (`Assets/js/funciones/tools.js`)
 - Cada tabla (Historial por eventos, ranking CNQ, estadísticas por provincia) y la lista del Sitial muestran una barra con **⬇ Excel · ⬇ CSV · 🖨 Imprimir**.
 - Exporta lo que estás viendo (filtros y orden incluidos): año y edición en columnas separadas, provincia completa, autofiltro y anchos de columna. Excel usa SheetJS incluido en `Assets/vendor/` (funciona sin conexión).
 - Imprimir genera un documento A4 limpio con cabecera repetida en cada hoja (horizontal si la tabla es ancha).
@@ -118,7 +152,7 @@ Botón flotante en todas las páginas que abre un chat con IA. Responde sobre el
 
 **Arquitectura**
 ```
-navegador (Assets/UI/chatbot.js) ──POST──► /api/chat (Vercel, Node, streaming SSE)
+navegador (Assets/js/comun/chatbot.js) ──POST──► /api/chat (Vercel, Node, streaming SSE)
                                               │ 1. valida + origen + límite por IP        (guard.js)
                                               │ 2. busca fragmentos relevantes             (kb.js)
                                               │ 3. arma el prompt con ese contexto         (prompts.js)
@@ -168,7 +202,7 @@ Pestañas: Enunciado · ✍️ Tu respuesta · 🔑 Respuesta (pide confirmació
 - Los problemas se cargan en memoria una vez (`api/_lib/problemas.js`), incluido el baremo por inciso (de las etiquetas «N puntos» de la solución).
 
 ### Menú hamburguesa
-`Assets/UI/menu.js` añade el menú a media, noticias, Banco de Problemas, equipos y visor; en todas las páginas no muestra la sección donde ya estás.
+`Assets/js/comun/menu.js` crea la barra superior y el menú de **todas** las páginas, el inicio incluido; no muestra la sección donde ya estás. Cada página lo llama sin `defer`, donde va la barra: `<script src="Assets/js/comun/menu.js" data-pagina="media" …></script>` (los atributos están explicados al principio del archivo). Para añadir o cambiar una sección del menú basta editar su lista `ITEMS`.
 
 ## ⚗️ Esquemas libres y dibujo por IA (MolGraph)
 
@@ -216,16 +250,16 @@ Scripts: `npm run manifest` · `npm run home` · `npm run sitemap` (regenera `si
 
 ## 🔎 Buscador global, equipos y accesibilidad
 
-- **Buscador global** (`Assets/UI/buscar.js`): vive **dentro del menú hamburguesa** (barra arriba del menú, que además ahora es compacto: 2 columnas). Se abre con la **lupa de la barra superior** (entre la sección y el modo claro/oscuro), `Ctrl/⌘ + K`, `/` o la barra del Inicio. Busca en secciones y subsecciones, **personas (estudiantes y profesores)**, biografías de *Honor*, equipos (olimpiada + año), años, ediciones del Concurso Nacional y **problemas del banco** (también por su contenido). Cómo «piensa»: **autocompletado tipo Google** (texto fantasma; `Tab`/`→` lo acepta; lo sugerido en negrita), **sinónimos** (ibero → OIAQ, caribe → OCACQ, mendeleev → IMChO, nacional → Concurso Nacional, entrenador → profesor…), **tolerancia a erratas** («¿Quisiste decir…?»), orden por relevancia (medallas, años recientes), búsquedas **recientes**, y **«Preguntar al asistente»** (el chatbot con IA) cuando la consulta es una pregunta o no hay resultados. El autocompletado es local y predictivo: no llama a ningún modelo por cada tecla (rapidez y sin coste); la IA se usa al pulsar «Preguntar al asistente». En las demás páginas el menú tiene la misma barra y continúa la búsqueda en el Inicio (`?buscar=`).
-- **Perfil conjunto** (`Assets/UI/personas.js` + `persona.html`): une por nombre lo que se sabe de cada persona (estudiante, profesor, biografía de Honor). Cuando alguien es **estudiante y profesor** —hoy 4 personas, se detecta solo— el buscador y el cuadrito del Sitial llevan a `/Persona/<slug>`: biografía (principal), trayectoria y su cuadrito. Si no hay biografía escrita se genera una reseña con los datos y se avisa. Para añadir una biografía, créala en `Data/honor_merece_*.html` (el enlace se hace por nombre, ignorando títulos como «MSc.»).
-- **Equipos por año** (`Assets/UI/equipos.js`): agrupa los datos de todas las olimpiadas de un año y genera, sin librerías y sin conexión, **Excel, CSV, PDF impreso y Word (.docx)**. El Word y la impresión replican el formato del «Anexo»: Times New Roman, título centrado *Anexo. Resultados obtenidos en las olimpiadas internacionales de Química de <año>*, cada olimpiada con su número en negrita y subrayada y, debajo, los nombres con su medalla a la derecha (los datos solo traen la provincia, no colegio ni grado).
-- **Accesibilidad** (`Assets/UI/a11y.js`, cargado en todas las páginas): las tarjetas y chips con `onclick` pasan a ser operables con teclado y lectores de pantalla (`role`, `tabindex`, Enter/Espacio, también en contenido que se pinta después), enlace «Saltar al contenido» y landmark principal. Foco visible y movimiento reducido están en `modern-ui.css`.
-- **Tipografía**: una sola familia, DM Sans (`Assets/UI/typography.css`); pesos 400–700.
+- **Buscador global** (`Assets/js/comun/buscar.js`): vive **dentro del menú hamburguesa** (barra arriba del menú, que además ahora es compacto: 2 columnas). Se abre con la **lupa de la barra superior** (entre la sección y el modo claro/oscuro), `Ctrl/⌘ + K`, `/` o la barra del Inicio. Busca en secciones y subsecciones, **personas (estudiantes y profesores)**, biografías de *Honor*, equipos (olimpiada + año), años, ediciones del Concurso Nacional y **problemas del banco** (también por su contenido). Cómo «piensa»: **autocompletado tipo Google** (texto fantasma; `Tab`/`→` lo acepta; lo sugerido en negrita), **sinónimos** (ibero → OIAQ, caribe → OCACQ, mendeleev → IMChO, nacional → Concurso Nacional, entrenador → profesor…), **tolerancia a erratas** («¿Quisiste decir…?»), orden por relevancia (medallas, años recientes), búsquedas **recientes**, y **«Preguntar al asistente»** (el chatbot con IA) cuando la consulta es una pregunta o no hay resultados. El autocompletado es local y predictivo: no llama a ningún modelo por cada tecla (rapidez y sin coste); la IA se usa al pulsar «Preguntar al asistente». Funciona igual en todas las páginas; fuera del Inicio sus archivos y datos se descargan solo al empezar a usarlo.
+- **Perfil conjunto** (`Assets/js/funciones/personas.js` + `persona.html`): une por nombre lo que se sabe de cada persona (estudiante, profesor, biografía de Honor). Cuando alguien es **estudiante y profesor** —hoy 4 personas, se detecta solo— el buscador y el cuadrito del Sitial llevan a `/Persona/<slug>`: biografía (principal), trayectoria y su cuadrito. Si no hay biografía escrita se genera una reseña con los datos y se avisa. Para añadir una biografía, créala en `Data/honor_merece_*.html` (el enlace se hace por nombre, ignorando títulos como «MSc.»).
+- **Equipos por año** (`Assets/js/funciones/equipos.js`): agrupa los datos de todas las olimpiadas de un año y genera, sin librerías y sin conexión, **Excel, CSV, PDF impreso y Word (.docx)**. El Word y la impresión replican el formato del «Anexo»: Times New Roman, título centrado *Anexo. Resultados obtenidos en las olimpiadas internacionales de Química de <año>*, cada olimpiada con su número en negrita y subrayada y, debajo, los nombres con su medalla a la derecha (los datos solo traen la provincia, no colegio ni grado).
+- **Accesibilidad** (`Assets/js/comun/a11y.js`, cargado en todas las páginas): las tarjetas y chips con `onclick` pasan a ser operables con teclado y lectores de pantalla (`role`, `tabindex`, Enter/Espacio, también en contenido que se pinta después), enlace «Saltar al contenido» y landmark principal. Foco visible y movimiento reducido están en `modern-ui.css`.
+- **Tipografía**: una sola familia, DM Sans (`Assets/css/typography.css`); pesos 400–700.
 
 ## 🛠️ Notas técnicas (lecciones aprendidas)
 
 - **Cambiar de sección y abrir una subsección**: `cambiarSeccion()` es asíncrona (anima la salida, espera datos) y **al terminar siempre muestra el gateway** de CNQ/Honor. Llamar a `mostrarSubseccionCNQ()` «a la vez» dejaba la general a la vista según quién acabara último (fallaban los sublinks del Inicio y el buscador). Usa `irSeccionYLuego(sección, fn)` / `irSubseccionCNQ(sub, año)`, que esperan a que la sección esté lista; `cambiarSeccion(p, alTerminar)` acepta un callback (y el envoltorio de las migas de pan debe reenviarlo).
-- **Menú hamburguesa** (`index.html` y `Assets/UI/menu.js`): el panel vive **en el flujo de la página, justo bajo la barra** (`position: relative`, no `fixed`): no flota ni tapa el texto, y al hacer scroll se mueve con el contenido y pasa por debajo de la barra fija (se «scrollea por el menú»). Se abre y se cierra **animando la altura** (de 0 a su contenido y luego `auto`, para que crezca con los resultados de búsqueda). Cierra el botón, `Esc` o **tocar fuera** (ese toque no activa lo que haya debajo); el scroll ya no lo cierra. Si se abre con la barra «pegada» por el scroll, se sube hasta dejarlo justo bajo ella. Antes era un panel `fixed` con *overlay* que se cerraba al hacer scroll: de ahí el «volar» sobre el texto.
+- **Menú hamburguesa** (`Assets/js/comun/menu.js`): el panel vive **en el flujo de la página, justo bajo la barra** (`position: relative`, no `fixed`): no flota ni tapa el texto, y al hacer scroll se mueve con el contenido y pasa por debajo de la barra fija (se «scrollea por el menú»). Se abre y se cierra **animando la altura** (de 0 a su contenido y luego `auto`, para que crezca con los resultados de búsqueda). Cierra el botón, `Esc` o **tocar fuera** (ese toque no activa lo que haya debajo); el scroll ya no lo cierra. Si se abre con la barra «pegada» por el scroll, se sube hasta dejarlo justo bajo ella. Antes era un panel `fixed` con *overlay* que se cerraba al hacer scroll: de ahí el «volar» sobre el texto.
 - **Rutas de Honor (`/Honor_Merece/<categoría>/<id>`)**: los datos de Honor **no bloquean la primera pantalla** (se cargan después). Quien necesite artículos al arrancar debe esperar `window._honorListo`; si no, la categoría salía vacía y el artículo no se abría (el fallo de «Ver artículo en Honor» desde el buscador o desde un perfil). Un test lo vigila.
 - `<base id="app-base-href">` se fija a `/` fuera de GitHub Pages para que `fetch('Data/…')` y las imágenes relativas funcionen bajo cualquier URL bonita.
 - **No activar `cleanUrls`/`trailingSlash` en `vercel.json`**: cada `fetch('Data/x.html')` pasaba por un redirect 308 extra, ralentizando la carga de tablas y gráficos.

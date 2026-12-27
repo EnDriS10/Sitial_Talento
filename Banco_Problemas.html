@@ -91,33 +91,9 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
         display: flex; flex-direction: column;
     }
     a { color: inherit; text-decoration: none; }
-    .mp-topbar { flex-shrink: 0; }
     footer { flex-shrink: 0; }
 
     /* ── Topbar (idéntico al de media.html) ── */
-    .mp-topbar {
-        position: sticky; top: 0; z-index: 50;
-        background: var(--navy);
-        display: flex; align-items: center; justify-content: space-between;
-        gap: 12px; padding: 14px 20px;
-    }
-    .mp-breadcrumb { display: flex; align-items: center; gap: 6px; min-width: 0; }
-    .mp-crumb-home {
-        display: flex; align-items: center; gap: 6px;
-        background: none; border: none; cursor: pointer;
-        color: var(--gold-light); font-family: var(--font-primary,'DM Sans',sans-serif);
-        font-size: 14px; font-weight: 700; padding: 6px 8px 6px 4px;
-        border-radius: 8px; transition: background .18s, color .18s;
-        white-space: nowrap; flex-shrink: 0;
-    }
-    .mp-crumb-home:hover { background: rgba(255,255,255,.1); }
-    .mp-crumb-sep { color: rgba(255,255,255,.35); font-size: 14px; flex-shrink: 0; }
-    .mp-crumb-current {
-        font-family: var(--font-primary,'DM Sans',sans-serif); font-size: 14px; font-weight: 500;
-        color: rgba(255,255,255,.7); display: flex; align-items: center; gap: 6px;
-        overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
-    .mp-topbar-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; }
     .mp-icon-btn {
         background: rgba(255,255,255,.12); border: none; border-radius: 8px;
         color: #fff; width: 36px; height: 36px; font-size: 14px; font-weight: 600;
@@ -126,8 +102,6 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
     }
     .mp-icon-btn:hover { background: rgba(255,255,255,.22); }
     @media (max-width: 560px) {
-        .mp-crumb-current { display: none; }
-        .mp-crumb-sep { display: none; }
     }
 
     /* ── Footer (idéntico al de media.html) ── */
@@ -302,24 +276,12 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
         .bp-grid { grid-template-columns: 1fr; }
     }
 </style>
-<link rel="stylesheet" href="Assets/UI/typography.css">
-<link rel="stylesheet" href="Assets/UI/modern-ui.css">
+<link rel="stylesheet" href="Assets/css/typography.css">
+<link rel="stylesheet" href="Assets/css/modern-ui.css">
 </head>
 <body>
 
-<div class="mp-topbar">
-    <div class="mp-breadcrumb">
-        <button class="mp-crumb-home" onclick="location.href='index.html#inicio'" aria-label="Inicio">
-            🏠 <span id="bp-back-label">Home</span>
-        </button>
-        <span class="mp-crumb-sep">›</span>
-        <span class="mp-crumb-current">📝 <span id="bp-title-label">Banco de Problemas</span></span>
-    </div>
-    <div class="mp-topbar-actions">
-        <button class="mp-icon-btn" id="bp-theme-btn" onclick="bpToggleThemeMode()" title="Tema">🌙</button>
-        <button class="mp-icon-btn" id="bp-lang-btn" onclick="bpToggleIdioma()" title="Idioma / Language">ES</button>
-    </div>
-</div>
+<script src="Assets/js/comun/menu.js" data-pagina="banco" data-tema="bpToggleThemeMode" data-idioma="bpToggleIdioma" data-icono="📝" data-titulo="Banco de Problemas" data-titulo-id="bp-title-label"></script>
 
 <div class="bp-main">
 
@@ -502,7 +464,6 @@ function _bpT(key) { return (_BPT[_bpLang()] || _BPT.es)[key]; }
 
 function bpAplicarIdioma() {
     const l = _bpLang();
-    document.getElementById('bp-back-label').textContent = _bpT('back');
     document.getElementById('bp-title-label').textContent = _bpT('title');
     document.getElementById('bp-eyebrow').textContent = _bpT('eyebrow');
     document.getElementById('bp-heading').textContent = _bpT('heading');
@@ -520,7 +481,6 @@ function bpAplicarIdioma() {
         const map = { inorganica: 'temaInorganica', fisica: 'temaFisica', analitica: 'temaAnalitica', organica: 'temaOrganica' };
         el.textContent = _bpT(map[k]);
     });
-    document.getElementById('bp-lang-btn').textContent = l === 'es' ? 'ES' : 'EN';
     document.title = (l === 'es' ? 'Banco de Problemas — Sitial de Talentos' : 'Problem Bank — Sitial de Talentos');
     bpRenderizar();
 }
@@ -728,10 +688,9 @@ async function bpInicializar() {
 }
 bpInicializar();
 </script>
-<script src="Assets/UI/pwa.js" defer></script>
-<script src="Assets/UI/a11y.js" defer></script>
-<script src="Assets/UI/menu.js" defer></script>
-<script src="Assets/UI/chatbot.js" defer></script>
-<script type="module" src="Assets/UI/modern-ui.js"></script>
+<script src="Assets/js/comun/pwa.js" defer></script>
+<script src="Assets/js/comun/a11y.js" defer></script>
+<script src="Assets/js/comun/chatbot.js" defer></script>
+<script type="module" src="Assets/js/comun/modern-ui.js"></script>
 </body>
 </html>

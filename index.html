@@ -197,9 +197,7 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
         [data-theme="dark"] header {
             background: #070c16;
         }
-        [data-theme="dark"] nav,
-        [data-theme="dark"] #topbar-hamburger,
-        [data-theme="dark"] #menu-panel {
+        [data-theme="dark"] nav {
             background: #10161e;
         }
         [data-theme="dark"] .tabla-wrapper,
@@ -246,7 +244,6 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
         [data-theme="dark"] footer { background: #070c16; }
         [data-theme="dark"] .honor-back-header { border-bottom-color: var(--border); }
         [data-theme="dark"] #honor-list-view .honor-grid .honor-card { background: var(--card-bg); }
-        [data-theme="dark"] .menu-item:hover { background: rgba(255,255,255,.06); }
         [data-theme="dark"] #tarjeta-modal-card,
         [data-theme="dark"] #tarjeta-modal-close,
         [data-theme="dark"] #tarjeta-modal-share { background: var(--card-bg); color: var(--text); }
@@ -274,7 +271,6 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
                descolocado en vez de quedarse al fondo de la pantalla). */
             display: flex; flex-direction: column;
         }
-        #topbar-hamburger { flex-shrink: 0; }
         footer { flex-shrink: 0; }
 
         /* ═══════════════════════════════════════════
@@ -772,13 +768,6 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
             .modal-avatar-initials-big { font-size: 34px; }
             #tarjeta-modal-nombre { font-size: 18px; }
             #foto-zoom-nombre { font-size: 13px; padding: 6px 16px; bottom: 20px; }
-            /* Topbar compact on mobile */
-            #topbar-home-btn { font-size: 12px; padding: 5px 6px 5px 2px; }
-            #topbar-sep { font-size: 11px; }
-            #topbar-titulo-seccion { font-size: 11px; }
-            .topbar-util-btn { width: 30px; height: 30px; font-size: 12px; }
-            #theme-toggle { font-size: 13px; }
-            #hamburger-btn { padding: 7px 6px; }
             /* Noticia stack */
             .noticia-full { flex-direction: column; }
             .foto-noticia-wrap { width: 100%; min-width: 0; height: 160px; min-height: 0; }
@@ -1138,10 +1127,6 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
             .cnq-gate-icon { font-size: 40px; }
             .cnq-pdf-embed-wrap { padding-bottom: 100%; }
         }
-
-        /* ── Dark mode topbar ── */
-        [data-theme="dark"] #topbar-hamburger { background: #10161e; }
-
 
         /* ═══════════════════════════════════════════
            SECCIÓN ENLACES Y CONTACTO
@@ -1661,192 +1646,6 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
             letter-spacing: -.2px;
         }
 
-        /* ── HAMBURGER TOPBAR ── */
-        #topbar-hamburger {
-            background: var(--navy-mid);
-            position: sticky;
-            top: 0;
-            z-index: 200;
-            display: flex;
-            align-items: center;
-            padding: 0 12px 0 16px;
-            height: 52px;
-            border-bottom: 1px solid rgba(255,255,255,.07);
-            cursor: pointer;
-            gap: 0;
-            user-select: none;
-        }
-        /* HOME button — left anchor */
-        #topbar-home-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            background: none;
-            border: none;
-            cursor: pointer;
-            color: var(--gold-light);
-            font-family: var(--font-primary,'DM Sans',sans-serif);
-            font-size: 13px;
-            font-weight: 700;
-            padding: 6px 8px 6px 4px;
-            border-radius: 8px;
-            transition: background .18s, color .18s;
-            white-space: nowrap;
-            flex-shrink: 0;
-            line-height: 1;
-        }
-        #topbar-home-btn:hover { background: rgba(255,255,255,.1); }
-        #topbar-home-btn:active { background: rgba(255,255,255,.18); }
-        /* Separator arrow */
-        #topbar-sep {
-            color: rgba(255,255,255,.28);
-            font-size: 13px;
-            margin: 0 2px;
-            flex-shrink: 0;
-            display: none;
-        }
-        #topbar-sep.visible { display: block; }
-        /* Current section label */
-        #topbar-titulo-seccion {
-            font-size: 13px;
-            font-weight: 500;
-            color: rgba(255,255,255,.65);
-            font-family: var(--font-primary,'DM Sans',sans-serif);
-            letter-spacing: .1px;
-            flex: 1;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            padding: 0 4px;
-        }
-        /* Right-side utility controls */
-        #topbar-right {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            flex-shrink: 0;
-            margin-left: auto;
-        }
-        /* Util buttons inside topbar — estilo minimalista (igual que en Media) */
-        .topbar-util-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 34px;
-            height: 34px;
-            padding: 0;
-            border-radius: 8px;
-            border: none;
-            background: rgba(255,255,255,.12);
-            font-family: var(--font-primary,'DM Sans',sans-serif);
-            font-size: 13px;
-            font-weight: 600;
-            color: #fff;
-            cursor: pointer;
-            transition: background .18s;
-        }
-        .topbar-util-btn:hover  { background: rgba(255,255,255,.22); }
-        .topbar-util-btn:active { background: rgba(255,255,255,.3); }
-        #theme-toggle { font-size: 15px; }
-        #theme-toggle .icon-sun  { display: inline; }
-        #theme-toggle .icon-moon { display: none; }
-        [data-theme="dark"] #theme-toggle .icon-sun  { display: none; }
-        [data-theme="dark"] #theme-toggle .icon-moon { display: inline; }
-        #hamburger-btn {
-            background: none;
-            border: none;
-            cursor: pointer;
-            padding: 9px 8px;
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-            border-radius: 8px;
-            transition: background .2s;
-            margin-left: 2px;
-        }
-        #hamburger-btn:hover { background: rgba(255,255,255,.1); }
-        #hamburger-btn span {
-            display: block;
-            width: 20px;
-            height: 2px;
-            background: rgba(255,255,255,.85);
-            border-radius: 2px;
-            transition: transform .22s, opacity .18s;
-        }
-        /* Hamburger → X when open */
-        #topbar-hamburger.menu-abierto #hamburger-btn span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-        #topbar-hamburger.menu-abierto #hamburger-btn span:nth-child(2) { opacity: 0; }
-        #topbar-hamburger.menu-abierto #hamburger-btn span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-        /* Menú: dentro del flujo de la página, pegado justo bajo la barra (nunca «volando»). Al hacer scroll se mueve
-           con el contenido y pasa por debajo de la barra fija; se abre y se cierra animando la altura. */
-        #menu-panel {
-            position: relative;
-            z-index: 150;                 /* la barra (200) queda por encima */
-            flex-shrink: 0;
-            width: 100%;
-            display: flex; flex-direction: column;
-            background: var(--navy);
-            height: 0; overflow: hidden;
-            opacity: 0; visibility: hidden;
-            transition: height .34s cubic-bezier(.4,0,.2,1), opacity .22s ease, visibility 0s linear .34s;
-        }
-        #menu-panel.abierto {
-            opacity: 1; visibility: visible;
-            transition: height .34s cubic-bezier(.4,0,.2,1), opacity .28s ease .05s, visibility 0s;
-        }
-        body #menu-panel { box-shadow: inset 0 -1px 0 rgba(255,255,255,.08); }
-        @media (prefers-reduced-motion: reduce) { #menu-panel, #menu-panel.abierto { transition: none; } }
-        .menu-header { padding: 18px 24px 14px; border-bottom: 1px solid rgba(255,255,255,.1); }
-        .menu-logo { font-family: var(--font-display,'DM Sans',sans-serif); font-size: 13px; font-weight: 700; color: var(--gold-light); line-height: 1.35; }
-        .menu-logo-sub { font-size: 10px; color: rgba(255,255,255,.35); margin-top: 2px; }
-        .menu-item {
-            background: none; border: none; cursor: pointer;
-            color: rgba(255,255,255,.68);
-            padding: 14px 24px;
-            font-family: var(--font-primary,'DM Sans',sans-serif); font-size: 14px; font-weight: 500;
-            text-align: left; width: 100%;
-            display: flex; align-items: center; gap: 13px;
-            transition: background .18s, color .18s;
-            border-left: 3px solid transparent;
-        }
-        .menu-item:hover { background: rgba(255,255,255,.07); color: #fff; }
-        /* la sección en la que ya estás no se muestra en el menú */
-        .menu-item.activo { display: none; }
-        /* ── Menú compacto con buscador integrado ── */
-        .mn-wrap { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 16px; }
-        .mn-search { padding: 16px 0 8px; }
-        .mn-box { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 12px; cursor: text;
-            background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16); border-radius: 14px; transition: background .18s, border-color .18s, box-shadow .18s; }
-        .mn-box:focus-within { background: rgba(255,255,255,.14); border-color: var(--gold-light); box-shadow: 0 0 0 3px rgba(240,200,74,.18); }
-        .mn-lupa { font-size: 15px; opacity: .8; }
-        .mn-field { position: relative; flex: 1; min-width: 0; height: 100%; }
-        .mn-field input, .mn-ghost { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; font: 500 15px/46px var(--font-primary,'DM Sans',sans-serif); letter-spacing: 0; }
-        .mn-field input { z-index: 2; background: transparent; border: 0; outline: 0; color: #fff; }
-        .mn-field input::placeholder { color: rgba(255,255,255,.45); }
-        .mn-ghost { z-index: 1; color: rgba(255,255,255,.4); white-space: pre; overflow: hidden; pointer-events: none; }
-        .mn-kbd { font: 600 11px var(--font-primary,'DM Sans',sans-serif); color: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.22); border-radius: 6px; padding: 2px 7px; }
-        .mn-clear { background: rgba(255,255,255,.14); color: #fff; border: 0; width: 24px; height: 24px; border-radius: 50%; font-size: 11px; cursor: pointer; }
-        .mn-clear:hover { background: rgba(255,255,255,.26); }
-        .mn-rec { display: flex; gap: 8px; flex-wrap: wrap; padding: 10px 0 0; }
-        .mn-rc { background: rgba(255,255,255,.08); color: rgba(255,255,255,.75); border: 0; border-radius: 999px; padding: 5px 12px; font: 500 12px var(--font-primary,'DM Sans',sans-serif); cursor: pointer; }
-        .mn-rc:hover { background: rgba(255,255,255,.16); color: #fff; }
-        .mn-nav { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px 10px; padding: 6px 0 12px; }
-        .mn-nav[hidden], .mn-res[hidden], .mn-rec[hidden] { display: none; }
-        .mn-nav .menu-item { padding: 11px 14px; border-radius: 10px; border-left: 0; }
-        .mn-res { padding: 4px 0 12px; max-height: 62vh; overflow-y: auto; overscroll-behavior: contain; }
-        .mn-it { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 10px; cursor: pointer; color: rgba(255,255,255,.85); }
-        .mn-it.on { background: rgba(255,255,255,.12); color: #fff; }
-        .mn-it.ia { border: 1px dashed rgba(240,200,74,.45); margin-top: 4px; }
-        .mn-ic { flex: 0 0 24px; text-align: center; font-size: 16px; }
-        .mn-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-        .mn-t { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .mn-t b { font-weight: 700; color: #fff; }
-        .mn-t mark { background: transparent; color: var(--gold-light); font-weight: 700; }
-        .mn-s { font-size: 12px; color: rgba(255,255,255,.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .mn-tipo { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.38); }
-        .mn-dym { padding: 6px 12px 8px; font-size: 13px; color: rgba(255,255,255,.65); }
-        .mn-dymb { background: none; border: 0; padding: 0; color: var(--gold-light); font: 700 13px var(--font-primary,'DM Sans',sans-serif); cursor: pointer; text-decoration: underline; }
-        @media (max-width: 640px) { .mn-nav { grid-template-columns: 1fr; } .mn-kbd { display: none; } .mn-tipo { display: none; } }
         .tarjeta-modal-vermas { margin: 18px 0 2px; text-align: left; }
         .vt-titulo { margin: 0 0 8px; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); text-align: center; }
         .vt-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 10px 16px; cursor: pointer; text-align: left;
@@ -1857,7 +1656,6 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
         .tarjeta-modal-perfil { text-align: center; margin: 14px 0 2px; }
         .tarjeta-modal-perfil a { display: inline-block; padding: 7px 16px; border-radius: 999px; background: var(--navy); color: var(--bg); font-size: 13px; font-weight: 600; text-decoration: none; }
         .tarjeta-modal-perfil a:hover { opacity: .88; }
-        .menu-pie { padding: 14px 24px; border-top: 1px solid rgba(255,255,255,.1); font-size: 11px; color: rgba(255,255,255,.28); text-align: center; }
 
         /* ── SECCIÓN INICIO ── */
         .inicio-bienvenida {
@@ -2412,8 +2210,8 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
             .en-numeros-title { font-size: 20px; }
         }
     </style>
-<link rel="stylesheet" href="Assets/UI/typography.css">
-<link rel="stylesheet" href="Assets/UI/modern-ui.css">
+<link rel="stylesheet" href="Assets/css/typography.css">
+<link rel="stylesheet" href="Assets/css/modern-ui.css">
 </head>
 <body>
 
@@ -2532,60 +2330,8 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
     </div>
 </header>
 
-<div id="topbar-hamburger" onclick="toggleMenu()">
-    <!-- HOME button: navigates to inicio, does NOT open menu -->
-    <button id="topbar-home-btn" onclick="event.stopPropagation(); cambiarSeccion('inicio')" aria-label="Inicio">
-        🏠 <span data-i18n="nav.home">Inicio</span>
-    </button>
-    <!-- Separator + current section (hidden on inicio) -->
-    <span id="topbar-sep">›</span>
-    <span id="topbar-titulo-seccion"></span>
-    <!-- Right: theme, lang, hamburger -->
-    <div id="topbar-right" onclick="event.stopPropagation()">
-        <button class="topbar-util-btn" id="search-toggle" onclick="SitialBuscar.abrir()" aria-label="Buscar" title="Buscar (Ctrl K)">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20.5" y1="20.5" x2="16.2" y2="16.2"/></svg>
-        </button>
-        <button class="topbar-util-btn" id="theme-toggle" onclick="toggleTheme()" title="Cambiar tema / Toggle theme">
-            <span class="icon-sun">☀️</span><span class="icon-moon">🌙</span>
-        </button>
-        <button class="topbar-util-btn" id="lang-toggle" onclick="toggleLang()" title="Idioma / Language">
-            <span id="lang-label">EN</span>
-        </button>
-        <button id="hamburger-btn" onclick="event.stopPropagation(); toggleMenu()" aria-label="Abrir/cerrar menú">
-            <span></span><span></span><span></span>
-        </button>
-    </div>
-</div>
-
-<div id="menu-panel">
-  <div class="mn-wrap">
-    <div class="mn-search">
-        <label class="mn-box" for="mn-input">
-            <span class="mn-lupa" aria-hidden="true">🔎</span>
-            <span class="mn-field">
-                <span class="mn-ghost" id="mn-ghost" aria-hidden="true"></span>
-                <input id="mn-input" type="text" role="combobox" aria-expanded="false" aria-controls="mn-res" aria-autocomplete="both" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Buscar">
-            </span>
-            <kbd class="mn-kbd" id="mn-kbd" aria-hidden="true">Ctrl K</kbd>
-            <button type="button" class="mn-clear" id="mn-clear" hidden aria-label="Borrar">✕</button>
-        </label>
-        <div class="mn-rec" id="mn-rec" hidden></div>
-    </div>
-    <nav class="mn-nav" id="mn-nav">
-        <button class="menu-item activo" id="menu-btn-inicio" onclick="cambiarSeccion('inicio')">🏠 <span data-i18n="nav.home">Inicio</span></button>
-        <button class="menu-item" id="menu-btn-eventos" onclick="cambiarSeccion('eventos')">🔍 <span data-i18n="nav.eventos">Historial por Eventos</span></button>
-        <button class="menu-item" id="menu-btn-sitial" onclick="cambiarSeccion('sitial')">🏅 <span data-i18n="nav.sitial">Historial por Medallas</span></button>
-        <button class="menu-item" id="menu-btn-cnq" onclick="cambiarSeccion('cnq')">🧪 <span data-i18n="nav.cnq">Olimpiada Cubana de Química</span></button>
-        <button class="menu-item" id="menu-btn-banco" onclick="location.href='Banco_Problemas.html'">📝 <span data-i18n="nav.banco">Banco de Problemas</span></button>
-        <button class="menu-item" id="menu-btn-honor" onclick="cambiarSeccion('honor')">🎓 <span data-i18n="nav.honor">Honor a quien Honor Merece</span></button>
-        <button class="menu-item" id="menu-btn-noticias" onclick="location.href='noticias.html'">📰 <span data-i18n="nav.noticias">Noticias y Entrevistas</span></button>
-        <button class="menu-item" id="menu-btn-media" onclick="location.href='media.html'">📸 <span data-i18n="nav.media">Media</span></button>
-        <button class="menu-item" id="menu-btn-contacto" onclick="cambiarSeccion('contacto')">📌 <span data-i18n="nav.contacto">Enlaces y Contacto</span></button>
-    </nav>
-    <div class="mn-res" id="mn-res" role="listbox" hidden></div>
-  </div>
-    <div class="menu-pie" data-i18n="footer.copy">© 2026 · Sitial de Talentos Cubanos</div>
-</div>
+<!-- Barra superior y menú hamburguesa: los crea Assets/js/comun/menu.js (común a todas las páginas) -->
+<script src="Assets/js/comun/menu.js" data-pagina="inicio"></script>
 
 <div class="contenedor">
     <div id="inicio" class="seccion activa">
@@ -2682,7 +2428,7 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
         </div>
 
 
-        <!-- Equipos del último año (se rellena con los datos: Assets/UI/equipos.js) -->
+        <!-- Equipos del último año (se rellena con los datos: Assets/js/funciones/equipos.js) -->
         <section class="hm-eq" id="hm-eq" style="display:none;">
             <div class="hm-eq-h"><h2 class="hm-gtit" id="hm-eq-t"></h2><a class="hm-eq-all" id="hm-eq-all" href="#"></a></div>
             <div class="hm-eq-l" id="hm-eq-l"></div>
@@ -5371,7 +5117,7 @@ function _cnqBloque(f, es, L) {
     const hint = f.tipo === 'archive'
         ? `<div class="cnq-pdf-hint">🗜️ ${T('cnq.pdf.archive.hint')}</div>` : '';
 
-    return `<div class="cnq-pdf-block" data-href="${_cnqEsc(href)}" data-tipo="${f.tipo}">
+    return `<div class="cnq-pdf-block" data-href="${_cnqEsc(href)}" data-tipo="${f.tipo}" data-bytes="${f.bytes || 0}">
         <div class="cnq-pdf-header">
             <span class="cnq-pdf-header-icon">${icono}</span>
             <span class="cnq-pdf-header-title">${_cnqEsc(_cnqTituloDe(f, es))} — ${_cnqSelectedYear}</span>
@@ -7976,49 +7722,7 @@ function _youtubeEmbedUrl(url) {
     }
 })();
 
-// ════ MENÚ HAMBURGUESA ════
-// ── Menú hamburguesa ──
-// Vive en el flujo de la página, justo debajo de la barra: no flota ni tapa el texto. Al hacer scroll
-// se desplaza con la página (se «scrollea por el menú»). Abrir/cerrar anima la altura; tocar fuera
-// (o el botón, o Esc) lo cierra con la misma animación.
-let _menuTimer = null;
-function _menuAbierto() { const p = document.getElementById('menu-panel'); return !!p && p.classList.contains('abierto'); }
-function toggleMenu() { if (_menuAbierto()) cerrarMenu(); else abrirMenu(); }
-function abrirMenu() {
-    const panel = document.getElementById('menu-panel'), topbar = document.getElementById('topbar-hamburger');
-    if (!panel || panel.classList.contains('abierto')) return;
-    clearTimeout(_menuTimer);
-    // Si hay scroll (la barra va «pegada» arriba) se sube hasta que el menú quede justo bajo la barra
-    const altoBarra = topbar ? topbar.offsetHeight : 0;
-    const yMenu = panel.getBoundingClientRect().top + window.scrollY;   // posición del menú en el documento
-    const destino = Math.max(0, yMenu - altoBarra);
-    if (window.scrollY > destino + 2) window.scrollTo({ top: destino, behavior: 'smooth' });
-    panel.classList.add('abierto');
-    if (topbar) topbar.classList.add('menu-abierto');
-    panel.style.height = '0px';
-    void panel.offsetHeight;                                  // reflujo: fija el punto de partida de la animación
-    panel.style.height = panel.scrollHeight + 'px';
-    _menuTimer = setTimeout(() => { if (panel.classList.contains('abierto')) panel.style.height = 'auto'; }, 360);   // auto: crece con los resultados de búsqueda
-}
-function cerrarMenu() {
-    const panel = document.getElementById('menu-panel'), topbar = document.getElementById('topbar-hamburger');
-    if (!panel || !panel.classList.contains('abierto')) return;
-    clearTimeout(_menuTimer);
-    panel.style.height = panel.getBoundingClientRect().height + 'px';   // altura actual (venía de «auto»)
-    void panel.offsetHeight;
-    panel.classList.remove('abierto');
-    panel.style.height = '0px';
-    if (topbar) topbar.classList.remove('menu-abierto');
-    document.body.style.overflow = '';
-}
-// Tocar fuera del menú y de la barra lo cierra (ese toque no activa lo que haya debajo)
-document.addEventListener('click', function (e) {
-    if (!_menuAbierto()) return;
-    const t = e.target;
-    if (t.closest && (t.closest('#menu-panel') || t.closest('#topbar-hamburger'))) return;
-    e.preventDefault(); e.stopPropagation();
-    cerrarMenu();
-}, true);
+// El menú hamburguesa (abrir/cerrar) vive en Assets/js/comun/menu.js
 
 // ════ TOOLTIP DE PROVINCIA ════
 function _provShow(el) {
@@ -8921,14 +8625,16 @@ document.addEventListener('DOMContentLoaded', function() {
     applyI18n(window._lang);
 });
 </script>
-<script src="Assets/UI/pwa.js" defer></script>
-<script src="Assets/UI/a11y.js" defer></script>
-<script src="Assets/UI/personas.js" defer></script>
-<script src="Assets/UI/buscar.js" defer></script>
-<script src="Assets/UI/chatbot.js" defer></script>
-<script src="Assets/UI/equipos.js" defer></script>
-<script src="Assets/UI/tools.js" defer></script>
-<script type="module" src="Assets/UI/modern-ui.js"></script>
+<script src="Assets/js/comun/pwa.js" defer></script>
+<script src="Assets/js/comun/a11y.js" defer></script>
+<script src="Assets/js/funciones/personas.js" defer></script>
+<script src="Assets/js/comun/buscar.js" defer></script>
+<script src="Assets/js/comun/chatbot.js" defer></script>
+<script src="Assets/js/funciones/equipos.js" defer></script>
+<script src="Assets/js/funciones/tools.js" defer></script>
+<script src="Assets/js/funciones/descargas.js" defer></script>
+<script src="Assets/js/comun/cabecera.js" defer></script>
+<script type="module" src="Assets/js/comun/modern-ui.js"></script>
 <!-- ══ MODAL DE ZOOM PARA GRÁFICAS (Estadísticas por Provincias) ══
      Reutilizable: al tocar el icono ⤢ de cualquier tarjeta de gráfica se
      clona su SVG aquí dentro, a pantalla completa, con zoom táctil (pellizco),

@@ -25,7 +25,7 @@
    Para forzar que todos los usuarios renueven la caché de la "carcasa"
    tras un cambio grande, sube VERSION.
    ══════════════════════════════════════════════════════════════ */
-const VERSION   = 'v26';
+const VERSION   = 'v28';
 const SHELL     = 'sitial-shell-' + VERSION;
 // Datos e imágenes conservan nombre fijo: subir VERSION no obliga a volver a descargarlos.
 const DATA      = 'sitial-data-v24';
@@ -38,9 +38,9 @@ const PRECACHE_SHELL = [
   '', 'index.html', 'media.html', 'noticias.html', 'Banco_Problemas.html',
   'equipo.html', 'persona.html', 'offline.html', 'manifest.webmanifest',
   'Problem_Data/visor.html',
-  'Assets/UI/modern-ui.css', 'Assets/UI/modern-ui.js', 'Assets/UI/typography.css', 'Assets/UI/equipos.js', 'Assets/UI/personas.js',
-  'Assets/UI/pwa.js', 'Assets/UI/a11y.js', 'Assets/UI/buscar.js', 'Assets/UI/tools.js', 'Assets/UI/chatbot.js',
-  'Assets/UI/menu.js', 'Assets/UI/tabla-periodica.js',
+  'Assets/css/modern-ui.css', 'Assets/js/comun/modern-ui.js', 'Assets/css/typography.css', 'Assets/js/funciones/equipos.js', 'Assets/js/funciones/personas.js',
+  'Assets/js/comun/pwa.js', 'Assets/js/comun/a11y.js', 'Assets/js/comun/buscar.js', 'Assets/js/funciones/tools.js', 'Assets/js/comun/chatbot.js',
+  'Assets/js/comun/menu.js', 'Assets/js/funciones/tabla-periodica.js', 'Assets/js/funciones/descargas.js', 'Assets/js/comun/cabecera.js',
   'Assets/icons/icon-192.png', 'Assets/icons/icon-512.png'
 ];
 const PRECACHE_DATA = [
@@ -232,6 +232,11 @@ self.addEventListener('fetch', (event) => {
 
   if (rel.startsWith('Data/') || rel.startsWith('Problem_Data/')) {
     event.respondWith(redGuardando(event, req, DATA, 3000).catch(() => Response.error()));
+    return;
+  }
+  // Visor de PDF de la app: va con los documentos guardados (no se borra al actualizar)
+  if (rel.startsWith('Assets/vendor/pdfjs/')) {
+    event.respondWith(cachePrimero(event, req, 'docs-guardados', false).catch(() => Response.error()));
     return;
   }
   if (rel.startsWith('Assets/') || rel === 'manifest.webmanifest') {

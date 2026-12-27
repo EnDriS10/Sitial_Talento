@@ -91,33 +91,9 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
         display: flex; flex-direction: column;
     }
     a { color: inherit; text-decoration: none; }
-    .np-topbar { flex-shrink: 0; }
     footer { flex-shrink: 0; }
 
     /* ── Topbar (idéntico a media.html) ── */
-    .np-topbar {
-        position: sticky; top: 0; z-index: 50;
-        background: var(--navy);
-        display: flex; align-items: center; justify-content: space-between;
-        gap: 12px; padding: 14px 20px;
-    }
-    .np-breadcrumb { display: flex; align-items: center; gap: 6px; min-width: 0; }
-    .np-crumb-home {
-        display: flex; align-items: center; gap: 6px;
-        background: none; border: none; cursor: pointer;
-        color: var(--gold-light); font-family: var(--font-primary,'DM Sans',sans-serif);
-        font-size: 14px; font-weight: 700; padding: 6px 8px 6px 4px;
-        border-radius: 8px; transition: background .18s, color .18s;
-        white-space: nowrap; flex-shrink: 0;
-    }
-    .np-crumb-home:hover { background: rgba(255,255,255,.1); }
-    .np-crumb-sep { color: rgba(255,255,255,.35); font-size: 14px; flex-shrink: 0; }
-    .np-crumb-current {
-        font-family: var(--font-primary,'DM Sans',sans-serif); font-size: 14px; font-weight: 500;
-        color: rgba(255,255,255,.7); display: flex; align-items: center; gap: 6px;
-        overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
-    .np-topbar-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; }
     .np-icon-btn {
         background: rgba(255,255,255,.12); border: none; border-radius: 8px;
         color: #fff; width: 36px; height: 36px; font-size: 14px; font-weight: 600;
@@ -126,8 +102,6 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
     }
     .np-icon-btn:hover { background: rgba(255,255,255,.22); }
     @media (max-width: 560px) {
-        .np-crumb-current { display: none; }
-        .np-crumb-sep { display: none; }
     }
 
     /* ── Main / Heading ── */
@@ -374,24 +348,12 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
     .footer-social-icon svg { width: 20px; height: 20px; display: block; }
     .footer-social-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
 </style>
-<link rel="stylesheet" href="Assets/UI/typography.css">
-<link rel="stylesheet" href="Assets/UI/modern-ui.css">
+<link rel="stylesheet" href="Assets/css/typography.css">
+<link rel="stylesheet" href="Assets/css/modern-ui.css">
 </head>
 <body>
 
-<div class="np-topbar">
-    <div class="np-breadcrumb">
-        <button class="np-crumb-home" onclick="location.href='index.html#inicio'" aria-label="Inicio">
-            🏠 <span id="np-back-label">Home</span>
-        </button>
-        <span class="np-crumb-sep">›</span>
-        <span class="np-crumb-current">📰 <span id="np-title-label">Noticias</span></span>
-    </div>
-    <div class="np-topbar-actions">
-        <button class="np-icon-btn" id="np-theme-btn" onclick="npToggleTheme()" title="Tema">🌙</button>
-        <button class="np-icon-btn" id="np-lang-btn" onclick="npToggleLang()" title="Idioma / Language">ES</button>
-    </div>
-</div>
+<script src="Assets/js/comun/menu.js" data-pagina="noticias" data-tema="npToggleTheme" data-idioma="npToggleLang" data-icono="📰" data-titulo="Noticias" data-titulo-id="np-title-label"></script>
 
 <div class="np-main">
     <div class="np-header">
@@ -406,7 +368,7 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
     </div>
 
     <!-- ══ ENTREVISTAS EXCLUSIVAS ══ -->
-    <div class="np-section">
+    <div class="np-section" id="ent-seccion" style="display:none"><!-- oculta mientras no haya entrevistas -->
         <div class="ent-section-head">
             <span class="ent-eyebrow" id="ent-eyebrow">Contenido Exclusivo </span>
             <h2 id="ent-title">Entrevistas Exclusivas</h2>
@@ -532,7 +494,6 @@ function _t(key) { return (_T[_lang()] || _T.es)[key]; }
 
 function npAplicarIdioma() {
     const l = _lang();
-    document.getElementById('np-back-label').textContent  = _t('back');
     document.getElementById('np-title-label').textContent = _t('title');
     document.getElementById('np-heading').textContent     = _t('heading');
     document.getElementById('np-sub').textContent          = _t('sub');
@@ -544,7 +505,6 @@ function npAplicarIdioma() {
     document.getElementById('ent-eyebrow').textContent = _t('entEyebrow');
     document.getElementById('ent-title').textContent   = _t('entTitle');
     document.getElementById('ent-sub').textContent     = _t('entSub');
-    document.getElementById('np-lang-btn').textContent = l === 'es' ? 'ES' : 'EN';
     document.title = (l === 'es' ? 'Noticias y Entrevistas — Sitial de Talentos' : 'News & Interviews — Sitial de Talentos');
     renderNoticias(); renderVideos(); renderEntrevistas();
 }
@@ -816,6 +776,8 @@ async function _cargarEntrevistas() {
 function renderEntrevistas() {
     const cont = document.getElementById('ent-contenido');
     if (!cont) return;
+    const seccion = document.getElementById('ent-seccion');
+    if (seccion) seccion.style.display = _entrevistas.length ? '' : 'none';
     if (!_entrevistas.length) {
         cont.innerHTML = `
             <div class="np-empty">
@@ -878,10 +840,9 @@ npAplicarIdioma();
 inicializarNoticias();
 inicializarEntrevistas();
 </script>
-<script src="Assets/UI/pwa.js" defer></script>
-<script src="Assets/UI/a11y.js" defer></script>
-<script src="Assets/UI/menu.js" defer></script>
-<script src="Assets/UI/chatbot.js" defer></script>
-<script type="module" src="Assets/UI/modern-ui.js"></script>
+<script src="Assets/js/comun/pwa.js" defer></script>
+<script src="Assets/js/comun/a11y.js" defer></script>
+<script src="Assets/js/comun/chatbot.js" defer></script>
+<script type="module" src="Assets/js/comun/modern-ui.js"></script>
 </body>
 </html>

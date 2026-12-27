@@ -6,8 +6,8 @@ import { contextoEquipos, leer } from './helpers.mjs';
 const { ctx } = contextoEquipos();
 ctx.fetch = async (u) => { const f = String(u).replace(/^\//, '').split('?')[0]; return { ok: true, text: async () => leer(f), json: async () => JSON.parse(leer(f)) }; };
 Object.assign(ctx, { T: (k) => k, document: { addEventListener() {}, readyState: 'complete', getElementById: () => null }, location: { search: '' }, navigator: {} });
-vm.runInContext(leer('Assets/UI/personas.js'), ctx);
-vm.runInContext(leer('Assets/UI/buscar.js'), ctx);
+vm.runInContext(leer('Assets/js/funciones/personas.js'), ctx);
+vm.runInContext(leer('Assets/js/comun/buscar.js'), ctx);
 const B = ctx.SitialBuscar;
 await B.listo();                                  // Honor, problemas y ediciones del CNQ
 const q = (s) => [...B.buscar(s)].map((i) => `${i.t}:${i.txt}`);

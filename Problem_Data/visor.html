@@ -98,29 +98,6 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
     a { color: inherit; text-decoration: none; }
 
     /* ── Topbar (idéntico al resto del sitio) ── */
-    .mp-topbar {
-        position: sticky; top: 0; z-index: 50;
-        background: var(--navy);
-        display: flex; align-items: center; justify-content: space-between;
-        gap: 12px; padding: 14px 20px;
-    }
-    .mp-breadcrumb { display: flex; align-items: center; gap: 6px; min-width: 0; }
-    .mp-crumb-home {
-        display: flex; align-items: center; gap: 6px;
-        background: none; border: none; cursor: pointer;
-        color: var(--gold-light); font-family: var(--font-primary,'DM Sans',sans-serif);
-        font-size: 14px; font-weight: 700; padding: 6px 8px 6px 4px;
-        border-radius: 8px; transition: background .18s, color .18s;
-        white-space: nowrap; flex-shrink: 0;
-    }
-    .mp-crumb-home:hover { background: rgba(255,255,255,.1); }
-    .mp-crumb-sep { color: rgba(255,255,255,.35); font-size: 14px; flex-shrink: 0; }
-    .mp-crumb-current {
-        font-family: var(--font-primary,'DM Sans',sans-serif); font-size: 14px; font-weight: 500;
-        color: rgba(255,255,255,.7); display: flex; align-items: center; gap: 6px;
-        overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
-    .mp-topbar-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; }
     .mp-icon-btn {
         background: rgba(255,255,255,.12); border: none; border-radius: 8px;
         color: #fff; width: 36px; height: 36px; font-size: 14px; font-weight: 600;
@@ -129,8 +106,6 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
     }
     .mp-icon-btn:hover { background: rgba(255,255,255,.22); }
     @media (max-width: 560px) {
-        .mp-crumb-current { display: none; }
-        .mp-crumb-sep { display: none; }
     }
 
     /* ── Footer ── */
@@ -620,28 +595,15 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
     @media (max-width: 560px) {
         .mp-breadcrumb, .pv-breadcrumb { min-width: 0; overflow: hidden; }
         #pv-back-label { display: none; }
-        .mp-crumb-sep, .mp-crumb-current { display: none; }
     }
 </style>
 
-<link rel="stylesheet" href="../Assets/UI/typography.css">
-<link rel="stylesheet" href="../Assets/UI/modern-ui.css">
+<link rel="stylesheet" href="../Assets/css/typography.css">
+<link rel="stylesheet" href="../Assets/css/modern-ui.css">
 </head>
 <body>
 
-<div class="mp-topbar">
-    <div class="mp-breadcrumb">
-        <button class="mp-crumb-home" onclick="location.href='../Banco_Problemas.html'" aria-label="Volver">
-            ← <span id="pv-back-label">Banco de Problemas</span>
-        </button>
-        <span class="mp-crumb-sep">›</span>
-        <span class="mp-crumb-current" id="pv-crumb-actual">📝</span>
-    </div>
-    <div class="mp-topbar-actions">
-        <button class="mp-icon-btn" id="pv-theme-btn" onclick="pvToggleThemeMode()" title="Tema">🌙</button>
-        <button class="mp-icon-btn" id="pv-lang-btn" onclick="pvToggleIdioma()" title="Idioma / Language">ES</button>
-    </div>
-</div>
+<script src="../Assets/js/comun/menu.js" data-pagina="visor" data-tema="pvToggleThemeMode" data-idioma="pvToggleIdioma" data-titulo="📝" data-titulo-id="pv-crumb-actual" data-volver="pvVolver" data-volver-id="pv-back" data-volver-texto-id="pv-back-label" data-volver-texto="Banco de Problemas"></script>
 
 <div class="pv-main" id="pv-main">
     <div class="pv-estado" id="pv-estado">⏳ Cargando…</div>
@@ -839,6 +801,7 @@ function pvAplicarTema() {
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
     /* icono gestionado por modern-ui.js */
 }
+function pvVolver() { location.href = '../Banco_Problemas.html'; }
 function pvToggleThemeMode() {
     const dark = document.documentElement.getAttribute('data-theme') === 'dark';
     const next = dark ? 'light' : 'dark';
@@ -974,7 +937,6 @@ async function pvRender() {
 
     document.getElementById('pv-back-label').textContent = _pvT('back');
     document.getElementById('pv-crumb-actual').textContent = '📝 ' + titulo;
-    document.getElementById('pv-lang-btn').textContent = l === 'es' ? 'ES' : 'EN';
     document.getElementById('pv-foot-back').innerHTML = `<a href="../Banco_Problemas.html">${_pvT('volver')}</a>`;
     document.title = titulo + ' — Sitial de Talentos';
 
@@ -1376,11 +1338,10 @@ async function pvInicializar() {
 }
 pvInicializar();
 </script>
-<script src="../Assets/UI/tabla-periodica.js" defer></script>
-<script src="../Assets/UI/pwa.js" defer></script>
-<script src="../Assets/UI/a11y.js" defer></script>
-<script src="../Assets/UI/menu.js" defer></script>
-<script src="../Assets/UI/chatbot.js" defer></script>
-<script type="module" src="../Assets/UI/modern-ui.js"></script>
+<script src="../Assets/js/funciones/tabla-periodica.js" defer></script>
+<script src="../Assets/js/comun/pwa.js" defer></script>
+<script src="../Assets/js/comun/a11y.js" defer></script>
+<script src="../Assets/js/comun/chatbot.js" defer></script>
+<script type="module" src="../Assets/js/comun/modern-ui.js"></script>
 </body>
 </html>

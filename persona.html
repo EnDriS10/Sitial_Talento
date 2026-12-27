@@ -61,13 +61,6 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
     a { color: inherit; text-decoration: none; }
 
     /* Topbar (igual que media.html) */
-    .mp-topbar { position: sticky; top: 0; z-index: 50; background: var(--navy); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; flex-shrink: 0; }
-    .mp-breadcrumb { display: flex; align-items: center; gap: 6px; min-width: 0; }
-    .mp-crumb-home { display: flex; align-items: center; gap: 6px; background: none; border: none; cursor: pointer; color: var(--gold-light); font-family: var(--font-primary,'DM Sans',sans-serif); font-size: 14px; font-weight: 700; padding: 6px 8px 6px 4px; border-radius: 8px; transition: background .18s; white-space: nowrap; flex-shrink: 0; }
-    .mp-crumb-home:hover { background: rgba(255,255,255,.1); }
-    .mp-crumb-sep { color: rgba(255,255,255,.35); font-size: 14px; flex-shrink: 0; }
-    .mp-crumb-current { font-size: 14px; font-weight: 500; color: rgba(255,255,255,.7); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .mp-topbar-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; }
     .mp-icon-btn { background: rgba(255,255,255,.12); border: none; border-radius: 8px; color: #fff; width: 36px; height: 36px; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .2s; }
     .mp-icon-btn:hover { background: rgba(255,255,255,.22); }
 
@@ -234,23 +227,12 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
     .pp-btn.sec { margin-top: 8px; background: transparent; color: var(--navy-text); border-color: var(--border); }
     .pp-btn.sec:hover { border-color: var(--accent); color: var(--accent); opacity: 1; }
 </style>
-<link rel="stylesheet" href="Assets/UI/typography.css">
-<link rel="stylesheet" href="Assets/UI/modern-ui.css">
+<link rel="stylesheet" href="Assets/css/typography.css">
+<link rel="stylesheet" href="Assets/css/modern-ui.css">
 </head>
 <body>
 
-<div class="mp-topbar">
-    <div class="mp-breadcrumb">
-        <button class="mp-crumb-home" id="eq-back" style="display:none" onclick="eqVolver()">← <span id="eq-back-label">Volver</span></button>
-        <button class="mp-crumb-home" onclick="location.href='index.html#inicio'" aria-label="Inicio">🏠 <span id="eq-home-label">Home</span></button>
-        <span class="mp-crumb-sep">›</span>
-        <span class="mp-crumb-current" id="eq-crumb">…</span>
-    </div>
-    <div class="mp-topbar-actions">
-        <button class="mp-icon-btn" id="mp-theme-btn" onclick="toggleTema()" title="Tema">🌙</button>
-        <button class="mp-icon-btn" id="mp-lang-btn" onclick="toggleIdioma()" title="Idioma / Language">ES</button>
-    </div>
-</div>
+<script src="Assets/js/comun/menu.js" data-pagina="persona" data-tema="toggleTema" data-idioma="toggleIdioma" data-titulo="…" data-titulo-id="eq-crumb" data-volver="eqVolver" data-volver-id="eq-back" data-volver-texto-id="eq-back-label" data-volver-oculto></script>
 
 <div class="eq-main" id="eq-root"><div class="eq-estado">⏳ …</div></div>
 
@@ -278,8 +260,8 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
 </div>
 <div class="eq-toast" id="eq-toast"></div>
 
-<script src="Assets/UI/equipos.js"></script>
-<script src="Assets/UI/personas.js"></script>
+<script src="Assets/js/funciones/equipos.js"></script>
+<script src="Assets/js/funciones/personas.js"></script>
 <script>
 // ═══════════════ i18n / tema ═══════════════
 const T_ = {
@@ -311,9 +293,7 @@ function toggleTema() {
 function toggleIdioma() { try { localStorage.setItem('lang', L() === 'es' ? 'en' : 'es'); } catch (e) {} aplicarIdiomaEstatico(); if (window._listo) render(); }
 function aplicarIdiomaEstatico() {
     document.documentElement.lang = L();
-    document.getElementById('eq-home-label').textContent = t('home');
     document.getElementById('eq-back-label').textContent = t('back');
-    document.getElementById('mp-lang-btn').textContent = L() === 'es' ? 'ES' : 'EN';
     document.getElementById('eq-share-title').textContent = t('share');
     document.getElementById('eq-copy-label').textContent = t('copyLink');
     document.getElementById('eq-url-btn').textContent = t('copy');
@@ -471,10 +451,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarCompar
     }
 })();
 </script>
-<script src="Assets/UI/pwa.js" defer></script>
-<script src="Assets/UI/a11y.js" defer></script>
-<script src="Assets/UI/menu.js" defer></script>
-<script src="Assets/UI/chatbot.js" defer></script>
-<script type="module" src="Assets/UI/modern-ui.js"></script>
+<script src="Assets/js/comun/pwa.js" defer></script>
+<script src="Assets/js/comun/a11y.js" defer></script>
+<script src="Assets/js/comun/chatbot.js" defer></script>
+<script type="module" src="Assets/js/comun/modern-ui.js"></script>
 </body>
 </html>
