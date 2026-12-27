@@ -1,0 +1,20 @@
+name: Reorganizar carpetas
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  reorganizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/reorganizar.mjs
+      - run: npm test
+      - name: Guardar los cambios
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || (git commit -m "Reorganizar carpetas del repositorio" && git push)
