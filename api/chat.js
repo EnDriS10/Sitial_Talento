@@ -69,7 +69,7 @@ export default async function handler(req, res) {
 
   // ── 2) buscar en los datos del Sitial con la consulta reformulada + la pregunta original ──
   const consulta = [plan && plan.consulta, ultimas].filter(Boolean).join(' ');
-  const vq = await vectorPregunta(consulta);            // vector semántico (si hay Data/vectores.json), si no null
+  const vq = await vectorPregunta(consulta);            // vector semántico (si hay Data/asistente/vectores.json), si no null
   const fragmentos = kb.idx.buscar(consulta, { k: 8, maxChars: 7000, vq });
   const pagina = body.page && typeof body.page === 'object'
     ? `${String(body.page.title || '').slice(0, 120)} (${String(body.page.path || '').slice(0, 160)})` : '';

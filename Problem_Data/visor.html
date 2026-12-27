@@ -1148,7 +1148,7 @@ async function pvPrefillPista(texto) {
 
 // ══════════════ Tutor con IA (pestaña «Tu respuesta») ══════════════
 // Pistas (cuestan puntos) + calificación de fotos de tu resolución por inciso.
-// Habla con /api/tutor (modelos gratuitos con visión; ver api/tutor.js y Data/tutor_contrato.md).
+// Habla con /api/tutor (modelos gratuitos con visión; ver api/tutor.js y Data/asistente/tutor_contrato.md).
 const _TU_API = (location.pathname.replace(/(Banco_Problemas\/[^/]+\/[^/]+|Problem_Data\/visor\.html)$/, '')) + 'api/tutor';
 const _tuEsc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let _tuFiles = [];   // [{kind:'img', data, name} | {kind:'txt', text, name}]

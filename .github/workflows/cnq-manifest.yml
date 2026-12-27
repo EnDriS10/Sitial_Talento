@@ -17,5 +17,5 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add Data/CNQ_files.json
-          git diff --cached --quiet || (git commit -m "Actualizar Data/CNQ_files.json" && git push)
+          git add Data/cnq/CNQ_files.json
+          git diff --cached --quiet || (git commit -m "Actualizar Data/cnq/CNQ_files.json" && git push)

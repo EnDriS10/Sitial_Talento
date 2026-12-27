@@ -1,4 +1,4 @@
-// Genera Data/vectores.json: embeddings SEMÁNTICOS de todo el contenido del Sitial (para el chatbot).
+// Genera Data/asistente/vectores.json: embeddings SEMÁNTICOS de todo el contenido del Sitial (para el chatbot).
 //   GEMINI_API_KEY=… node scripts/build-vectores.mjs            (gratis; 256 dimensiones)
 //   MISTRAL_API_KEY=… EMBED_PROVIDER=mistral node scripts/build-vectores.mjs
 // Se ejecuta una vez (y cada vez que cambien mucho los datos). Los fragmentos cuyo texto cambió
@@ -32,5 +32,5 @@ for (let i = 0; i < chunks.length; i += LOTE) {
   await new Promise((r) => setTimeout(r, prov === 'gemini' ? 1500 : 1100));
 }
 const modelo = prov === 'gemini' ? 'gemini-embedding-001' : 'mistral-embed';
-fs.writeFileSync(path.join(ROOT, 'Data', 'vectores.json'), JSON.stringify({ proveedor: prov, modelo, dim, generado: new Date().toISOString(), items }));
-console.log(`\nListo: Data/vectores.json (${(fs.statSync(path.join(ROOT, 'Data', 'vectores.json')).size / 1024).toFixed(0)} KB)`);
+fs.writeFileSync(path.join(ROOT, 'Data', 'asistente', 'vectores.json'), JSON.stringify({ proveedor: prov, modelo, dim, generado: new Date().toISOString(), items }));
+console.log(`\nListo: Data/asistente/vectores.json (${(fs.statSync(path.join(ROOT, 'Data', 'asistente', 'vectores.json')).size / 1024).toFixed(0)} KB)`);

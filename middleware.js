@@ -90,7 +90,7 @@ function parseArrayObjetos(rawText, arrayName) {
 }
 
 async function buildCuadritoOG(origin, slug) {
-  const res = await fetch(`${origin}/Data/olympiad_data.html`);
+  const res = await fetch(`${origin}/Data/olimpiadas/olympiad_data.html`);
   if (!res.ok) return null;
   const text = await res.text();
 
@@ -305,7 +305,7 @@ export default async function middleware(request) {
       if (og) {
         // media.html vive en la raíz igual que "/media", así que su
         // carpeta base no cambia — no hace falta script de corrección.
-        const out = await injectMeta(fetch(`${origin}/media.html`), og, request.url);
+        const out = await injectMeta(fetch(`${origin}/paginas/media.html`), og, request.url);
         if (out) return out;
       }
     }
@@ -344,7 +344,7 @@ export default async function middleware(request) {
     if (personaSlug) {
       const og = await buildPersonaOG(origin, personaSlug);
       if (og) {
-        const out = await injectMeta(fetch(`${origin}/persona.html`), og, request.url);
+        const out = await injectMeta(fetch(`${origin}/paginas/persona.html`), og, request.url);
         if (out) return out;
       }
     }
@@ -356,7 +356,7 @@ export default async function middleware(request) {
     if (añoSolo) {
       const og = await buildEquiposAñoOG(origin, añoSolo);
       if (og) {
-        const out = await injectMeta(fetch(`${origin}/equipo.html`), og, request.url);
+        const out = await injectMeta(fetch(`${origin}/paginas/equipo.html`), og, request.url);
         if (out) return out;
       }
     }
@@ -379,7 +379,7 @@ export default async function middleware(request) {
         // equipo.html calcula su <base> y sus parámetros a partir de
         // location (que aquí ya es la ruta bonita), así que no necesita
         // script de corrección.
-        const out = await injectMeta(fetch(`${origin}/equipo.html`), og, request.url);
+        const out = await injectMeta(fetch(`${origin}/paginas/equipo.html`), og, request.url);
         if (out) return out;
       }
     }

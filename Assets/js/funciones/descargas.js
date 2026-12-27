@@ -49,8 +49,6 @@
         '.dg-hoja button.dg-p{background:#04122b;color:#f0c84a;border-color:#f0c84a}' +
         '.dg-toast{position:fixed;left:12px;right:12px;bottom:84px;z-index:100001;background:#04122b;color:#fff;border-radius:14px;padding:12px 16px;font:500 13px/1.4 "DM Sans",system-ui,sans-serif;text-align:center}' +
         '.dg-toast button{background:none;border:0;color:#f0c84a;font:700 13px "DM Sans",system-ui,sans-serif;margin-left:8px}' +
-        '.dg-pdf{height:70vh;overflow:auto;background:#525659;border-radius:10px;padding:8px}' +
-        '.dg-pg{background:#fff;margin:0 auto 8px;width:100%}.dg-pg canvas{display:block;width:100%}' +
         '.dg-nota{padding:14px;text-align:center}.dg-nota button{margin:8px 4px 0;padding:9px 14px;border-radius:20px;border:1px solid var(--border,#dde3f0);background:transparent;color:inherit;font-weight:600}';
     document.head.appendChild(st);
 
@@ -166,36 +164,7 @@
         });
     }
     function pintarPDF(area, blob) {
-        area.innerHTML = '<div class="dg-nota">⏳</div>';
-        return Promise.all([import(PDFJS + 'pdf.min.mjs'), blob.arrayBuffer()]).then(function (x) {
-            var lib = x[0];
-            lib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs';
-            return lib.getDocument({ data: x[1] }).promise;
-        }).then(function (pdf) {
-            return pdf.getPage(1).then(function (p1) {
-                var v = p1.getViewport({ scale: 1 }), cont = document.createElement('div');
-                cont.className = 'dg-pdf'; area.innerHTML = ''; area.appendChild(cont);
-                // solo se dibujan las páginas visibles: hay PDF de más de 200 páginas
-                var io = new IntersectionObserver(function (es_) {
-                    es_.forEach(function (en) {
-                        var d = en.target;
-                        d.dataset.v = en.isIntersecting ? '1' : '';
-                        if (!en.isIntersecting) { d.textContent = ''; return; }
-                        pdf.getPage(+d.dataset.n).then(function (p) {
-                            if (!d.dataset.v || d.firstChild) return;
-                            var esc = d.clientWidth * Math.min(devicePixelRatio || 1, 2) / p.getViewport({ scale: 1 }).width;
-                            var vp = p.getViewport({ scale: esc }), c = document.createElement('canvas');
-                            c.width = vp.width; c.height = vp.height; d.style.aspectRatio = vp.width + '/' + vp.height; d.appendChild(c);
-                            p.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise.catch(function () {});
-                        });
-                    });
-                }, { root: cont, rootMargin: '400px 0px' });
-                for (var i = 1; i <= pdf.numPages; i++) {
-                    var d = document.createElement('div'); d.className = 'dg-pg'; d.dataset.n = i;
-                    d.style.aspectRatio = v.width + '/' + v.height; cont.appendChild(d); io.observe(d);
-                }
-            });
-        });
+        return blob.arrayBuffer().then(function (d) { return window.SitialPDF.pintar(area, { data: d }); });
     }
 
     // Muestra la copia guardada: primero la de la carpeta (si ya hay permiso), si no la de la app

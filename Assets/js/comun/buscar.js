@@ -72,11 +72,11 @@
         cargarAuxiliares.hecho = true;
         var ps = [];
         try {
-            ps.push(fetch(raiz() + 'Data/CNQ_files.json').then(function (r) { return r.json(); })
+            ps.push(fetch(raiz() + 'Data/cnq/CNQ_files.json').then(function (r) { return r.json(); })
                 .then(function (j) { cnqAños = Object.keys(j.years || {}).map(Number).sort(function (a, b) { return b - a; }); invalidar(); })
                 .catch(function () { cnqAños = []; }));
             if (window.SitialPersonas) ps.push(window.SitialPersonas.cargarHonor(es() ? 'es' : 'en').then(function (l) { honorLista = l || []; invalidar(); }));
-            ps.push(fetch(raiz() + 'Data/newspapers.html').then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { noticias = parseNoticias(t); invalidar(); }).catch(function () {}));
+            ps.push(fetch(raiz() + 'Data/prensa/newspapers.html').then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { noticias = parseNoticias(t); invalidar(); }).catch(function () {}));
             ps.push(fetch(raiz() + 'Problem_Data/problemas_data.html').then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
                 var m = /<script[^>]*id="problemas-data"[^>]*>([\s\S]*?)<\/script>/.exec(t);
                 if (!m) return;
@@ -87,7 +87,7 @@
         cargarAuxiliares.p = Promise.all(ps.map(function (x) { return x.catch(function () {}); }));
         return cargarAuxiliares.p;
     }
-    // Noticias de prensa (no vídeos) con su resumen y palabras clave opcionales: Data/newspapers.html
+    // Noticias de prensa (no vídeos) con su resumen y palabras clave opcionales: Data/prensa/newspapers.html
     function parseNoticias(t) {
         var out = [], re = /<tr>\s*((?:<td>[\s\S]*?<\/td>\s*)+)<\/tr>/gi, m;
         var un = function (s) { return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').trim(); };

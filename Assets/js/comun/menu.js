@@ -414,7 +414,7 @@ background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16); bord
         });
     }
     function datos(archivo, id) {
-        return fetch(ROOT + 'Data/' + archivo).then(function (r) { if (!r.ok) throw new Error(archivo); return r.text(); }).then(function (t) {
+        return fetch(ROOT + 'Data/olimpiadas/' + archivo).then(function (r) { if (!r.ok) throw new Error(archivo); return r.text(); }).then(function (t) {
             var n = new DOMParser().parseFromString(t, 'text/html').getElementById(id);
             if (!n) return;
             var s = document.createElement('script'); s.textContent = n.textContent; document.head.appendChild(s);

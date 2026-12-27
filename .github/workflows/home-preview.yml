@@ -1,6 +1,6 @@
 name: Portada del Problema Preparatorio
 # Cuando se sube un nuevo Assets/docs/home.pdf: lo optimiza para la web (linealizado,
-# sin pérdida), genera la portada (Assets/docs/home-preview.jpg) y Data/home_docs.json.
+# sin pérdida), genera la portada (Assets/docs/home-preview.jpg) y Data/cnq/home_docs.json.
 on:
   push:
     branches: [main]
@@ -21,5 +21,5 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add Assets/docs/home.pdf Assets/docs/home-preview.jpg Data/home_docs.json
+          git add Assets/docs/home.pdf Assets/docs/home-preview.jpg Data/cnq/home_docs.json
           git diff --cached --quiet || (git commit -m "Actualizar portada y datos del Problema Preparatorio" && git pull --rebase && git push)

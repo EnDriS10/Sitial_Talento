@@ -4,8 +4,8 @@ import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { RAIZ, leer } from './helpers.mjs';
 
-test('Data/home_docs.json describe el PDF y la portada actuales', () => {
-  const d = JSON.parse(leer('Data/home_docs.json'));
+test('Data/cnq/home_docs.json describe el PDF y la portada actuales', () => {
+  const d = JSON.parse(leer('Data/cnq/home_docs.json'));
   assert.ok(existsSync(join(RAIZ, d.pdf)), 'falta ' + d.pdf);
   assert.equal(d.bytes, statSync(join(RAIZ, d.pdf)).size, 'el PDF cambió: ejecuta npm run home');
   if (d.poster) assert.ok(existsSync(join(RAIZ, d.poster)), 'falta ' + d.poster);
@@ -64,7 +64,7 @@ test('Menú: lupa entre «sección» y «modo», panel en el flujo de la página
 });
 
 test('Menú: todas las páginas usan el mismo (Assets/js/comun/menu.js) y en español dice «Inicio»', () => {
-  for (const p of ['index.html', 'media.html', 'noticias.html', 'Banco_Problemas.html', 'equipo.html', 'persona.html', 'Problem_Data/visor.html']) {
+  for (const p of ['index.html', 'paginas/media.html', 'paginas/noticias.html', 'paginas/Banco_Problemas.html', 'paginas/equipo.html', 'paginas/persona.html', 'Problem_Data/visor.html']) {
     const html = leer(p);
     assert.match(html, /<script src="(\.\.\/)?Assets\/js\/comun\/menu\.js" data-pagina="[a-z]+"/, p);
     assert.ok(!/class="(mp|np)-topbar"/.test(html), p + ' no debe tener una barra propia');
@@ -80,4 +80,12 @@ test('Inicio: los sublinks de la tarjeta Olimpiada Cubana esperan a que termine 
   assert.match(html, /else if \(tipo === 'cnq'\) irSubseccionCNQ\(dest\)/);
   assert.match(html, /window\.cambiarSeccion = function\(p, alTerminar\) \{\s*actualizarBreadcrumb\(p\);\s*_orig\(p, alTerminar\);/, 'el envoltorio debe reenviar el 2.º argumento');
   assert.ok(leer('Assets/js/comun/buscar.js').includes('irSubseccionCNQ') && leer('Assets/js/comun/buscar.js').includes('irSeccionYLuego'));
+});
+
+test('Carpetas: cada página de paginas/ conserva su dirección pública (vercel.json)', () => {
+  const reglas = JSON.parse(leer('vercel.json')).rewrites;
+  for (const n of ['media', 'noticias', 'equipo', 'persona', 'Banco_Problemas', 'offline']) {
+    assert.ok(leer(`paginas/${n}.html`).length > 0, n);
+    assert.ok(reglas.some((r) => r.source === `/${n}.html` && r.destination === `/paginas/${n}.html`), n);
+  }
 });

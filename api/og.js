@@ -107,7 +107,7 @@ function parseArrayObjetos(rawText, arrayName) {
 }
 
 async function buildCuadrito(origin, slug) {
-  const res = await fetch(`${origin}/Data/olympiad_data.html`);
+  const res = await fetch(`${origin}/Data/olimpiadas/olympiad_data.html`);
   const text = await res.text();
   const arrays = ['datosIChO', 'datosIMChO', 'datosOIAQ', 'datosOCACQ', 'datosOtras'];
   const labels = ['IChO', 'IMChO', 'OIAQ', 'OCACQ', 'Otras'];

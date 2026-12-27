@@ -466,10 +466,10 @@ mpAplicarIdioma();
 mpAplicarTema();
 
 // ════════════════════════════════════════════════════════════════════
-// CARGA DE FOTOS DESDE Data/media_data.html (const datosMedia = [...])
+// CARGA DE FOTOS DESDE Data/prensa/media_data.html (const datosMedia = [...])
 // ════════════════════════════════════════════════════════════════════
 // Ya no se lee Assets/Media vía la API de GitHub: la lista de fotos vive
-// en Data/media_data.html como un array JS, igual de espíritu que el
+// en Data/prensa/media_data.html como un array JS, igual de espíritu que el
 // resto de archivos de Data/ (CNQ_data.html, olympiad_data.html...).
 // Ejemplo: { name: "29_10_2022_oiaq_1", link: "https://i.imgur.com/09R24rp.jpeg" }
 
@@ -504,7 +504,7 @@ function _jsLiteralToJSON(src) {
 let _archivosCache = null;
 async function _listarArchivos() {
     if (_archivosCache) return _archivosCache;
-    const resp = await fetch('Data/media_data.html');
+    const resp = await fetch('Data/prensa/media_data.html');
     if (!resp.ok) throw new Error('HTTP ' + resp.status);
     const text = await resp.text();
 
@@ -525,7 +525,7 @@ async function _listarArchivos() {
     return archivos;
 }
 
-// Formato de "name" en Data/media_data.html: DD_MM_AAAA_evento[_num]
+// Formato de "name" en Data/prensa/media_data.html: DD_MM_AAAA_evento[_num]
 function _fechaDesdeNombre(nombre) {
     const m = nombre.match(/^(\d{2})_(\d{2})_(\d{4})/);
     if (!m) return null;
@@ -612,7 +612,7 @@ async function cargarGaleria() {
         const fotoParam = _fotoParamActual();
         if (fotoParam) abrirFoto(fotoParam, false);
     } catch (err) {
-        console.error('Error cargando Data/media_data.html:', err);
+        console.error('Error cargando Data/prensa/media_data.html:', err);
         cont.innerHTML = `<div class="mp-estado">⚠️ ${_t('error')}</div>`;
     }
 }

@@ -89,7 +89,7 @@ export function parseArray(raw, arrName) {
 // ── Cargadores (con caché de 5 min) ─────────────────────────────────
 export function cargarOlimpiadas(origin) {
   return memo('olim|' + origin, 300000, async () => {
-    const raw = await textoDe(origin, '/Data/olympiad_data.html');
+    const raw = await textoDe(origin, '/Data/olimpiadas/olympiad_data.html');
     const r = {};
     for (const k of OL_KEYS) r[k] = parseArray(raw, OL[k].arr);
     return r;
@@ -98,7 +98,7 @@ export function cargarOlimpiadas(origin) {
 
 export function cargarProfesores(origin) {
   return memo('prof|' + origin, 300000, async () => {
-    const raw = await textoDe(origin, '/Data/professor_data.html');
+    const raw = await textoDe(origin, '/Data/olimpiadas/professor_data.html');
     const r = {};
     for (const k of OL_KEYS) r[k] = parseArray(raw, OL[k].prof);
     return r;
@@ -107,7 +107,7 @@ export function cargarProfesores(origin) {
 
 export function cargarHonor(origin) {
   return memo('honor|' + origin, 300000, async () => {
-    const raw = await textoDe(origin, '/Data/honor_merece_ES.html');
+    const raw = await textoDe(origin, '/Data/honor/honor_merece_ES.html');
     const m = raw.match(/<script type="application\/json" id="honor-data">([\s\S]*?)<\/script>/);
     return m ? JSON.parse(m[1]) : [];
   });
@@ -115,7 +115,7 @@ export function cargarHonor(origin) {
 
 export function cargarMedia(origin) {
   return memo('media|' + origin, 300000, async () => {
-    const raw = await textoDe(origin, '/Data/media_data.html');
+    const raw = await textoDe(origin, '/Data/prensa/media_data.html');
     return [...raw.matchAll(/name:\s*"([^"]+)"\s*,\s*link:\s*"([^"]+)"/g)].map((x) => ({ name: x[1], link: x[2] }));
   });
 }

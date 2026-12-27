@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { leer, contextoDatos, valor } from './helpers.mjs';
 import { readdirSync } from 'node:fs';
 
-const cargar = (l) => JSON.parse(/<script[^>]*id="autor-data"[^>]*>([\s\S]*?)<\/script>/.exec(leer(`Data/autor_${l}.html`))[1]);
+const cargar = (l) => JSON.parse(/<script[^>]*id="autor-data"[^>]*>([\s\S]*?)<\/script>/.exec(leer(`Data/honor/autor_${l}.html`))[1]);
 const ES = cargar('ES'), EN = cargar('EN');
 
 test('el artículo del creador existe en ES y EN con los mismos campos y está vinculado a un cuadrito real', () => {
@@ -28,7 +28,7 @@ test('el artículo NO contiene datos de contacto ni identificadores personales',
 });
 
 test('solo se ve desde el cuadrito: no está en Honor, ni en el servidor (sitemap/OG/chatbot), ni en el buscador', () => {
-  for (const f of ['Data/honor_merece_ES.html', 'Data/honor_merece_EN.html']) {
+  for (const f of ['Data/honor/honor_merece_ES.html', 'Data/honor/honor_merece_EN.html']) {
     const lista = JSON.parse(/id="honor-data">([\s\S]*?)<\/script>/.exec(leer(f))[1]);
     assert.ok(!lista.some((h) => /^(creador|autor)/.test(h.id) || /acosta mart/i.test(h.nombre + h.nombreArticulo)), 'el artículo del creador no debe estar en ' + f);
   }

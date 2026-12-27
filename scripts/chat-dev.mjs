@@ -13,7 +13,10 @@ import tutor from '../api/tutor.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT || 3000);
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.md': 'text/markdown; charset=utf-8' };
-const REWRITES = { '/media': '/media.html', '/noticias': '/noticias.html', '/Banco_Problemas': '/Banco_Problemas.html' };
+// Las mismas reglas de direcciones que usa Vercel
+const REGLAS = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8')).rewrites
+  .filter((r) => !r.destination.startsWith('/api/'))
+  .map((r) => [new RegExp('^' + r.source.replace(/\./g, '\\.').replace(/\/:\w+\*/g, '(/.*)?').replace(/:\w+/g, '[^/]+') + '$'), r.destination]);
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
@@ -24,7 +27,8 @@ http.createServer(async (req, res) => {
     }
     return (url.pathname === '/api/tutor' ? tutor : chat)(req, res);
   }
-  let p = REWRITES[url.pathname] || decodeURIComponent(url.pathname);
+  let p = decodeURIComponent(url.pathname);
+  if (!fs.existsSync(path.join(ROOT, p)) || p === '/') p = (REGLAS.find(([rx]) => rx.test(p)) || [null, p])[1];
   if (p.endsWith('/')) p += 'index.html';
   let f = path.join(ROOT, p);
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) {

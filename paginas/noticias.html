@@ -566,7 +566,7 @@ function _jsLiteralToJSON(src) {
 }
 
 // ════════════════════════════════════════════════════════════════════
-// PRENSA Y CRÓNICAS / VIDEOS — leído de Data/newspapers.html (tabla)
+// PRENSA Y CRÓNICAS / VIDEOS — leído de Data/prensa/newspapers.html (tabla)
 // ════════════════════════════════════════════════════════════════════
 const NOTICIAS_POR_PAGINA = 3;
 const VIDEOS_POR_PAGINA = 6;
@@ -698,7 +698,7 @@ function renderFiltroAnios() {
 async function inicializarNoticias() {
     const container = document.getElementById('lista-noticias');
     try {
-        const response = await fetch('Data/newspapers.html');
+        const response = await fetch('Data/prensa/newspapers.html');
         if (!response.ok) throw new Error('HTTP ' + response.status);
         const text = await response.text();
         const doc = new DOMParser().parseFromString(text, 'text/html');
@@ -727,14 +727,14 @@ async function inicializarNoticias() {
         renderVideos();
         renderFiltroAnios();
     } catch (err) {
-        console.warn('Data/newspapers.html no encontrado o error al leer.', err);
+        console.warn('Data/prensa/newspapers.html no encontrado o error al leer.', err);
         if (container) container.innerHTML = `<div class="np-estado">⚠️ ${_t('errorNews')}</div>`;
     }
 }
 
 // ════════════════════════════════════════════════════════════════════
-// ENTREVISTAS EXCLUSIVAS — leído de Data/entrevistas_data.html
-// Formato esperado (mismo espíritu que Data/media_data.html):
+// ENTREVISTAS EXCLUSIVAS — leído de Data/prensa/entrevistas_data.html
+// Formato esperado (mismo espíritu que Data/prensa/media_data.html):
 //   const datosEntrevistas = [
 //     { nombre: "...", rol: "...", foto: "https://...", resumen: "...",
 //       fecha: "2026-05-12", link: "entrevistas/nombre.html" },
@@ -749,7 +749,7 @@ function _inicialesDe(nombre) {
 }
 
 async function _cargarEntrevistas() {
-    const resp = await fetch('Data/entrevistas_data.html');
+    const resp = await fetch('Data/prensa/entrevistas_data.html');
     if (!resp.ok) throw new Error('HTTP ' + resp.status);
     const text = await resp.text();
     const marker = text.indexOf('const datosEntrevistas = [');
@@ -830,7 +830,7 @@ async function inicializarEntrevistas() {
     try {
         _entrevistas = await _cargarEntrevistas();
     } catch (err) {
-        console.warn('Data/entrevistas_data.html no encontrado o error al leer.', err);
+        console.warn('Data/prensa/entrevistas_data.html no encontrado o error al leer.', err);
         _entrevistas = [];
     }
     renderEntrevistas();

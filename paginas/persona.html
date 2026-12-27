@@ -11,13 +11,13 @@ var q=location.search.replace(/^\?/,'');
 location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/^\/Sitial_Talento(?=\/|$)/i,'')||'/')+'?'+(q?q+'&':'')+'utm_source=ghpages'+location.hash);})();
 </script>
 <!-- Fija la "carpeta real" del sitio ANTES de cargar nada relativo, para que
-     la URL bonita (/Equipo/IChO/2026) no rompa las rutas Data/... y Assets/... -->
+     la URL bonita (/Persona/<nombre>) no rompa las rutas Data/... y Assets/... -->
 <base id="app-base-href" href="/">
 <script>
     (function () {
         var segs = location.pathname.split('/');
         var i = -1;
-        for (var k = 0; k < segs.length; k++) { if (segs[k] === 'Equipo') { i = k; break; } }
+        for (var k = 0; k < segs.length; k++) { if (segs[k] === 'Persona') { i = k; break; } }
         var p = i >= 0 ? segs.slice(0, i).join('/') + '/' : location.pathname.replace(/[^\/]*$/, '');
         document.getElementById('app-base-href').href = location.origin + p;
     })();
@@ -28,15 +28,15 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
     <meta name="theme-color" content="#04122b">
     <link rel="apple-touch-icon" href="Assets/icons/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="Assets/icons/icon-192.png">
-<title>Equipo — Sitial de Talentos Cubanos</title>
-<meta name="description" content="Equipo cubano en las olimpiadas de química: participantes, medallas, profesores y fotos — Sitial de Talentos Cubanos.">
+<title>Perfil — Sitial de Talentos Cubanos</title>
+<meta name="description" content="Perfil de una persona del Sitial: biografía, trayectoria como estudiante y profesor, y su cuadrito.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Equipo — Sitial de Talentos Cubanos">
-<meta property="og:description" content="Equipo cubano en las olimpiadas de química: participantes, medallas, profesores y fotos.">
+<meta property="og:title" content="Perfil — Sitial de Talentos Cubanos">
+<meta property="og:description" content="Perfil de una persona del Sitial: biografía, trayectoria y su cuadrito.">
 <meta property="og:image" content="https://sitialtalento.vercel.app/api/og">
 <meta property="og:url" content="https://sitialtalento.vercel.app/">
-<meta name="twitter:title" content="Equipo — Sitial de Talentos Cubanos">
-<meta name="twitter:description" content="Equipo cubano en las olimpiadas de química: participantes, medallas, profesores y fotos.">
+<meta name="twitter:title" content="Perfil — Sitial de Talentos Cubanos">
+<meta name="twitter:description" content="Perfil de una persona del Sitial: biografía, trayectoria y su cuadrito.">
 <meta name="twitter:image" content="https://sitialtalento.vercel.app/api/og">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" id="eq-canonical" href="https://sitialtalento.vercel.app/">
@@ -181,13 +181,58 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
     footer a { color: var(--gold-light); }
     .footer-links { display: flex; justify-content: center; gap: 24px; margin-bottom: 14px; flex-wrap: wrap; }
     .footer-links a { font-size: 13px; font-weight: 500; }
+
+    /* ── Persona (perfil conjunto: biografía + cuadrito) ── */
+    .pp-hero { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+    .pp-ava { flex: 0 0 104px; width: 104px; height: 104px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center;
+        background: rgba(255,255,255,.12); border: 3px solid var(--gold-light); color: #fff; font-size: 34px; font-weight: 700; }
+    .pp-ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pp-hero-txt { flex: 1; min-width: 240px; }
+    .pp-eyebrow { margin: 0 0 6px; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-light); }
+    .pp-name { margin: 0 0 6px; font-size: clamp(26px, 4vw, 38px); font-weight: 700; letter-spacing: var(--tracking-display,-.035em); line-height: 1.12; color: #fff; }
+    .pp-role { margin: 0 0 12px; font-size: 14px; color: rgba(255,255,255,.72); line-height: 1.5; }
+    .pp-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .pp-chip { padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(255,255,255,.12); color: #fff; }
+    .pp-chip.est { background: rgba(240,200,74,.2); color: var(--gold-light); }
+    .pp-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 30px; align-items: start; }
+    @media (max-width: 860px) { .pp-grid { grid-template-columns: 1fr; } }
+    .pp-h2 { margin: 0 0 14px; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); }
+    .pp-sec { margin-bottom: 34px; }
+    .pp-lead { margin: 0 0 18px; font-size: 19px; line-height: 1.55; font-weight: 500; letter-spacing: -.01em; color: var(--navy-text); max-width: 62ch; }
+    .pp-bio p { margin: 0 0 16px; font-size: 17px; line-height: 1.8; max-width: 66ch; }
+    .pp-aviso { margin: 14px 0 0; padding: 10px 14px; font-size: 13px; color: var(--text-muted); background: var(--card-bg); border: 1px dashed var(--border); border-radius: 10px; max-width: 66ch; }
+    .pp-tl { list-style: none; margin: 0; padding: 0; }
+    .pp-tl li { display: flex; align-items: baseline; gap: 12px; padding: 9px 0; border-bottom: 1px dotted var(--border); font-size: 14px; }
+    .pp-tl .y { flex: 0 0 44px; font-weight: 700; color: var(--navy-text); }
+    .pp-tl .r { flex: 0 0 22px; text-align: center; }
+    .pp-tl a { flex: 1; min-width: 0; font-weight: 500; }
+    .pp-tl a:hover { color: var(--accent); }
+    .pp-tl .m { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+    .pp-side { position: sticky; top: 76px; }
+    @media (max-width: 860px) { .pp-side { position: static; } }
+    .pp-cuadrito { padding: 22px 20px 20px; text-align: center; background: var(--card-bg); border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 2px 16px rgba(4,18,43,.07); }
+    .pp-cuadrito .tit { margin: 0 0 14px; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); }
+    .pp-cav { width: 92px; height: 92px; margin: 0 auto 12px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center;
+        background: var(--bg); border: 3px solid var(--gold); font-size: 30px; font-weight: 700; color: var(--navy-text); }
+    .pp-cav img { width: 100%; height: 100%; object-fit: cover; }
+    .pp-cname { margin: 0 0 2px; font-size: 17px; font-weight: 700; letter-spacing: -.01em; color: var(--navy-text); }
+    .pp-cyears { margin: 0 0 12px; font-size: 13px; color: var(--text-muted); }
+    .pp-cmed { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: 16px; }
+    .pp-cmed span { padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; background: var(--bg); border: 1px solid var(--border); }
+    .pp-cmed .oro { border-color: #d4a82a; } .pp-cmed .plata { border-color: #9aa6b8; } .pp-cmed .bronce { border-color: #c87941; } .pp-cmed .mencion { border-color: #4f86d6; }
+    .pp-prov { display: inline-block; margin-bottom: 12px; padding: 3px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; background: rgba(201,162,39,.15); color: var(--gold); }
+    .pp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 10px 16px; border-radius: 22px; border: 1px solid var(--navy); background: var(--navy); color: var(--bg);
+        font: 600 13px var(--font-primary,'DM Sans',sans-serif); cursor: pointer; text-decoration: none; }
+    .pp-btn:hover { opacity: .88; }
+    .pp-btn.sec { margin-top: 8px; background: transparent; color: var(--navy-text); border-color: var(--border); }
+    .pp-btn.sec:hover { border-color: var(--accent); color: var(--accent); opacity: 1; }
 </style>
 <link rel="stylesheet" href="Assets/css/typography.css">
 <link rel="stylesheet" href="Assets/css/modern-ui.css">
 </head>
 <body>
 
-<script src="Assets/js/comun/menu.js" data-pagina="equipo" data-tema="toggleTema" data-idioma="toggleIdioma" data-titulo="…" data-titulo-id="eq-crumb" data-volver="eqVolver" data-volver-id="eq-back" data-volver-texto-id="eq-back-label" data-volver-oculto></script>
+<script src="Assets/js/comun/menu.js" data-pagina="persona" data-tema="toggleTema" data-idioma="toggleIdioma" data-titulo="…" data-titulo-id="eq-crumb" data-volver="eqVolver" data-volver-id="eq-back" data-volver-texto-id="eq-back-label" data-volver-oculto></script>
 
 <div class="eq-main" id="eq-root"><div class="eq-estado">⏳ …</div></div>
 
@@ -199,13 +244,6 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
     </div>
     <p style="font-size:12px;opacity:.5;margin:6px 0 0;">© 2026 · Sitial de Talentos Cubanos en Olimpiadas de Química</p>
 </footer>
-
-<div class="eq-lb" id="eq-lb" onclick="cerrarFoto()">
-    <button class="eq-lb-close" onclick="event.stopPropagation();cerrarFoto()" aria-label="Cerrar">✕</button>
-    <button class="eq-lb-prev" id="eq-lb-prev" onclick="event.stopPropagation();navFoto(-1)" aria-label="Anterior">‹</button>
-    <img id="eq-lb-img" src="" alt="" onclick="event.stopPropagation()">
-    <button class="eq-lb-next" id="eq-lb-next" onclick="event.stopPropagation();navFoto(1)" aria-label="Siguiente">›</button>
-</div>
 
 <div class="eq-share-ov" id="eq-share-ov" onclick="cerrarCompartir()">
     <div class="eq-share-sheet" onclick="event.stopPropagation()">
@@ -223,27 +261,22 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
 <div class="eq-toast" id="eq-toast"></div>
 
 <script src="Assets/js/funciones/equipos.js"></script>
+<script src="Assets/js/funciones/personas.js"></script>
 <script>
 // ═══════════════ i18n / tema ═══════════════
 const T_ = {
-  es: { home:'Home', team:'Equipo', students:'Participantes', teachers:'Profesores y delegación', photos:'Fotos', participants:'Participantes',
-        medals:'Medallas', gold:'Oro', silver:'Plata', bronze:'Bronce', mention:'Mención', sede:'Sede', edition:'Edición', share:'Compartir', copyLink:'Copiar enlace',
-        copy:'Copiar', more:'Más', copied:'¡Enlace copiado!', copyFail:'No se pudo copiar el enlace', loading:'Cargando…', rank:'Rank',
-        nodata:'No hay datos para esta olimpiada y año.', backHome:'Volver al inicio', allPhotos:'Ver toda la galería de Media →', history:'Ver historial completo →',
-        loadErr:'No se pudieron cargar los datos del equipo.', prev:'Año anterior', next:'Año siguiente', filterBy:'Olimpiadas de ese año:',
-        m_oro:'Medalla de Oro', m_plata:'Medalla de Plata', m_bronce:'Medalla de Bronce', m_mencion:'Mención Honorífica', m_participante:'Participante',
-        shareText:'Mira el equipo cubano de', other:'Otras olimpiadas', noRole:'Delegación',
-         teams:'Equipos', allYear:'Todas las olimpiadas de', yearEyebrow:'Olimpiadas internacionales de Química', olympiads:'olimpiadas', back:'Volver',
-         shareYear:'Mira los equipos cubanos en las olimpiadas internacionales de', goTo:'Ir a', yearLink:'Ver todas las olimpiadas de este año' },
-  en: { home:'Home', team:'Team', students:'Participants', teachers:'Teachers & delegation', photos:'Photos', participants:'Participants',
-        medals:'Medals', gold:'Gold', silver:'Silver', bronze:'Bronze', mention:'Mention', sede:'Venue', edition:'Edition', share:'Share', copyLink:'Copy link',
-        copy:'Copy', more:'More', copied:'Link copied!', copyFail:'Could not copy link', loading:'Loading…', rank:'Rank',
-        nodata:'No data for this olympiad and year.', backHome:'Back to home', allPhotos:'See the full Media gallery →', history:'See full history →',
-        loadErr:'The team data could not be loaded.', prev:'Previous year', next:'Next year', filterBy:'Olympiads that year:',
-        m_oro:'Gold Medal', m_plata:'Silver Medal', m_bronce:'Bronze Medal', m_mencion:'Honourable Mention', m_participante:'Participant',
-        shareText:'Check out the Cuban team at', other:'Other olympiads', noRole:'Delegation',
-         teams:'Teams', allYear:'All olympiads of', yearEyebrow:'International chemistry olympiads', olympiads:'olympiads', back:'Back',
-         shareYear:'Check out the Cuban teams at the international olympiads of', goTo:'Go to', yearLink:'See all the olympiads of this year' }
+  es: { home:'Home', back:'Volver', person:'Perfil', share:'Compartir', copyLink:'Copiar enlace', copy:'Copiar', copied:'¡Enlace copiado!', copyFail:'No se pudo copiar el enlace',
+        nodata:'No se encontró a esta persona.', backHome:'Volver al inicio', loadErr:'No se pudieron cargar los datos.',
+        bio:'Biografía', bioAuto:'Reseña', bioAutoNote:'Todavía no hay una biografía escrita; esta reseña se genera con los datos del Sitial.',
+        career:'Trayectoria', cuadrito:'Su cuadrito', openSitial:'Abrir en el Sitial', openHonor:'Ver artículo en Honor', openTeam:'Ver equipo',
+        student:'Estudiante', teacher:'Profesor', years:'años', shareText:'Conoce el perfil de', medalsTitle:'Medallas',
+        m_oro:'Oro', m_plata:'Plata', m_bronce:'Bronce', m_mencion:'Mención', m_participante:'Participante' },
+  en: { home:'Home', back:'Back', person:'Profile', share:'Share', copyLink:'Copy link', copy:'Copy', copied:'Link copied!', copyFail:'Could not copy link',
+        nodata:'This person was not found.', backHome:'Back to home', loadErr:'The data could not be loaded.',
+        bio:'Biography', bioAuto:'Overview', bioAutoNote:'There is no written biography yet; this overview is generated from the Sitial data.',
+        career:'Career', cuadrito:'Their card', openSitial:'Open in the Sitial', openHonor:'See the Honor article', openTeam:'View team',
+        student:'Student', teacher:'Teacher', years:'years', shareText:'Meet', medalsTitle:'Medals',
+        m_oro:'Gold', m_plata:'Silver', m_bronce:'Bronze', m_mencion:'Mention', m_participante:'Participant' }
 };
 function L() { try { const g = localStorage.getItem('lang'); if (g) return g; const n = (navigator.language || 'es').toLowerCase(); return n.startsWith('en') ? 'en' : 'es'; } catch (e) { return 'es'; } }
 function t(k) { return (T_[L()] || T_.es)[k] || T_.es[k] || k; }
@@ -267,264 +300,107 @@ function aplicarIdiomaEstatico() {
 }
 aplicarTema(); aplicarIdiomaEstatico();
 
-// ═══════════════ Constantes ═══════════════
-const PROV = { AR:'Artemisa', CA:'Ciego de Ávila', CM:'Camagüey', CF:'Cienfuegos', GR:'Granma', GU:'Guantánamo', LH:'La Habana', HO:'Holguín', LT:'Las Tunas', MT:'Matanzas', MA:'Mayabeque', PR:'Pinar del Río', SC:'Santiago de Cuba', SS:'Sancti Spíritus', VC:'Villa Clara', IJ:'Isla de la Juventud' };
-const MED_ORDEN = { oro:1, plata:2, bronce:3, mencion:4, participante:5 };
-const OL_INFO = {
-  icho:  { short:'IChO',  es:'Olimpiada Internacional de Química', en:'International Chemistry Olympiad' },
-  imcho: { short:'IMChO', es:'Olimpiada Internacional Mendeléiev de Química', en:'Mendeleev International Chemistry Olympiad' },
-  oiaq:  { short:'OIAQ',  es:'Olimpiada Iberoamericana de Química', en:'Ibero-American Chemistry Olympiad' },
-  ocacq: { short:'OCACQ', es:'Olimpiada Centroamericana y del Caribe de Química', en:'Central American & Caribbean Chemistry Olympiad' },
-  otras: { short:'Otras', es:'Otras olimpiadas de química', en:'Other chemistry olympiads' }
-};
-const OL_PATH = { icho:'IChO', imcho:'IMChO', oiaq:'OIAQ', ocacq:'OCACQ', otras:'Otros' };
-const OL_FROM = { icho:'icho', imcho:'imcho', oiaq:'oiaq', ocacq:'ocacq', otros:'otras', otras:'otras', otra:'otras', otro:'otras' };
-
 // ═══════════════ Utilidades ═══════════════
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
 function ini(n) { return String(n || '').split(' ').slice(0, 2).map(p => p[0]).join('').toUpperCase(); }
-function slug(n) { return (n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
 function thumb(u) { const m = /^(https:\/\/i\.imgur\.com\/)([A-Za-z0-9]{7})(\.(?:png|jpe?g))$/i.exec(u || ''); return m ? m[1] + m[2] + 't' + m[3] : u; }
 function avFail(img) {
     if (!img.dataset.t && img.dataset.full) { img.dataset.t = 1; img.src = img.dataset.full; return; }
-    const s = document.createElement('span'); s.className = 'eq-ini'; s.textContent = img.dataset.ini || '';
-    img.replaceWith(s);
+    img.replaceWith(document.createTextNode(img.dataset.ini || ''));
 }
-function avatar(nombre, foto) {
-    return foto ? `<img loading="lazy" src="${esc(thumb(foto))}" data-full="${esc(foto)}" data-ini="${esc(ini(nombre))}" alt="${esc(nombre)}" onerror="avFail(this)">`
-                : `<span class="eq-ini">${esc(ini(nombre))}</span>`;
+function foto(nombre, url, grande) {
+    return url ? `<img src="${esc(grande ? url : thumb(url))}" data-full="${esc(url)}" data-ini="${esc(ini(nombre))}" alt="${esc(nombre)}" onerror="avFail(this)">` : esc(ini(nombre));
 }
-function hrefEquipo(ol, año, sub) {
-    return 'equipo.html?ol=' + ol + '&anio=' + año + (sub ? '&sub=' + encodeURIComponent(sub) : '');
-}
-function hrefSitial(n) { return new URL('Historial_Medallas/cuadrito=' + encodeURIComponent(slug(n)) + '#sitial', document.baseURI).href; }
 function toast(m) { const e = document.getElementById('eq-toast'); e.textContent = m; e.classList.add('visible'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('visible'), 2200); }
-
-// Carga de datos (mismo mecanismo que index.html: se ejecuta el <script> embebido)
 async function cargarScript(url, id) {
     const r = await fetch(url); if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + url);
     const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
     const el = doc.getElementById(id); if (!el) throw new Error('No se encontró #' + id);
     const s = document.createElement('script'); s.textContent = el.textContent; document.head.appendChild(s);
 }
-function quitarComentarios(src) {
-    let out = '', inStr = false, q = '', esc_ = false, i = 0;
-    while (i < src.length) {
-        const c = src[i];
-        if (esc_) { out += c; esc_ = false; i++; continue; }
-        if (c === '\\' && inStr) { out += c; esc_ = true; i++; continue; }
-        if (!inStr && (c === '"' || c === "'")) { inStr = true; q = c; out += c; i++; continue; }
-        if (inStr && c === q) { inStr = false; out += c; i++; continue; }
-        if (!inStr && c === '/' && src[i + 1] === '/') { while (i < src.length && src[i] !== '\n') i++; continue; }
-        out += c; i++;
-    }
-    return out;
-}
-function jsAJSON(src) {
-    return quitarComentarios(src).replace(/,(\s*[\]\}])/g, '$1').replace(/(^|[{,])\s*([^\s"'0-9{},\[\]:][^\s:,\]{}]*)\s*:/gm, (m, pre, key) => (key[0] === '"' || key[0] === "'") ? m : `${pre} "${key.trim()}":`);
-}
-async function cargarMedia() {
-    const r = await fetch('Data/media_data.html'); if (!r.ok) throw new Error('HTTP ' + r.status);
-    const text = await r.text(); const marker = text.indexOf('const datosMedia = [');
-    if (marker === -1) throw new Error('sin datosMedia');
-    let dep = 0, i = text.indexOf('['); i = text.indexOf('[', marker); const start = i;
-    for (; i < text.length; i++) { if (text[i] === '[') dep++; else if (text[i] === ']') { dep--; if (dep === 0) break; } }
-    return JSON.parse(jsAJSON(text.slice(start, i + 1))).map(d => ({ nombre: (d.name || '').trim(), url: (d.link || '').trim() })).filter(a => a.nombre && a.url);
-}
-
-// ═══════════════ Parámetros ═══════════════
 function parseParams() {
     const segs = location.pathname.split('/').filter(Boolean).map(s => { try { return decodeURIComponent(s); } catch (e) { return s; } });
-    const i = segs.indexOf('Equipo');
-    let ol = i >= 0 ? segs[i + 1] : null, anio = i >= 0 ? segs[i + 2] : null, sub = i >= 0 ? segs[i + 3] : null;
-    const q = new URLSearchParams(location.search);
-    if (ol && /^\d{4}$/.test(ol) && !anio) { anio = ol; ol = null; }   // /Equipo/2026
-    ol = q.get('ol') || ol; anio = q.get('anio') || anio; sub = q.get('sub') || sub;
-    return { ol: OL_FROM[String(ol || '').toLowerCase()] || null, olRaw: ol || null, año: Number(anio) || null, sub: sub || null };
+    const i = segs.indexOf('Persona');
+    let n = i >= 0 ? segs[i + 1] : null;
+    return { n: new URLSearchParams(location.search).get('n') || n || null };
 }
-const P = parseParams();
-let FOTOS = [], FOTOS_EQ = [], _fi = 0;
+const Q = parseParams();
 
-function fechaDe(n) { const m = n.match(/^(\d{2})_(\d{2})_(\d{4})/); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; }
-function eventoDe(n) { const m = n.match(/^\d{2}_\d{2}_\d{4}_([a-zA-Z]+)(?:_\d+)?(?:\.\w+)?$/); return m ? m[1].toLowerCase() : null; }
-function numDe(n) { const m = n.match(/^\d{2}_\d{2}_\d{4}_[a-zA-Z]+_(\d+)/); return m ? +m[1] : 0; }
+// ═══════════════ Página ═══════════════
+const MEDAL_EMOJI = { oro:'🥇', plata:'🥈', bronce:'🥉', mencion:'🎖', participante:'' };
+async function render() {
+    const root = document.getElementById('eq-root'), SP = SitialPersonas;
+    const p = Q.n ? SP.perfil(Q.n) : null;
+    if (!p) { root.innerHTML = `<div class="eq-estado">${t('nodata')}<br><br><a href="index.html#inicio">${t('backHome')}</a></div>`; return; }
+    const honor = SP.honorDe(p, await SP.cargarHonor(L()));
+    const es = L() === 'es', M = SP.MED[L()];
+    const fotoUrl = (honor && honor.foto) || p.foto || '';
+    const nombre = (honor && honor.nombreArticulo) || p.nombre;
+    document.title = `${nombre} | Sitial de Talentos`;
+    document.getElementById('eq-crumb').textContent = nombre;
 
-// ═══════════════ Render ═══════════════
-function render() {
-    const root = document.getElementById('eq-root');
-    const lang = L();
-    if (!P.olRaw && P.año) { renderAño(); return; }
-    if (!P.ol || !P.año) { root.innerHTML = `<div class="eq-estado">${t('nodata')}<br><br><a href="index.html#inicio">${t('backHome')}</a></div>`; return; }
+    // Roles
+    const chips = [];
+    if (p.est.length) chips.push(`<span class="pp-chip est">🎓 ${t('student')} · ${SP.rangos(p.est.map(e => e.año))}</span>`);
+    if (p.prof.length) chips.push(`<span class="pp-chip">👨‍🏫 ${t('teacher')} · ${SP.rangos(p.prof.map(e => e.año))}</span>`);
+    if (honor && honor.role) chips.push(`<span class="pp-chip">${esc(honor.role)}</span>`);
 
-    const K = P.ol, toL = v => String(v || '').toLowerCase();
-    const eOl = typeof todasLasOlimpiadas !== 'undefined' ? todasLasOlimpiadas : {};
-    const eOtras = typeof datosOtras !== 'undefined' && Array.isArray(datosOtras) ? datosOtras : [];
-    const pAll = window.todasLosProfesores || {};
-    const estAll = K === 'otras' ? eOtras : (eOl[K] || []);
-    const profAll = pAll[K] || [];
-    const match = r => !P.sub || toL(r.Olimp) === toL(P.sub);
-
-    const años = [...new Set([...estAll, ...profAll].map(r => Number(r.año)).filter(Boolean))].sort((a, b) => b - a);
-    const est = estAll.filter(r => Number(r.año) === P.año && match(r)).sort((a, b) =>
-        (MED_ORDEN[a.medalla] - MED_ORDEN[b.medalla]) || ((a.rank == null ? 1e9 : a.rank) - (b.rank == null ? 1e9 : b.rank)) || (a.nombre || '').localeCompare(b.nombre || ''));
-    const prof = profAll.filter(r => Number(r.año) === P.año && match(r)).sort((a, b) => (a.nombre || '').localeCompare(b.nombre || ''));
-    const fotosEst = typeof fotosPorNombre !== 'undefined' ? fotosPorNombre : {};
-    const fotosProf = window.fotosPorNombreProfesor || {};
-
-    const olimpsEseAño = K === 'otras' ? [...new Set(estAll.filter(r => Number(r.año) === P.año).map(r => r.Olimp).filter(Boolean))] : [];
-    let corto = OL_INFO[K].short, largo = OL_INFO[K][lang];
-    if (K === 'otras') {
-        const unico = P.sub || (olimpsEseAño.length === 1 ? olimpsEseAño[0] : null);
-        if (unico) { corto = unico; const f = est[0] || estAll.find(r => toL(r.Olimp) === toL(unico)); if (f && f.Olimpiada) largo = f.Olimpiada; }
-        else corto = t('other');
-    }
-    const titulo = `${corto} ${P.año}`;
-    document.title = `${titulo} — ${t('team')} | Sitial de Talentos`;
-    document.getElementById('eq-crumb').textContent = titulo;
-
-    if (!est.length && !prof.length) {
-        root.innerHTML = `<div class="eq-estado">${t('nodata')}<br><br><a href="index.html#inicio">${t('backHome')}</a></div>`; return;
+    // Biografía (lo principal): la de Honor si existe; si no, una reseña con los datos
+    let bio;
+    if (honor && honor.paragrafos && honor.paragrafos.length) {
+        bio = `<div class="pp-sec pp-bio"><h2 class="pp-h2">${t('bio')}</h2>` +
+              (honor.descripcionCorta ? `<p class="pp-lead">${honor.descripcionCorta}</p>` : '') +
+              honor.paragrafos.map(x => `<p>${x}</p>`).join('') + '</div>';
+    } else {
+        bio = `<div class="pp-sec pp-bio"><h2 class="pp-h2">${t('bioAuto')}</h2><p>${esc(SP.textoAuto(p, L()))}</p><p class="pp-aviso">${t('bioAutoNote')}</p></div>`;
     }
 
-    const ref = est[0] || prof[0];
-    const sedeTxt = [ref.pais, ref.sede].filter(Boolean).join(' ');
-    const cnt = m => est.filter(r => r.medalla === m).length;
-    const nMed = cnt('oro') + cnt('plata') + cnt('bronce') + cnt('mencion');
-    const desc = `${titulo}: ${est.length} ${t('participants').toLowerCase()}, ${nMed} ${t('medals').toLowerCase()}${sedeTxt ? ' · ' + sedeTxt : ''}`;
-    const setMeta = (s, v) => { const e = document.querySelector(s); if (e) e.setAttribute('content', v); };
-    setMeta('meta[name="description"]', desc); setMeta('meta[property="og:description"]', desc);
-    setMeta('meta[property="og:title"]', `${titulo} — ${t('team')} | Sitial de Talentos`);
-    document.getElementById('eq-canonical').href = location.href.split('#')[0];
+    // Trayectoria (estudiante + profesor, por año)
+    const filas = p.est.map(e => ({ año: e.año, rol: '🎓', e, txt: `${e.corto}${e.ed ? ' · #' + e.ed : ''}`, med: e.medalla !== 'participante' ? (MEDAL_EMOJI[e.medalla] + ' ' + t('m_' + e.medalla)) : t('m_participante'), nota: t('student') }))
+        .concat(p.prof.map(e => ({ año: e.año, rol: '👨‍🏫', e, txt: `${e.corto}${e.ed ? ' · #' + e.ed : ''}`, med: t('teacher'), nota: '' })))
+        .sort((a, b) => a.año - b.año);
+    const tl = `<div class="pp-sec"><h2 class="pp-h2">${t('career')}</h2><ul class="pp-tl">` +
+        filas.map(f => `<li><span class="y">${f.año}</span><span class="r">${f.rol}</span><a href="${esc(SP.hrefEvento(f.e))}" onclick="SitialEquipos.recordarOrigen()">${esc(f.txt)}${f.e.sede ? ' <span class="m">· ' + esc(f.e.sede) + '</span>' : ''}</a><span class="m">${esc(f.med)}</span></li>`).join('') +
+        '</ul></div>';
 
-    // Navegación de años
-    const idx = años.indexOf(P.año);
-    const opts = años.map(a => `<option value="${a}"${a === P.año ? ' selected' : ''}>${a}</option>`).join('');
-    const prevA = idx >= 0 && idx < años.length - 1 ? años[idx + 1] : null, nextA = idx > 0 ? años[idx - 1] : null;
-
-    // Medallistas con tarjeta en el sitial
-    const conSitial = new Set();
-    [...Object.values(eOl).flat(), ...eOtras].forEach(r => { if (r.nombre && r.medalla && r.medalla !== 'participante') conSitial.add(r.nombre); });
-
-    const subChips = (K === 'otras' && olimpsEseAño.length > 1) ? `<div class="eq-subchips">
-        <a class="eq-subchip${!P.sub ? ' activo' : ''}" href="${hrefEquipo('otras', P.año)}">${t('other')}</a>
-        ${olimpsEseAño.map(o => `<a class="eq-subchip${toL(P.sub) === toL(o) ? ' activo' : ''}" href="${hrefEquipo('otras', P.año, o)}">${esc(o)}</a>`).join('')}</div>` : '';
-
-    const cardEst = r => {
-        const nm = conSitial.has(r.nombre) ? `<a class="eq-name" href="${esc(hrefSitial(r.nombre))}">${esc(r.nombre)}</a>` : `<span class="eq-name">${esc(r.nombre)}</span>`;
-        return `<div class="eq-card" data-m="${esc(r.medalla)}"><div class="eq-av">${avatar(r.nombre, fotosEst[r.nombre])}</div>
-            <div class="eq-info">${nm}<div class="eq-meta">${r.prov ? `<span class="prov" title="${esc(PROV[r.prov] || '')}">${esc(r.prov)}</span>` : ''}
-            <span class="badge badge-${esc(r.medalla)}"><i></i>${esc(t('m_' + r.medalla))}</span>${r.rank != null ? `<span class="eq-rank">${t('rank')} ${esc(r.rank)}</span>` : ''}</div></div></div>`;
-    };
-    const cardProf = r => `<div class="eq-card"><div class="eq-av">${avatar(r.nombre, fotosProf[r.nombre] || fotosEst[r.nombre])}</div>
-        <div class="eq-info"><span class="eq-name">${esc(r.nombre)}</span><div class="eq-meta"><span class="rol-tag">${esc(r.rol || t('noRole'))}</span></div></div></div>`;
+    // Su cuadrito (la tarjeta del Sitial)
+    let side = '';
+    if (p.est.length) {
+        const conMed = p.est.filter(e => e.medalla !== 'participante');
+        const años = p.est.map(e => e.año), rango = Math.min(...años) === Math.max(...años) ? String(años[0]) : `${Math.min(...años)} – ${Math.max(...años)}`;
+        side = `<aside class="pp-side"><div class="pp-cuadrito"><p class="tit">🏅 ${t('cuadrito')}</p>
+            <div class="pp-cav">${foto(p.nombre, p.foto || fotoUrl)}</div>
+            <h3 class="pp-cname">${esc(p.nombre)}</h3><p class="pp-cyears">${rango}</p>
+            ${p.prov ? `<span class="pp-prov">${esc(SP.PROV[p.prov] || p.prov)}</span>` : ''}
+            <div class="pp-cmed">${conMed.map(e => `<span class="${e.medalla}">${MEDAL_EMOJI[e.medalla]} ${esc(e.corto)} ${e.año}</span>`).join('') || `<span>${t('m_participante')}</span>`}</div>
+            ${conMed.length ? `<a class="pp-btn" href="${esc(SP.hrefCuadrito(p))}">${t('openSitial')} →</a>` : ''}
+            ${honor ? `<a class="pp-btn sec" href="${esc(SP.hrefHonor(honor))}">${t('openHonor')}</a>` : ''}
+        </div></aside>`;
+    } else if (honor) {
+        side = `<aside class="pp-side"><div class="pp-cuadrito"><a class="pp-btn sec" style="margin:0" href="${esc(SP.hrefHonor(honor))}">${t('openHonor')}</a></div></aside>`;
+    }
 
     root.innerHTML = `
-    <section class="eq-hero">
-        <div class="eq-flag"><span></span><span></span><span></span><span></span><span></span></div>
-        <p class="eq-eyebrow">${esc(largo)}</p>
-        <h1 class="eq-title">${esc(corto)} <em><a class="eq-ylink" href="${esc(SitialEquipos.hrefAño(P.año))}" title="${esc(t('yearLink'))}">${P.año}</a></em></h1>
-        <p class="eq-subtitle">${esc(t('team'))} · Cuba${ref.ed ? ' · ' + t('edition') + ' ' + esc(ref.ed) : ''}</p>
-        ${sedeTxt ? `<p class="eq-sede">${esc(sedeTxt)}</p>` : ''}
-        <div class="eq-hero-actions">
-            <button class="eq-btn eq-btn-gold" onclick="abrirCompartir()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.5" x2="15.4" y2="6.5"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/></svg>${t('share')}</button>
-            <a class="eq-btn eq-btn-ghost" href="${esc(SitialEquipos.hrefAño(P.año))}">🌐 ${t('allYear')} ${P.año}</a>
-            <div class="eq-yearnav">
-                <button ${prevA ? `onclick="location.href='${hrefEquipo(K, prevA, P.sub)}'"` : 'disabled'} title="${t('prev')}">◀</button>
-                <select onchange="location.href='${'equipo.html?ol=' + K}&anio='+this.value${P.sub ? "+'&sub=" + encodeURIComponent(P.sub) + "'" : ''}" aria-label="Año">${opts}</select>
-                <button ${nextA ? `onclick="location.href='${hrefEquipo(K, nextA, P.sub)}'"` : 'disabled'} title="${t('next')}">▶</button>
-            </div>
+    <section class="eq-hero pp-hero">
+        <div class="pp-ava">${foto(p.nombre, fotoUrl, true)}</div>
+        <div class="pp-hero-txt">
+            <p class="pp-eyebrow">${t('person')}</p>
+            <h1 class="pp-name">${esc(nombre)}</h1>
+            ${honor && honor.subtituloArticulo ? `<p class="pp-role">${esc(honor.subtituloArticulo)}</p>` : ''}
+            <div class="pp-chips">${chips.join('')}</div>
+            <div class="eq-hero-actions"><button class="eq-btn eq-btn-gold" onclick="abrirCompartir()">${t('share')}</button></div>
         </div>
     </section>
-    ${subChips}
-    <div class="eq-stats">
-        <div class="eq-stat"><b>${est.length}</b><span>${t('participants')}</span></div>
-        <div class="eq-stat"><b>${cnt('oro')}</b><span>🥇 ${t('gold')}</span></div>
-        <div class="eq-stat"><b>${cnt('plata')}</b><span>🥈 ${t('silver')}</span></div>
-        <div class="eq-stat"><b>${cnt('bronce')}</b><span>🥉 ${t('bronze')}</span></div>
-        <div class="eq-stat"><b>${cnt('mencion')}</b><span>🎖 ${t('mention')}</span></div>
-    </div>
-    ${est.length ? `<section class="eq-section"><h2 class="eq-h2">🎓 ${t('students')} <span class="eq-count">${est.length}</span></h2><div class="eq-grid">${est.map(cardEst).join('')}</div></section>` : ''}
-    ${prof.length ? `<section class="eq-section"><h2 class="eq-h2">👨‍🏫 ${t('teachers')} <span class="eq-count">${prof.length}</span></h2><div class="eq-grid">${prof.map(cardProf).join('')}</div></section>` : ''}
-    <section class="eq-section" id="eq-fotos-sec" style="display:none"><h2 class="eq-h2">📸 ${t('photos')} <span class="eq-count" id="eq-fotos-n"></span></h2><div class="eq-gallery" id="eq-gallery"></div></section>
-    <div class="eq-links"><a href="media.html">${t('allPhotos')}</a><a href="${esc(new URL('Historial_Eventos/' + OL_PATH[K], document.baseURI).href)}">${t('history')}</a></div>`;
+    <div class="pp-grid"><div>${bio}${tl}</div>${side}</div>`;
 
-    // Fotos de Media del mismo evento y año
-    FOTOS_EQ = FOTOS.filter(f => f.fecha && f.fecha.getFullYear() === P.año && (OL_FROM[f.evento] === K));
-    if (FOTOS_EQ.length) {
-        document.getElementById('eq-fotos-sec').style.display = '';
-        document.getElementById('eq-fotos-n').textContent = FOTOS_EQ.length;
-        const g = document.getElementById('eq-gallery');
-        FOTOS_EQ.forEach((f, i) => { const im = document.createElement('img'); im.src = f.url; im.loading = 'lazy'; im.alt = titulo; im.onclick = () => abrirFoto(i); im.onerror = () => im.remove(); g.appendChild(im); });
-    }
-    // URL bonita para compartir
-    try {
-        const bonita = new URL('Equipo/' + OL_PATH[K] + '/' + P.año + (P.sub ? '/' + encodeURIComponent(P.sub) : ''), document.baseURI);
+    try {   // URL bonita /Persona/<slug>
+        const bonita = new URL('Persona/' + p.slug, document.baseURI);
         if (location.protocol.startsWith('http') && location.pathname !== bonita.pathname) history.replaceState(null, '', bonita.pathname + location.hash);
     } catch (e) {}
+    window._persona = nombre;
 }
 
-// ═══════════════ Vista de un año: todas las olimpiadas ═══════════════
-function renderAño() {
-    const root = document.getElementById('eq-root'), E = SitialEquipos;
-    const gs = E.grupos(P.año), años = E.años();
-    if (!gs.length) { root.innerHTML = `<div class="eq-estado">${t('nodata')}<br><br><a href="index.html#inicio">${t('backHome')}</a></div>`; return; }
-    const R = E.resumen(P.año), titulo = `${t('teams')} ${P.año}`;
-    document.title = `${titulo} | Sitial de Talentos`;
-    document.getElementById('eq-crumb').textContent = titulo;
-    const nMed = R.oro + R.plata + R.bronce + R.mencion;
-    const desc = `${titulo}: ${gs.map(g => g.corto).join(', ')} — ${R.participantes} ${t('participants').toLowerCase()}, ${nMed} ${t('medals').toLowerCase()}`;
-    const setMeta = (sel, v) => { const e = document.querySelector(sel); if (e) e.setAttribute('content', v); };
-    setMeta('meta[name="description"]', desc); setMeta('meta[property="og:description"]', desc); setMeta('meta[property="og:title"]', `${titulo} | Sitial de Talentos`);
-    document.getElementById('eq-canonical').href = location.href.split('#')[0];
-
-    const idx = años.indexOf(P.año);
-    const prevA = idx >= 0 && idx < años.length - 1 ? años[idx + 1] : null, nextA = idx > 0 ? años[idx - 1] : null;
-    const opts = años.map(a => `<option value="${a}"${a === P.año ? ' selected' : ''}>${a}</option>`).join('');
-    const ic = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.5" x2="15.4" y2="6.5"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/></svg>';
-    const sit = E.conSitial();
-
-    root.innerHTML = `
-    <section class="eq-hero">
-        <div class="eq-flag"><span></span><span></span><span></span><span></span><span></span></div>
-        <p class="eq-eyebrow">${t('yearEyebrow')}</p>
-        <h1 class="eq-title">${t('teams')} <em>${P.año}</em></h1>
-        <p class="eq-subtitle">Cuba · ${R.olimpiadas} ${t('olympiads')} · ${R.participantes} ${t('participants').toLowerCase()}</p>
-        <div class="eq-hero-actions">
-            <button class="eq-btn eq-btn-gold" onclick="abrirCompartir()">${ic}${t('share')}</button>
-            <div class="eq-yearnav">
-                <button ${prevA ? `onclick="location.href='${E.hrefAño(prevA)}'"` : 'disabled'} title="${t('prev')}">◀</button>
-                <select onchange="location.href='equipo.html?anio='+this.value" aria-label="Año">${opts}</select>
-                <button ${nextA ? `onclick="location.href='${E.hrefAño(nextA)}'"` : 'disabled'} title="${t('next')}">▶</button>
-            </div>
-        </div>
-        <div class="eq-hero-actions eq-exports">
-            <button class="eq-btn eq-btn-ghost" onclick="SitialEquipos.exportar(${P.año},'xlsx')">⬇ Excel</button>
-            <button class="eq-btn eq-btn-ghost" onclick="SitialEquipos.exportar(${P.año},'csv')">⬇ CSV</button>
-            <button class="eq-btn eq-btn-ghost" onclick="SitialEquipos.exportar(${P.año},'print')">🖨 ${L() === 'es' ? 'Imprimir' : 'Print'}</button>
-            <button class="eq-btn eq-btn-ghost" onclick="SitialEquipos.exportar(${P.año},'word')">📄 Word</button>
-        </div>
-    </section>
-    <div class="eq-stats">
-        <div class="eq-stat"><b>${R.participantes}</b><span>${t('participants')}</span></div>
-        <div class="eq-stat"><b>${R.oro}</b><span>🥇 ${t('gold')}</span></div>
-        <div class="eq-stat"><b>${R.plata}</b><span>🥈 ${t('silver')}</span></div>
-        <div class="eq-stat"><b>${R.bronce}</b><span>🥉 ${t('bronze')}</span></div>
-        <div class="eq-stat"><b>${R.mencion}</b><span>🎖 ${t('mention')}</span></div>
-    </div>
-    ${gs.length > 1 ? `<div class="eq-subchips">${gs.map(g => `<a class="eq-subchip" href="#" onclick="eqIr('eqm-${esc(g.key + (g.key === 'otras' ? '-' + slug(g.sub) : ''))}');return false;">${esc(g.corto)}</a>`).join('')}</div>` : ''}
-    <section class="eq-section eq-year-list">${gs.map(g => E.htmlGrupo(g, { sitial: sit })).join('')}</section>
-    <div class="eq-links"><a href="media.html">${t('allPhotos')}</a><a href="index.html#inicio">${t('backHome')}</a></div>`;
-
-    try {
-        const bonita = new URL('Equipo/' + P.año, document.baseURI);
-        if (location.protocol.startsWith('http') && location.pathname !== bonita.pathname) history.replaceState(null, '', bonita.pathname + location.hash);
-    } catch (e) {}
-}
-
-// (con <base href> un href="#x" navegaría a la raíz; por eso se desplaza por script)
-function eqIr(id) { const e = document.getElementById(id); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-
-// "Volver": regresa al mismo lugar de index.html desde el que se entró
+// ═══════════════ Volver / compartir ═══════════════
 function eqVolver() {
     const o = SitialEquipos.origen();
     if (o) { SitialEquipos.limpiarOrigen(); location.href = o; }
@@ -532,17 +408,10 @@ function eqVolver() {
     else location.href = 'index.html#inicio';
 }
 function actualizarVolver() { const b = document.getElementById('eq-back'); if (b) b.style.display = SitialEquipos.origen() ? '' : 'none'; }
-
-// ═══════════════ Lightbox de fotos ═══════════════
-function abrirFoto(i) { _fi = i; mostrarFoto(); document.getElementById('eq-lb').classList.add('visible'); document.addEventListener('keydown', teclasLb); }
-function mostrarFoto() { document.getElementById('eq-lb-img').src = FOTOS_EQ[_fi].url; document.getElementById('eq-lb-prev').disabled = _fi <= 0; document.getElementById('eq-lb-next').disabled = _fi >= FOTOS_EQ.length - 1; }
-function navFoto(d) { const n = _fi + d; if (n < 0 || n >= FOTOS_EQ.length) return; _fi = n; mostrarFoto(); }
-function cerrarFoto() { document.getElementById('eq-lb').classList.remove('visible'); document.removeEventListener('keydown', teclasLb); }
-function teclasLb(e) { if (e.key === 'Escape') cerrarFoto(); else if (e.key === 'ArrowLeft') navFoto(-1); else if (e.key === 'ArrowRight') navFoto(1); }
+function urlActual() { return location.href.split('#')[0]; }
+function textoCompartir() { return `${t('shareText')} ${window._persona || ''} — Sitial de Talentos`; }
 
 // ═══════════════ Compartir ═══════════════
-function urlActual() { return location.href.split('#')[0]; }
-function textoCompartir() { return P.olRaw || !P.año ? `${t('shareText')} ${document.title.split(' — ')[0]} — Sitial de Talentos` : `${t('shareYear')} ${P.año} — Sitial de Talentos`; }
 function abrirCompartir() {
     document.getElementById('eq-url-input').value = urlActual();
     const grid = document.getElementById('eq-share-grid');
@@ -570,22 +439,18 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarCompar
 // ═══════════════ Arranque ═══════════════
 (async function () {
     try {
-        const [, , media] = await Promise.all([
-            cargarScript('Data/olympiad_data.html', 'olympiad-data'),
-            cargarScript('Data/professor_data.html', 'professor-data').catch(() => {}),
-            cargarMedia().catch(() => [])
+        await Promise.all([
+            cargarScript('Data/olimpiadas/olympiad_data.html', 'olympiad-data'),
+            cargarScript('Data/olimpiadas/professor_data.html', 'professor-data').catch(() => {})
         ]);
-        FOTOS = (media || []).map(a => ({ ...a, fecha: fechaDe(a.nombre), evento: eventoDe(a.nombre), num: numDe(a.nombre) }))
-            .sort((a, b) => (a.fecha - b.fecha) || (a.num - b.num) || a.nombre.localeCompare(b.nombre));
         window._listo = true;
-        render(); actualizarVolver();
+        await render(); actualizarVolver();
     } catch (err) {
         console.error(err);
         document.getElementById('eq-root').innerHTML = `<div class="eq-estado">⚠️ ${t('loadErr')}<br><br><a href="index.html#inicio">${t('backHome')}</a></div>`;
     }
 })();
 </script>
-<script src="Assets/js/funciones/tools.js" defer></script>
 <script src="Assets/js/comun/pwa.js" defer></script>
 <script src="Assets/js/comun/a11y.js" defer></script>
 <script src="Assets/js/comun/chatbot.js" defer></script>

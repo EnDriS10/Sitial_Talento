@@ -8,10 +8,10 @@
 // regenerar ni que subir a mano.
 //
 //   · secciones y subsecciones del SPA (index.html)
-//   · /Equipo/<Olimpiada>/<año>           ← Data/olympiad_data.html + professor_data.html
-//   · /Historial_Medallas/cuadrito=<slug> ← Data/olympiad_data.html
+//   · /Equipo/<Olimpiada>/<año>           ← Data/olimpiadas/olympiad_data.html + professor_data.html
+//   · /Historial_Medallas/cuadrito=<slug> ← Data/olimpiadas/olympiad_data.html
 //   · /Banco_Problemas/<id>               ← Problem_Data/problemas_data.html (solo lectura)
-//   · /Honor_Merece/<Cat>/<id>            ← Data/honor_merece_ES.html
+//   · /Honor_Merece/<Cat>/<id>            ← Data/honor/honor_merece_ES.html
 //
 // IMPORTANTE: no debe existir un sitemap.xml estático en la raíz del repo;
 // Vercel sirve primero los archivos estáticos y taparía esta función.

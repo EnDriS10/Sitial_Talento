@@ -1,4 +1,4 @@
-// Genera Data/home_docs.json y la portada Assets/docs/home-preview.jpg a partir
+// Genera Data/cnq/home_docs.json y la portada Assets/docs/home-preview.jpg a partir
 // del PDF que se muestra en Inicio (Assets/docs/home.pdf: el Problema
 // Preparatorio anual del Concurso Nacional).
 //
@@ -7,7 +7,7 @@
 //
 //     node scripts/build-home-preview.mjs        (necesita poppler: pdfinfo, pdftotext, pdftoppm)
 //
-// El sitio lee Data/home_docs.json: título, edición (p. ej. 2026-2027), páginas
+// El sitio lee Data/cnq/home_docs.json: título, edición (p. ej. 2026-2027), páginas
 // y tamaño salen del propio PDF; la portada se muestra al instante y el PDF
 // (pesado) solo se descarga cuando el visitante pulsa "Ver aquí".
 import { existsSync, statSync, writeFileSync, readFileSync } from 'node:fs';
@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pdf = 'Assets/docs/home.pdf';
 const poster = 'Assets/docs/home-preview.jpg';
-const salida = join(raiz, 'Data', 'home_docs.json');
+const salida = join(raiz, 'Data', 'cnq', 'home_docs.json');
 
 if (!existsSync(join(raiz, pdf))) {
   console.log(`No existe ${pdf}: no hay nada que generar.`);

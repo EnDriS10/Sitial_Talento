@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { leer, contextoEquipos } from './helpers.mjs';
 
-const html = leer('Data/newspapers.html');
+const html = leer('Data/prensa/newspapers.html');
 const un = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').trim();
 const filas = [...html.matchAll(/<tr>\s*((?:<td>[\s\S]*?<\/td>\s*)+)<\/tr>/gi)]
   .map((m) => [...m[1].matchAll(/<td>([\s\S]*?)<\/td>/gi)].map((x) => un(x[1])))

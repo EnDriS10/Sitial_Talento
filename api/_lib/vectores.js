@@ -9,7 +9,7 @@
 //     trigramas de letras con pesos idf. Tolera erratas y variantes («ibero» ~ «iberoamericana»).
 //  2) SEMÁNTICA (opcional): embeddings reales de Gemini (gemini-embedding-001) o Mistral
 //     (mistral-embed), calculados UNA vez con `node scripts/build-vectores.mjs` y guardados en
-//     Data/vectores.json. En cada pregunta solo se calcula el vector de la pregunta.
+//     Data/asistente/vectores.json. En cada pregunta solo se calcula el vector de la pregunta.
 //
 // Con los vectores de un grupo (p. ej. todos los «equipo · OIAQ») se forma su CENTROIDE; la
 // pregunta se proyecta sobre los centroides para saber la «dirección» (equipo OIAQ, noticia, …).
@@ -127,10 +127,10 @@ export async function embeber(proveedor, textos, tipo = 'doc', ms = 3000) {
 }
 export const proveedorEmb = (pref) => [pref, 'gemini', 'mistral'].filter(Boolean).find((p) => EMB[p] && process.env[EMB[p].env]);
 
-// Carga Data/vectores.json (generado por scripts/build-vectores.mjs): {proveedor, modelo, dim, items:{id:{h,v}}}
+// Carga Data/asistente/vectores.json (generado por scripts/build-vectores.mjs): {proveedor, modelo, dim, items:{id:{h,v}}}
 export function cargarVectores(root) {
   try {
-    const j = JSON.parse(fs.readFileSync(path.join(root, 'Data', 'vectores.json'), 'utf8'));
+    const j = JSON.parse(fs.readFileSync(path.join(root, 'Data', 'asistente', 'vectores.json'), 'utf8'));
     const items = new Map();
     for (const [id, x] of Object.entries(j.items || {})) items.set(id, { h: x.h, v: f32(x.v) });
     return { proveedor: j.proveedor, modelo: j.modelo, dim: j.dim, items };

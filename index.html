@@ -81,9 +81,9 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
                 } catch (e) { return Promise.reject(e); }
             }
             window._prefetchData = {
-                olimpiadas: get('Data/olympiad_data.html'),
-                profesores: get('Data/professor_data.html'),
-                cnq:        get('Data/CNQ_data.html')
+                olimpiadas: get('Data/olimpiadas/olympiad_data.html'),
+                profesores: get('Data/olimpiadas/professor_data.html'),
+                cnq:        get('Data/cnq/CNQ_data.html')
             };
             Object.keys(window._prefetchData).forEach(function (k) {
                 window._prefetchData[k].catch(function () {});
@@ -372,7 +372,11 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
             border-radius: inherit;
             pointer-events: none;
         }
-        .el:hover {
+        @media (hover: hover) { .el:hover {
+            transform: translateY(-5px) scale(1.07);
+            z-index: 2;
+        } }
+        .el.sel {
             transform: translateY(-5px) scale(1.07);
             z-index: 2;
         }
@@ -383,7 +387,10 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
             border: 1.5px solid rgba(100,140,255,.5);
             box-shadow: 0 6px 20px rgba(0,40,143,.55), inset 0 1px 0 rgba(255,255,255,.12);
         }
-        .el-blue:hover {
+        @media (hover: hover) { .el-blue:hover {
+            box-shadow: 0 14px 32px rgba(0,40,143,.7), 0 0 0 2px rgba(100,150,255,.4), inset 0 1px 0 rgba(255,255,255,.2);
+        } }
+        .el-blue.sel {
             box-shadow: 0 14px 32px rgba(0,40,143,.7), 0 0 0 2px rgba(100,150,255,.4), inset 0 1px 0 rgba(255,255,255,.2);
         }
         /* Red card */
@@ -392,7 +399,10 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
             border: 1.5px solid rgba(255,100,100,.4);
             box-shadow: 0 6px 20px rgba(160,0,0,.55), inset 0 1px 0 rgba(255,255,255,.12);
         }
-        .el-red:hover {
+        @media (hover: hover) { .el-red:hover {
+            box-shadow: 0 14px 32px rgba(160,0,0,.7), 0 0 0 2px rgba(255,100,100,.4), inset 0 1px 0 rgba(255,255,255,.2);
+        } }
+        .el-red.sel {
             box-shadow: 0 14px 32px rgba(160,0,0,.7), 0 0 0 2px rgba(255,100,100,.4), inset 0 1px 0 rgba(255,255,255,.2);
         }
         /* White card */
@@ -401,7 +411,10 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
             border: 1.5px solid rgba(180,200,240,.8);
             box-shadow: 0 6px 20px rgba(0,20,80,.3), inset 0 1px 0 rgba(255,255,255,.9);
         }
-        .el-white:hover {
+        @media (hover: hover) { .el-white:hover {
+            box-shadow: 0 14px 32px rgba(0,20,80,.4), 0 0 0 2px rgba(150,180,240,.6), inset 0 1px 0 rgba(255,255,255,.9);
+        } }
+        .el-white.sel {
             box-shadow: 0 14px 32px rgba(0,20,80,.4), 0 0 0 2px rgba(150,180,240,.6), inset 0 1px 0 rgba(255,255,255,.9);
         }
 
@@ -2406,7 +2419,7 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
             </div>
         </section>
 
-        <!-- Problema Preparatorio anual del Concurso Nacional (datos: Data/home_docs.json) -->
+        <!-- Problema Preparatorio anual del Concurso Nacional (datos: Data/cnq/home_docs.json) -->
         <div class="prep-outer" id="prep-home" style="display:none;">
             <div class="prep-card">
                 <button type="button" class="prep-poster" id="prep-poster" onclick="prepToggle()" aria-label="Previsualizar el PDF">
@@ -3197,14 +3210,14 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
 let articulos = {};   // se puebla en tiempo de ejecución por cargarHonorData()
 
 // ── «Ver también»: el artículo del creador del Sitial ──
-// Vive aparte (Data/autor_ES|EN.html), NO en Honor: no sale en ninguna lista, ni en el buscador, ni en el
+// Vive aparte (Data/honor/autor_ES|EN.html), NO en Honor: no sale en ninguna lista, ni en el buscador, ni en el
 // sitemap. Solo aparece bajo el cuadrito de su dueño (campo "vinculo") con el aspecto de una tarjeta de profesor.
 let _autorPromesa = null, _autorLang = null;
 function _cargarAutor() {
     const lang = (window._lang || 'es') === 'en' ? 'en' : 'es';
     if (_autorPromesa && _autorLang === lang) return _autorPromesa;
     _autorLang = lang;
-    _autorPromesa = fetch('Data/autor_' + lang.toUpperCase() + '.html').then(r => r.ok ? r.text() : '')
+    _autorPromesa = fetch('Data/honor/autor_' + lang.toUpperCase() + '.html').then(r => r.ok ? r.text() : '')
         .then(t => { const m = /<script[^>]*id="autor-data"[^>]*>([\s\S]*?)<\/script>/.exec(t); return m ? JSON.parse(m[1]) : null; })
         .catch(() => null);
     return _autorPromesa;
@@ -3571,7 +3584,7 @@ function volverAlGatewayHonor() {
 async function cargarHonorData() {
     try {
         const lang = window._lang || 'es';
-        const archivo = lang === 'en' ? 'Data/honor_merece_EN.html' : 'Data/honor_merece_ES.html';
+        const archivo = lang === 'en' ? 'Data/honor/honor_merece_EN.html' : 'Data/honor/honor_merece_ES.html';
         let resp = null;
         for (let i = 0; i < 3; i++) {
             try {
@@ -3681,7 +3694,7 @@ function cerrarArticulo() {
 // OLIMPIADA CUBANA DE QUÍMICA (CNQ)
 // ════════════════════════════════════════════════════
 
-// ── Datos CNQ (cargados desde Data/CNQ_data.html) ──
+// ── Datos CNQ (cargados desde Data/cnq/CNQ_data.html) ──
 window.datosCNQ          = [];
 window.añosCNQ           = [];
 window.nombreProvincia   = {};
@@ -3721,7 +3734,7 @@ async function cargarCNQData() {
     if (typeof _cnqPrecalentar === 'function') _cnqPrecalentar();   // listado de ediciones + contador de la tarjeta
     setTimeout(() => { try { _eqxActualizarContadorPuerta(); } catch (e) {} }, 0);
     try {
-        const html = await _fetchDataHtml('cnq', 'Data/CNQ_data.html');
+        const html = await _fetchDataHtml('cnq', 'Data/cnq/CNQ_data.html');
         const doc    = new DOMParser().parseFromString(html, 'text/html');
         const script = doc.getElementById('cnq-data');
         if (!script) throw new Error('No se encontró #cnq-data en CNQ_data.html');
@@ -4474,7 +4487,7 @@ let _cnqRetryPendiente = false;
 // Reintento manual (botón) si la descarga de CNQ_data.html falló
 async function _reintentarCNQ() {
     try {
-        const r = await fetch('Data/CNQ_data.html', { cache: 'reload' });
+        const r = await fetch('Data/cnq/CNQ_data.html', { cache: 'reload' });
         if (!r.ok) throw new Error('HTTP ' + r.status);
         const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
         const el  = doc.getElementById('cnq-data');
@@ -4648,7 +4661,7 @@ function renderCNQRanking() {
 }
 
 // ─── Concurso Nacional ──────────────────────────────
-// Ediciones y archivos salen de Data/CNQ_files.json (lo genera
+// Ediciones y archivos salen de Data/cnq/CNQ_files.json (lo genera
 // scripts/build-cnq-manifest.mjs a partir de Assets/docs/CNQ/<año>/). Cada archivo
 // se clasifica por su nombre (ver _cnqClasificar), así que añadir una edición
 // nueva es solo subir los archivos: no hay que tocar este código ni sondear
@@ -4670,7 +4683,7 @@ function _cnqCargarManifiesto() {
     if (_cnqManifest) return Promise.resolve(_cnqManifest);
     if (!_cnqManifestPromise) {
         const get = window._fetchT || ((u, o) => fetch(u, o));
-        _cnqManifestPromise = get('Data/CNQ_files.json')
+        _cnqManifestPromise = get('Data/cnq/CNQ_files.json')
             .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
             .then(j => { _cnqManifest = (j && j.years) || {}; return _cnqManifest; })
             .catch(e => { _cnqManifestPromise = null; throw e; });
@@ -5151,12 +5164,17 @@ function _cnqTogglePreview(btn) {
     btn.textContent = '▲ ' + ((window._lang || 'es') === 'es' ? 'Ocultar' : 'Hide');
 
     const href = block.dataset.href;
-    if (block.dataset.tipo === 'word') {
+    if (!navigator.onLine) {
+        SitialPDF.aviso(area, () => { _cnqTogglePreview(btn); _cnqTogglePreview(btn); });
+    } else if (block.dataset.tipo === 'word') {
         // Los Word no se pueden embeber nativamente: visor online (necesita URL pública)
         _cnqMostrarWord(area, href, 'office');
-    } else if (navigator.pdfViewerEnabled === false && !_cnqEnLocal()) {
-        // Navegador sin visor de PDF integrado: visor de Google
-        _cnqMostrarWord(area, href, 'google');
+    } else if (SitialPDF.necesitaVisor()) {
+        // Móviles: no muestran PDF dentro de la página. Visor propio y, si fallara, el de Google
+        SitialPDF.pintar(area, { url: href }).catch(function () {
+            if (!navigator.onLine) SitialPDF.aviso(area, () => { _cnqTogglePreview(btn); _cnqTogglePreview(btn); });
+            else _cnqMostrarWord(area, href, 'google');
+        });
     } else {
         area.innerHTML = `<div class="cnq-pdf-embed-wrap"><iframe src="${_cnqEsc(href)}" title="PDF"></iframe></div>`;
     }
@@ -5185,7 +5203,7 @@ function _cnqCambiarVisor(a, visor) {
 // ─── i18n refresh for CNQ ──────────────────────────
 // ════════════════════════════════════════════════════
 // PROBLEMA PREPARATORIO ANUAL (Inicio). Los datos (portada, páginas, edición, tamaño)
-// salen de Data/home_docs.json, que genera scripts/build-home-preview.mjs a partir de
+// salen de Data/cnq/home_docs.json, que genera scripts/build-home-preview.mjs a partir de
 // Assets/docs/home.pdf. El PDF pesa ~10 MB: no se descarga hasta pulsar "Ver aquí".
 // ════════════════════════════════════════════════════
 // ── Inicio: accesos (navegación sin recargar, pero con enlaces reales) y equipos del último año ──
@@ -5233,7 +5251,7 @@ async function _prepCargar() {
     const box = document.getElementById('prep-home');
     if (!box) return;
     try {
-        const r = await fetch('Data/home_docs.json');
+        const r = await fetch('Data/cnq/home_docs.json');
         if (!r.ok) throw new Error('HTTP ' + r.status);
         const d = await r.json();
         if (!d || !d.pdf) throw new Error('sin pdf');
@@ -5258,7 +5276,7 @@ function _prepRender() {
     if (img) { if (d.poster) { if (!img.getAttribute('src')) img.src = _prepUrl(d.poster); } else img.style.display = 'none'; }
     const url = _prepUrl(d.pdf), dl = document.getElementById('prep-dl'), op = document.getElementById('prep-open');
     if (dl) { dl.href = url; dl.setAttribute('download', (d.titulo || 'Problemas_Preparatorios').replace(/\s+/g, '_') + '.pdf'); }
-    if (op) op.href = url;
+    if (op) { op.href = url; op.style.display = SitialPDF.necesitaVisor() ? 'none' : ''; }    // en el móvil «Abrir» solo descargaba
     const pst = document.getElementById('prep-poster');
     if (pst) pst.setAttribute('aria-label', es ? 'Previsualizar el PDF de ' + (d.titulo || '') : 'Preview the PDF of ' + (d.titulo || ''));
     const b = document.getElementById('prep-view-btn'), v = document.getElementById('prep-viewer');
@@ -5269,10 +5287,12 @@ function prepToggle() {
     const v = document.getElementById('prep-viewer'), b = document.getElementById('prep-view-btn');
     if (!v || !_prepDoc) return;
     if (!v.hidden) { v.hidden = true; v.innerHTML = ''; if (b) b.textContent = T('home.prep.view'); return; }
-    // Navegadores sin visor de PDF integrado (móviles): abrir en pestaña nueva
-    if (navigator.pdfViewerEnabled === false) { window.open(_prepUrl(_prepDoc.pdf), '_blank', 'noopener'); return; }
     v.hidden = false;
-    v.innerHTML = `<iframe src="${_prepUrl(_prepDoc.pdf)}#view=FitH" title="${(_prepDoc.titulo || 'PDF').replace(/"/g, '')}"></iframe>`;
+    const url = _prepUrl(_prepDoc.pdf), reintentar = () => { prepToggle(); prepToggle(); };
+    if (!navigator.onLine) SitialPDF.aviso(v, reintentar);
+    // Móviles: visor propio (antes se abría en otra pestaña y el teléfono lo descargaba). Baja solo las páginas que se miran
+    else if (SitialPDF.necesitaVisor()) SitialPDF.pintar(v, { url: url }).catch(() => SitialPDF.aviso(v, reintentar));
+    else v.innerHTML = `<iframe src="${url}#view=FitH" title="${(_prepDoc.titulo || 'PDF').replace(/"/g, '')}"></iframe>`;
     if (b) b.textContent = '▲ ' + (_prepEs() ? 'Ocultar' : 'Hide');
     setTimeout(() => v.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
 }
@@ -5422,7 +5442,7 @@ async function _fetchDataHtml(key, url) {
 
 async function cargarDatosOlimpiadas() {
     try {
-        const html = await _fetchDataHtml('olimpiadas', 'Data/olympiad_data.html');
+        const html = await _fetchDataHtml('olimpiadas', 'Data/olimpiadas/olympiad_data.html');
         const parser  = new DOMParser();
         const doc     = parser.parseFromString(html, 'text/html');
         const script  = doc.getElementById('olympiad-data');
@@ -5451,7 +5471,7 @@ window.todasLosProfesores = {};
 
 async function cargarProfesoresData() {
     try {
-        const html = await _fetchDataHtml('profesores', 'Data/professor_data.html');
+        const html = await _fetchDataHtml('profesores', 'Data/olimpiadas/professor_data.html');
         const doc  = new DOMParser().parseFromString(html, 'text/html');
         const el   = doc.getElementById('professor-data');
         if (!el) throw new Error('No se encontró #professor-data en professor_data.html');
@@ -6479,10 +6499,10 @@ const _tituloSeccion = {
 let _transicionEnCurso = false;
 
 // ════════════════════════════════════════════════════════════════
-// MEDIA — Galería de fotos leída desde Data/media_data.html
+// MEDIA — Galería de fotos leída desde Data/prensa/media_data.html
 // ════════════════════════════════════════════════════════════════
 // Ya no se lee Assets/Media vía la API de GitHub: la lista de fotos vive
-// en Data/media_data.html como un array JS (const datosMedia = [...]),
+// en Data/prensa/media_data.html como un array JS (const datosMedia = [...]),
 // igual de espíritu que el resto de archivos de Data/ (CNQ_data.html...).
 // Ejemplo: { name: "29_10_2022_oiaq_1", link: "https://i.imgur.com/09R24rp.jpeg" }
 // (_removeJSLineComments y _jsLiteralToJSON ya están definidos más arriba,
@@ -6491,7 +6511,7 @@ let _mediaArchivosCache = null; // caché en memoria durante la sesión de la p�
 
 async function _mediaListarArchivos() {
     if (_mediaArchivosCache) return _mediaArchivosCache;
-    const resp = await fetch('Data/media_data.html');
+    const resp = await fetch('Data/prensa/media_data.html');
     if (!resp.ok) throw new Error('HTTP ' + resp.status);
     const text = await resp.text();
 
@@ -6609,7 +6629,7 @@ async function cargarGaleriaMedia() {
         });
         _mediaCargada = true;
     } catch (err) {
-        console.error('Error cargando Data/media_data.html:', err);
+        console.error('Error cargando Data/prensa/media_data.html:', err);
         cont.innerHTML = `<div style="padding:50px 20px;text-align:center;color:var(--text-muted);font-size:14px;">⚠️ ${lang === 'es' ? 'No se pudo cargar la galería en este momento.' : 'The gallery could not be loaded right now.'}</div>`;
     }
 }
@@ -7492,7 +7512,7 @@ function renderFiltroAnios() {
 
 async function inicializarNoticias() {
     try {
-        const response = await fetch('Data/newspapers.html');
+        const response = await fetch('Data/prensa/newspapers.html');
         if (!response.ok) return;
         const text = await response.text();
         const doc = new DOMParser().parseFromString(text, 'text/html');
@@ -7566,17 +7586,17 @@ function _parseHoraMadrid(str) {
     return real;
 }
 
-// Valores por defecto (fallback si Data/olympiad_date.html no se puede cargar):
+// Valores por defecto (fallback si Data/olimpiadas/olympiad_date.html no se puede cargar):
 let ICHO_FECHA         = _parseHoraMadrid('2026-07-10T00:00:00');
 let ICHO_CIUDAD        = 'Tashkent';
 let ICHO_AÑO           = 2026;
 let ICHO_CLOSING_FECHA = null;   // fecha de la ceremonia de clausura (Date | null)
 let ICHO_CLOSING_LINK  = null;   // link de YouTube de la clausura (string | null)
 
-// Carga lugar / fecha / datos de clausura desde Data/olympiad_date.html
+// Carga lugar / fecha / datos de clausura desde Data/olimpiadas/olympiad_date.html
 async function _cargarDatosIChO() {
     try {
-        const resp = await fetch('Data/olympiad_date.html');
+        const resp = await fetch('Data/olimpiadas/olympiad_date.html');
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
         const html = await resp.text();
         const doc  = new DOMParser().parseFromString(html, 'text/html');
@@ -7593,7 +7613,7 @@ async function _cargarDatosIChO() {
         ICHO_CLOSING_LINK = (data.closingCeremonyLink && String(data.closingCeremonyLink).trim())
             ? String(data.closingCeremonyLink).trim() : null;
     } catch (err) {
-        console.warn('No se pudo cargar Data/olympiad_date.html, usando valores por defecto.', err);
+        console.warn('No se pudo cargar Data/olimpiadas/olympiad_date.html, usando valores por defecto.', err);
     }
 }
 
@@ -8632,6 +8652,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <script src="Assets/js/comun/chatbot.js" defer></script>
 <script src="Assets/js/funciones/equipos.js" defer></script>
 <script src="Assets/js/funciones/tools.js" defer></script>
+<script src="Assets/js/funciones/visor-pdf.js"></script>
 <script src="Assets/js/funciones/descargas.js" defer></script>
 <script src="Assets/js/comun/cabecera.js" defer></script>
 <script type="module" src="Assets/js/comun/modern-ui.js"></script>

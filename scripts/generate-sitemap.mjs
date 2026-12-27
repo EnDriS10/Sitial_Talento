@@ -8,10 +8,10 @@
 // Lee (solo lectura) los mismos archivos de datos que usa el sitio y
 // escribe ./sitemap.xml con TODAS las URLs "bonitas" reales:
 //   · páginas fijas y secciones/subsecciones del SPA (index.html)
-//   · /Equipo/<Olimpiada>/<año>         ← de Data/olympiad_data.html
+//   · /Equipo/<Olimpiada>/<año>         ← de Data/olimpiadas/olympiad_data.html
 //   · /Banco_Problemas/<id>             ← de Problem_Data/problemas_data.html
-//   · /Honor_Merece/<Cat>/<id>          ← de Data/honor_merece_ES.html
-//   · /Historial_Medallas/cuadrito=<s>  ← de Data/olympiad_data.html
+//   · /Honor_Merece/<Cat>/<id>          ← de Data/honor/honor_merece_ES.html
+//   · /Historial_Medallas/cuadrito=<s>  ← de Data/olimpiadas/olympiad_data.html
 //
 // No modifica ningún otro archivo (Problem_Data y sw.js solo se leen /
 // ni se tocan).
@@ -52,7 +52,7 @@ const slugify = (n) => (n || '')
 const xml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 // ── Datos ───────────────────────────────────────────────────────────
-const olimp = leer('Data/olympiad_data.html');
+const olimp = leer('Data/olimpiadas/olympiad_data.html');
 const ARRAYS = [
   ['datosIChO', 'IChO'], ['datosIMChO', 'IMChO'], ['datosOIAQ', 'OIAQ'],
   ['datosOCACQ', 'OCACQ'], ['datosOtras', 'Otros'],
@@ -71,18 +71,18 @@ const problemas = [...new Set(
   [...leer('Problem_Data/problemas_data.html').matchAll(/\bid:\s*"([^"]+)"/g)].map((x) => x[1]),
 )];
 
-const honorRaw = leer('Data/honor_merece_ES.html')
+const honorRaw = leer('Data/honor/honor_merece_ES.html')
   .match(/<script type="application\/json" id="honor-data">([\s\S]*?)<\/script>/);
 const honor = honorRaw ? JSON.parse(honorRaw[1]) : [];
 
 // ── Construcción ────────────────────────────────────────────────────
-const dSPA = lastmod('index.html', 'Data/olympiad_data.html', 'Data/professor_data.html');
-const dCNQ = lastmod('index.html', 'Data/CNQ_data.html');
-const dHonor = lastmod('Data/honor_merece_ES.html', 'Data/honor_merece_EN.html');
-const dEquipo = lastmod('equipo.html', 'Data/olympiad_data.html', 'Data/professor_data.html');
-const dBanco = lastmod('Banco_Problemas.html', 'Problem_Data/problemas_data.html');
-const dMedia = lastmod('media.html', 'Data/media_data.html');
-const dNoticias = lastmod('noticias.html', 'Data/newspapers.html', 'Data/entrevistas_data.html');
+const dSPA = lastmod('index.html', 'Data/olimpiadas/olympiad_data.html', 'Data/olimpiadas/professor_data.html');
+const dCNQ = lastmod('index.html', 'Data/cnq/CNQ_data.html');
+const dHonor = lastmod('Data/honor/honor_merece_ES.html', 'Data/honor/honor_merece_EN.html');
+const dEquipo = lastmod('paginas/equipo.html', 'Data/olimpiadas/olympiad_data.html', 'Data/olimpiadas/professor_data.html');
+const dBanco = lastmod('paginas/Banco_Problemas.html', 'Problem_Data/problemas_data.html');
+const dMedia = lastmod('paginas/media.html', 'Data/prensa/media_data.html');
+const dNoticias = lastmod('paginas/noticias.html', 'Data/prensa/newspapers.html', 'Data/prensa/entrevistas_data.html');
 
 const urls = [];
 const add = (ruta, mod, freq, prio) => urls.push({ loc: ORIGEN + ruta, mod, freq, prio });
@@ -130,8 +130,8 @@ for (const [, ruta] of ARRAYS) {
   const ctx = { console, fetch: async () => ({ ok: false }) }; ctx.window = ctx; ctx.localStorage = { getItem: () => 'es' };
   vm.createContext(ctx);
   const script = (f, id) => new RegExp('<script[^>]*id="' + id + '"[^>]*>([\\s\\S]*?)</script>').exec(leer(f))[1];
-  vm.runInContext(script('Data/olympiad_data.html', 'olympiad-data'), ctx);
-  vm.runInContext(script('Data/professor_data.html', 'professor-data'), ctx);
+  vm.runInContext(script('Data/olimpiadas/olympiad_data.html', 'olympiad-data'), ctx);
+  vm.runInContext(script('Data/olimpiadas/professor_data.html', 'professor-data'), ctx);
   vm.runInContext(leer('Assets/js/funciones/personas.js'), ctx);
   for (const p of ctx.SitialPersonas.dobles()) add(`/Persona/${p.slug}`, dEquipo, 'monthly', '0.6');
 }

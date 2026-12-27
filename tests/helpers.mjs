@@ -14,8 +14,8 @@ export function contextoDatos() {
   const ctx = { console, TextEncoder, Blob, URL, setTimeout, alert() {} };
   ctx.window = ctx; ctx.localStorage = { getItem: () => 'es' }; ctx.navigator = {}; ctx.document = { baseURI: 'https://x.test/' };
   vm.createContext(ctx);
-  vm.runInContext(script('Data/olympiad_data.html', 'olympiad-data'), ctx);
-  vm.runInContext(script('Data/professor_data.html', 'professor-data'), ctx);
+  vm.runInContext(script('Data/olimpiadas/olympiad_data.html', 'olympiad-data'), ctx);
+  vm.runInContext(script('Data/olimpiadas/professor_data.html', 'professor-data'), ctx);
   return ctx;
 }
 export const valor = (ctx, nombre) => vm.runInContext(nombre, ctx);

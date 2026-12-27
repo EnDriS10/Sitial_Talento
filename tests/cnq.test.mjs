@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { RAIZ, leer, funcionDeIndex } from './helpers.mjs';
 
 const clasificar = funcionDeIndex('_cnqClasificar', 'function _cnqArchivosDelAño');
-const manifiesto = JSON.parse(leer('Data/CNQ_files.json')).years;
+const manifiesto = JSON.parse(leer('Data/cnq/CNQ_files.json')).years;
 const BASE = join(RAIZ, 'Assets', 'docs', 'CNQ');
 
 test('clasifica los nombres de archivo del CNQ', () => {

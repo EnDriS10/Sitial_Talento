@@ -11,17 +11,23 @@
   },
 
   "rewrites": [
-    { "source": "/Banco_Problemas", "destination": "/Banco_Problemas.html" },
-    { "source": "/media", "destination": "/media.html" },
-    { "source": "/noticias", "destination": "/noticias.html" },
+    { "source": "/Banco_Problemas", "destination": "/paginas/Banco_Problemas.html" },
+    { "source": "/media", "destination": "/paginas/media.html" },
+    { "source": "/noticias", "destination": "/paginas/noticias.html" },
+    { "source": "/media.html", "destination": "/paginas/media.html" },
+    { "source": "/noticias.html", "destination": "/paginas/noticias.html" },
+    { "source": "/equipo.html", "destination": "/paginas/equipo.html" },
+    { "source": "/persona.html", "destination": "/paginas/persona.html" },
+    { "source": "/Banco_Problemas.html", "destination": "/paginas/Banco_Problemas.html" },
+    { "source": "/offline.html", "destination": "/paginas/offline.html" },
 
     { "source": "/Historial_Eventos/:path*", "destination": "/index.html" },
     { "source": "/Historial_Medallas/:path*", "destination": "/index.html" },
     { "source": "/Olimpiada_Cubana/:path*", "destination": "/index.html" },
     { "source": "/Honor_Merece/:path*", "destination": "/index.html" },
     { "source": "/Contacto", "destination": "/index.html" },
-    { "source": "/Equipo/:path*", "destination": "/equipo.html" },
-    { "source": "/Persona/:slug", "destination": "/persona.html" },
+    { "source": "/Equipo/:path*", "destination": "/paginas/equipo.html" },
+    { "source": "/Persona/:slug", "destination": "/paginas/persona.html" },
     { "source": "/sitemap.xml", "destination": "/api/sitemap" }
   ],
 

@@ -2,7 +2,7 @@
 // Base de conocimiento del chatbot (RAG sin base de datos ni build)
 // ════════════════════════════════════════════════════════════════════
 // Lee los MISMOS archivos que ya edita el dueño del sitio (Data/*.html,
-// Problem_Data/problemas_data.html y Data/chatbot_guia.md), los convierte
+// Problem_Data/problemas_data.html y Data/asistente/chatbot_guia.md), los convierte
 // en "fragmentos" de texto y ofrece una búsqueda por palabras clave
 // (BM25 ligero, sin acentos). Así, cada vez que se publica un cambio en
 // los datos, el chatbot lo sabe sin tocar nada más.
@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = (() => {
   const aqui = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
   const candidatas = [process.env.KB_ROOT, aqui, process.cwd(), '/var/task'].filter(Boolean);
-  return candidatas.find((d) => { try { return fs.existsSync(path.join(d, 'Data', 'olympiad_data.html')); } catch (e) { return false; } }) || aqui;
+  return candidatas.find((d) => { try { return fs.existsSync(path.join(d, 'Data', 'olimpiadas', 'olympiad_data.html')); } catch (e) { return false; } }) || aqui;
 })();
 export const SITE_URL = (process.env.SITE_URL || 'https://sitialtalento.vercel.app').replace(/\/+$/, '');
 
@@ -137,7 +137,7 @@ class Indice {
       porGrupo.get(c.grupo).push(c);
     });
     for (const [g, cs] of porGrupo) this.centLocal.set(g, centroide(cs.map((c) => c._v)));
-    // vectores semánticos precalculados (Data/vectores.json), solo los que siguen coincidiendo con el texto
+    // vectores semánticos precalculados (Data/asistente/vectores.json), solo los que siguen coincidiendo con el texto
     this.api = null;
     const vj = opts && opts.vectores;
     if (vj) {
@@ -256,14 +256,14 @@ function construir() {
   const add = (c) => chunks.push(c);
 
   // Datos crudos
-  const ol = evalDatos(leer('Data/olympiad_data.html'), ['todasLasOlimpiadas', 'datosOtras']);
-  const pr = evalDatos(leer('Data/professor_data.html'), ['todasLosProfesores']);
-  const cn = evalDatos(leer('Data/CNQ_data.html'), ['todasLasCNQ', 'nombreProvincia', 'nombreGradoCNQ']);
-  const med = evalDatos(leer('Data/media_data.html'), ['datosMedia']);
-  const ent = evalDatos(leer('Data/entrevistas_data.html'), ['datosEntrevistas']);
+  const ol = evalDatos(leer('Data/olimpiadas/olympiad_data.html'), ['todasLasOlimpiadas', 'datosOtras']);
+  const pr = evalDatos(leer('Data/olimpiadas/professor_data.html'), ['todasLosProfesores']);
+  const cn = evalDatos(leer('Data/cnq/CNQ_data.html'), ['todasLasCNQ', 'nombreProvincia', 'nombreGradoCNQ']);
+  const med = evalDatos(leer('Data/prensa/media_data.html'), ['datosMedia']);
+  const ent = evalDatos(leer('Data/prensa/entrevistas_data.html'), ['datosEntrevistas']);
   const prob = evalDatos(leer('Problem_Data/problemas_data.html'), ['datosProblemas']);
-  const honor = jsonScript(leer('Data/honor_merece_ES.html'), 'honor-data') || [];
-  const fechaIcho = jsonScript(leer('Data/olympiad_date.html'), 'olympiad-date-data');
+  const honor = jsonScript(leer('Data/honor/honor_merece_ES.html'), 'honor-data') || [];
+  const fechaIcho = jsonScript(leer('Data/olimpiadas/olympiad_date.html'), 'olympiad-date-data');
 
   const provNombre = cn.nombreProvincia || {};
   const prov = (c) => provNombre[c] || c || '';
@@ -500,7 +500,7 @@ Todo lo anterior es de Cuba. Cuando busques en internet, el tema es siempre las 
   // ── 6) Noticias y entrevistas ───────────────────────────────────
   // Cada fila: enlace, titular, fecha, imagen y, OPCIONALES, resumen y palabras clave. Con ellos el asistente
   // encuentra la noticia por tema (no solo por titular) y puede recomendarla con su enlace.
-  const htmlNews = leer('Data/newspapers.html') || '';
+  const htmlNews = leer('Data/prensa/newspapers.html') || '';
   const noticias = [];
   const reFila = /<tr>\s*((?:<td>[\s\S]*?<\/td>\s*)+)<\/tr>/gi;
   let m;
@@ -577,8 +577,8 @@ Todo lo anterior es de Cuba. Cuando busques en internet, el tema es siempre las 
     url: abs('/'), etiqueta: 'Portada', prioridad: 1.2,
   });
 
-  // ── 10) Guía editable del sitio (Data/chatbot_guia.md) ──────────
-  const guia = leer('Data/chatbot_guia.md') || '';
+  // ── 10) Guía editable del sitio (Data/asistente/chatbot_guia.md) ──────────
+  const guia = leer('Data/asistente/chatbot_guia.md') || '';
   guia.split(/^## /m).slice(1).forEach((sec, i) => {
     const [head, ...rest] = sec.split('\n');
     let body = rest.join('\n').trim();
@@ -623,7 +623,7 @@ export function fuentesDe(chunks, max = 3) {
   return out;
 }
 
-// Vector semántico de la pregunta (si hay Data/vectores.json y clave); null si no
+// Vector semántico de la pregunta (si hay Data/asistente/vectores.json y clave); null si no
 export async function vectorPregunta(texto) {
   const kb = obtenerKB();
   if (!kb.api) return null;

@@ -98,7 +98,7 @@
     function cargarHonor(lang) {
         lang = lang || idioma();
         if (_honor[lang]) return _honor[lang];
-        _honor[lang] = fetch((window.SITIAL_RAIZ || '') + 'Data/honor_merece_' + (lang === 'en' ? 'EN' : 'ES') + '.html')
+        _honor[lang] = fetch((window.SITIAL_RAIZ || '') + 'Data/honor/honor_merece_' + (lang === 'en' ? 'EN' : 'ES') + '.html')
             .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
             .then(function (t) { var m = /<script[^>]*id="honor-data"[^>]*>([\s\S]*?)<\/script>/.exec(t); return m ? JSON.parse(m[1]) : []; })
             .catch(function () { delete _honor[lang]; return []; });

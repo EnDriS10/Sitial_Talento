@@ -25,10 +25,10 @@
    Para forzar que todos los usuarios renueven la caché de la "carcasa"
    tras un cambio grande, sube VERSION.
    ══════════════════════════════════════════════════════════════ */
-const VERSION   = 'v28';
+const VERSION   = 'v30';
 const SHELL     = 'sitial-shell-' + VERSION;
 // Datos e imágenes conservan nombre fijo: subir VERSION no obliga a volver a descargarlos.
-const DATA      = 'sitial-data-v24';
+const DATA      = 'sitial-data-v30';
 const STATIC    = 'sitial-static-' + VERSION;
 const IMAGES    = 'sitial-img-v24';
 const MAX_IMGS  = 250;
@@ -40,13 +40,13 @@ const PRECACHE_SHELL = [
   'Problem_Data/visor.html',
   'Assets/css/modern-ui.css', 'Assets/js/comun/modern-ui.js', 'Assets/css/typography.css', 'Assets/js/funciones/equipos.js', 'Assets/js/funciones/personas.js',
   'Assets/js/comun/pwa.js', 'Assets/js/comun/a11y.js', 'Assets/js/comun/buscar.js', 'Assets/js/funciones/tools.js', 'Assets/js/comun/chatbot.js',
-  'Assets/js/comun/menu.js', 'Assets/js/funciones/tabla-periodica.js', 'Assets/js/funciones/descargas.js', 'Assets/js/comun/cabecera.js',
+  'Assets/js/comun/menu.js', 'Assets/js/funciones/tabla-periodica.js', 'Assets/js/funciones/descargas.js', 'Assets/js/funciones/visor-pdf.js', 'Assets/js/comun/cabecera.js',
   'Assets/icons/icon-192.png', 'Assets/icons/icon-512.png'
 ];
 const PRECACHE_DATA = [
-  'Data/olympiad_data.html', 'Data/professor_data.html', 'Data/olympiad_date.html',
-  'Data/media_data.html', 'Data/newspapers.html', 'Data/CNQ_data.html', 'Data/CNQ_files.json', 'Data/home_docs.json',
-  'Data/honor_merece_ES.html', 'Data/honor_merece_EN.html', 'Data/entrevistas_data.html',
+  'Data/olimpiadas/olympiad_data.html', 'Data/olimpiadas/professor_data.html', 'Data/olimpiadas/olympiad_date.html',
+  'Data/prensa/media_data.html', 'Data/prensa/newspapers.html', 'Data/cnq/CNQ_data.html', 'Data/cnq/CNQ_files.json', 'Data/cnq/home_docs.json',
+  'Data/honor/honor_merece_ES.html', 'Data/honor/honor_merece_EN.html', 'Data/prensa/entrevistas_data.html',
   'Problem_Data/problemas_data.html', 'Problem_Data/imagenes.html'
 ];
 // Pesados (≈1,4 MB sin comprimir): solo se adelantan con buena conexión

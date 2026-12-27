@@ -1,4 +1,4 @@
-// Genera Data/CNQ_files.json a partir del contenido real de Assets/docs/CNQ/<año>/.
+// Genera Data/cnq/CNQ_files.json a partir del contenido real de Assets/docs/CNQ/<año>/.
 //
 // El sitio ya no "adivina" nombres de archivo con peticiones HEAD: lee este
 // manifiesto (una sola petición) y clasifica cada archivo por su nombre.
@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const base = join(raiz, 'Assets', 'docs', 'CNQ');
-const salida = join(raiz, 'Data', 'CNQ_files.json');
+const salida = join(raiz, 'Data', 'cnq', 'CNQ_files.json');
 
 const years = {};
 const años = readdirSync(base, { withFileTypes: true })
