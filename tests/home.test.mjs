@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { RAIZ, leer } from './helpers.mjs';
+import { RAIZ, leer, codigoApp } from './helpers.mjs';
 
 test('Data/cnq/home_docs.json describe el PDF y la portada actuales', () => {
   const d = JSON.parse(leer('Data/cnq/home_docs.json'));
@@ -40,7 +40,7 @@ test('Inicio: todas las secciones tienen un acceso y el menú lleva el buscador'
 });
 
 test('Inicio: sin los títulos genéricos de grupo; el separador es temático y la tarjeta de la Olimpiada Cubana ocupa todo el ancho en móvil', () => {
-  const html = leer('index.html');
+  const html = leer('index.html') + leer('Assets/css/app.css');
   assert.ok(!html.includes('class="hm-gtit" data-i18n="home.g.results"') && !html.includes('class="hm-gtit" data-i18n="home.g.learn"'));
   assert.equal((html.match(/class="hm-sep"/g) || []).length, 2);
   assert.match(html, /class="hm-tile hm-tile-wide">\s*<span class="hm-ti">🧪/);
@@ -48,7 +48,7 @@ test('Inicio: sin los títulos genéricos de grupo; el separador es temático y 
 });
 
 test('Honor: abrir /Honor_Merece/<categoría>/<id> espera a los datos de Honor (si no, el artículo se «buggea»)', () => {
-  const html = leer('index.html');
+  const html = codigoApp();
   assert.ok(html.includes('window._honorListo = _pHo'));
   assert.match(html, /Promise\.resolve\(window\._honorListo\)\.then\(\(\) => \{ mostrarCategoriaHonor\(_hSub\)/);
 });
@@ -64,7 +64,7 @@ test('Menú: lupa entre «sección» y «modo», panel en el flujo de la página
 });
 
 test('Menú: todas las páginas usan el mismo (Assets/js/comun/menu.js) y en español dice «Inicio»', () => {
-  for (const p of ['index.html', 'paginas/media.html', 'paginas/noticias.html', 'paginas/Banco_Problemas.html', 'paginas/equipo.html', 'paginas/persona.html', 'Problem_Data/visor.html']) {
+  for (const p of ['index.html', 'Pages/media.html', 'Pages/noticias.html', 'Pages/Banco_Problemas.html', 'Pages/equipo.html', 'Pages/persona.html', 'Problem_Data/visor.html']) {
     const html = leer(p);
     assert.match(html, /<script src="(\.\.\/)?Assets\/js\/comun\/menu\.js" data-pagina="[a-z]+"/, p);
     assert.ok(!/class="(mp|np)-topbar"/.test(html), p + ' no debe tener una barra propia');
@@ -74,18 +74,35 @@ test('Menú: todas las páginas usan el mismo (Assets/js/comun/menu.js) y en esp
 });
 
 test('Inicio: los sublinks de la tarjeta Olimpiada Cubana esperan a que termine el cambio de sección (si no, ganaba la general)', () => {
-  const html = leer('index.html');
+  const html = codigoApp();
   assert.match(html, /function irSeccionYLuego\(p, fn\)/);
   assert.match(html, /function irSubseccionCNQ\(sub, año\)/);
   assert.match(html, /else if \(tipo === 'cnq'\) irSubseccionCNQ\(dest\)/);
-  assert.match(html, /window\.cambiarSeccion = function\(p, alTerminar\) \{\s*actualizarBreadcrumb\(p\);\s*_orig\(p, alTerminar\);/, 'el envoltorio debe reenviar el 2.º argumento');
+  assert.match(html, /location\.href = _urlSeccion\('cnq'\) \+ '\/' \+ _cnqSubPath\[sub\]/, 'desde otra página, la subsección va en la dirección');
   assert.ok(leer('Assets/js/comun/buscar.js').includes('irSubseccionCNQ') && leer('Assets/js/comun/buscar.js').includes('irSeccionYLuego'));
 });
 
-test('Carpetas: cada página de paginas/ conserva su dirección pública (vercel.json)', () => {
+test('Carpetas: cada página de Pages/ conserva su dirección pública (vercel.json)', () => {
   const reglas = JSON.parse(leer('vercel.json')).rewrites;
   for (const n of ['media', 'noticias', 'equipo', 'persona', 'Banco_Problemas', 'offline']) {
-    assert.ok(leer(`paginas/${n}.html`).length > 0, n);
-    assert.ok(reglas.some((r) => r.source === `/${n}.html` && r.destination === `/paginas/${n}.html`), n);
+    assert.ok(leer(`Pages/${n}.html`).length > 0, n);
+    assert.ok(reglas.some((r) => r.source === `/${n}.html` && r.destination === `/Pages/${n}.html`), n);
   }
+});
+
+test('Secciones: index.html es solo el Inicio y cada sección tiene su página, con su dirección de siempre', () => {
+  const reglas = JSON.parse(leer('vercel.json')).rewrites;
+  assert.deepEqual([...leer('index.html').matchAll(/<div id="(\w+)" class="seccion/g)].map((m) => m[1]), ['inicio']);
+  for (const [sec, n] of [['eventos', 'Historial_Eventos'], ['sitial', 'Historial_Medallas'], ['cnq', 'Olimpiada_Cubana'], ['honor', 'Honor_Merece'], ['contacto', 'Contacto']]) {
+    const html = leer(`Pages/${n}.html`);
+    assert.ok(html.includes(`<body data-seccion="${sec}">`) && html.includes(`<div id="${sec}" class="seccion activa"`), n);
+    assert.ok(reglas.some((r) => r.source.startsWith(`/${n}`) && r.destination === `/Pages/${n}.html`), n);
+    for (const m of html.matchAll(/<script[^>]* src="(Assets\/[^"]+)"/g)) assert.ok(existsSync(join(RAIZ, m[1])), n + ': falta ' + m[1]);
+    assert.ok(leer('sw.js').includes(`'Pages/${n}.html'`), n + ' debe estar en la precarga');
+  }
+});
+
+test('Las ventanas que se abren desde varias páginas (cuadrito, artículo de Honor, foto) viven en el marco común', () => {
+  const marco = leer('Assets/js/app/marco.js');
+  for (const id of ['modal-overlay', 'modal-body', 'tarjeta-modal-overlay', 'foto-zoom-overlay']) assert.ok(marco.includes(`id="${id}"`), id);
 });

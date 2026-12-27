@@ -268,7 +268,7 @@
     // desde otra página se navega a /Honor_Merece/<categoría>/<id>, que ahora también espera a los datos.
     function irHonor(h, salir) {
         var cat = String(h.Entrenador) !== '1' ? 'cientificos' : 'entrenadores';
-        if (window._honorListo && typeof abrirArticulo === 'function' && typeof mostrarCategoriaHonor === 'function') {
+        if (document.getElementById('honor') && window._honorListo) {
             Promise.resolve(window._honorListo).then(function () {
                 var abrirArt = function () { mostrarCategoriaHonor(cat); abrirArticulo(h.id); };
                 if (typeof irSeccionYLuego === 'function') irSeccionYLuego('honor', abrirArt); else abrirArt();
@@ -286,7 +286,7 @@
         if (it.t === 'ia') { if (window.SitialChat && window.SitialChat.ask) window.SitialChat.ask(it.consulta); return; }
         if (it.t === 'seccion') {
             if (it.href) { location.href = absoluta(it.href); return; }
-            if (it.id === 'prep') { if (typeof cambiarSeccion === 'function') cambiarSeccion('inicio'); var b = document.getElementById('prep-home'); if (b) setTimeout(function () { b.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 150); return; }
+            if (it.id === 'prep') { if (!document.getElementById('prep-home')) { location.href = raiz() + '#prep'; return; } var b = document.getElementById('prep-home'); if (b) setTimeout(function () { b.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 150); return; }
             if (it.id.indexOf('cnq:') === 0) return irCNQ(it.id.slice(4));
             if (typeof cambiarSeccion === 'function') cambiarSeccion(it.id);
             else location.href = raiz() + ({ eventos: 'Historial_Eventos', sitial: 'Historial_Medallas', cnq: 'Olimpiada_Cubana', honor: 'Honor_Merece', contacto: 'Contacto' }[it.id] || '');
@@ -306,7 +306,7 @@
         if (it.href) salir(it.href);
     }
 
-    // ── Interfaz (vive dentro del menú hamburguesa de index.html) ──
+    // ── Interfaz (vive dentro del menú hamburguesa) ──
     // Como Google: lo escrito en normal, lo que se sugiere en negrita.
     function resaltar(txt, q) {
         var raw = String(txt), k = q.replace(/^\s+/, '').length;

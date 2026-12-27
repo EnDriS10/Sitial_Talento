@@ -12,6 +12,8 @@ export const config = { runtime: 'nodejs' };
 // agregas más archivos .html con contenido.
 const PAGES_TO_SCAN = [
   '/index.html',
+  '/Pages/Honor_Merece.html',
+  '/Pages/Contacto.html',
   '/media.html',
   '/noticias.html',
   '/Data/cnq/CNQ_data.html',

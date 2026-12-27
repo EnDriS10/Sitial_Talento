@@ -1,5 +1,5 @@
 // Utilidades comunes de las pruebas: cargar los datos del sitio tal como los ve el navegador.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -27,9 +27,13 @@ export function contextoEquipos() {
   return { ctx, E: ctx.SitialEquipos };
 }
 
-// Extrae una función de index.html por su nombre (hasta la siguiente función dada)
+// Todo el código del inicio y las secciones: index.html + Pages/ + Assets/js/app/ + su hoja de estilos
+export const codigoApp = () => ['index.html', ...['Historial_Eventos', 'Historial_Medallas', 'Olimpiada_Cubana', 'Honor_Merece', 'Contacto'].map((n) => 'Pages/' + n + '.html'),
+  ...readdirSync(join(RAIZ, 'Assets/js/app')).map((n) => 'Assets/js/app/' + n), 'Assets/css/app.css'].map(leer).join('\n');
+
+// Extrae una función de la app por su nombre (hasta la siguiente función dada)
 export function funcionDeIndex(nombre, hasta) {
-  const html = leer('index.html');
+  const html = codigoApp();
   const a = html.indexOf('function ' + nombre), b = html.indexOf(hasta, a);
   if (a < 0 || b < 0) throw new Error('No se encontró ' + nombre);
   return new Function(html.slice(a, b) + '\nreturn ' + nombre + ';')();

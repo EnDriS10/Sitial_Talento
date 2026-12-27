@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { leer, contextoDatos, valor } from './helpers.mjs';
+import { leer, contextoDatos, valor, codigoApp } from './helpers.mjs';
 import { readdirSync } from 'node:fs';
 
 const cargar = (l) => JSON.parse(/<script[^>]*id="autor-data"[^>]*>([\s\S]*?)<\/script>/.exec(leer(`Data/honor/autor_${l}.html`))[1]);
@@ -35,7 +35,7 @@ test('solo se ve desde el cuadrito: no está en Honor, ni en el servidor (sitema
   for (const f of readdirSync(new URL('../api', import.meta.url))) if (f.endsWith('.js')) assert.ok(!/autor_(ES|EN)/.test(leer('api/' + f)), 'api/' + f);
   assert.ok(!/autor_(ES|EN)/.test(leer('middleware.js') + leer('scripts/generate-sitemap.mjs') + leer('Assets/js/comun/buscar.js') + leer('Assets/js/funciones/personas.js')));
   assert.ok(!/\/(creador|autor)/i.test(leer('sitemap.xml')));
-  const html = leer('index.html');
+  const html = codigoApp();
   assert.ok(html.includes('id="tarjeta-modal-vermas"') && html.includes("_tarjetaVerTambien(nombre)"));
 });
 
@@ -54,7 +54,7 @@ test('enlaces de Telegram, foto propia del artículo y barra superior sin «Hono
     assert.equal(d.foto, 'https://i.imgur.com/1PPBW5i.jpeg');
     assert.ok(d.tituloBarra && !/honor|hall of fame/i.test(d.tituloBarra));
   }
-  const html = leer('index.html');
+  const html = codigoApp();
   assert.ok(html.includes("window._modalTitulo || T('honor.modal.title')"));
   const card = html.slice(html.indexOf('box.innerHTML = `<p class="vt-titulo">'), html.indexOf("box.style.display = '';\n}"));
   assert.ok(!/<img|honor-desc|honor-avatar/.test(card), 'la tarjeta de «Ver también» no lleva foto ni texto largo');

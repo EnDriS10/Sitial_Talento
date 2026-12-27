@@ -25,10 +25,10 @@
    Para forzar que todos los usuarios renueven la caché de la "carcasa"
    tras un cambio grande, sube VERSION.
    ══════════════════════════════════════════════════════════════ */
-const VERSION   = 'v30';
+const VERSION   = 'v31';
 const SHELL     = 'sitial-shell-' + VERSION;
 // Datos e imágenes conservan nombre fijo: subir VERSION no obliga a volver a descargarlos.
-const DATA      = 'sitial-data-v30';
+const DATA      = 'sitial-data-v31';
 const STATIC    = 'sitial-static-' + VERSION;
 const IMAGES    = 'sitial-img-v24';
 const MAX_IMGS  = 250;
@@ -38,6 +38,8 @@ const PRECACHE_SHELL = [
   '', 'index.html', 'media.html', 'noticias.html', 'Banco_Problemas.html',
   'equipo.html', 'persona.html', 'offline.html', 'manifest.webmanifest',
   'Problem_Data/visor.html',
+  'Pages/Historial_Eventos.html', 'Pages/Historial_Medallas.html', 'Pages/Olimpiada_Cubana.html', 'Pages/Honor_Merece.html', 'Pages/Contacto.html',
+  'Assets/css/app.css', 'Assets/js/app/marco.js', 'Assets/js/app/i18n.js', 'Assets/js/app/interfaz.js', 'Assets/js/app/honor.js', 'Assets/js/app/comun.js', 'Assets/js/app/arranque.js', 'Assets/js/app/historial.js', 'Assets/js/app/fotos.js', 'Assets/js/app/navegacion.js', 'Assets/js/app/inicio.js', 'Assets/js/app/cnq.js',
   'Assets/css/modern-ui.css', 'Assets/js/comun/modern-ui.js', 'Assets/css/typography.css', 'Assets/js/funciones/equipos.js', 'Assets/js/funciones/personas.js',
   'Assets/js/comun/pwa.js', 'Assets/js/comun/a11y.js', 'Assets/js/comun/buscar.js', 'Assets/js/funciones/tools.js', 'Assets/js/comun/chatbot.js',
   'Assets/js/comun/menu.js', 'Assets/js/funciones/tabla-periodica.js', 'Assets/js/funciones/descargas.js', 'Assets/js/funciones/visor-pdf.js', 'Assets/js/comun/cabecera.js',
@@ -58,7 +60,7 @@ function conexionLimitada() {
   return !!c && (c.saveData || /(^|-)(2g|3g)$/.test(c.effectiveType || ''));
 }
 
-const SPA_SECTIONS = ['Historial_Eventos', 'Historial_Medallas', 'Olimpiada_Cubana', 'Honor_Merece'];
+const SECCIONES = ['Historial_Eventos', 'Historial_Medallas', 'Olimpiada_Cubana', 'Honor_Merece', 'Contacto'];   // Pages/<nombre>.html
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -163,7 +165,7 @@ async function paginaParaRuta(rel, url) {
   const cache = await caches.open(SHELL);
   const get = (p) => cache.match(ROOT + p, { ignoreSearch: true });
   if (!seg.length) return (await get('index.html')) || get('');
-  if (SPA_SECTIONS.includes(seg[0])) return get('index.html');
+  if (SECCIONES.includes(seg[0])) return get('Pages/' + seg[0] + '.html');
   if (seg[0] === 'media') return get('media.html');
   if (seg[0] === 'noticias') return get('noticias.html');
   if (seg[0] === 'Banco_Problemas' && seg.length === 1) return get('Banco_Problemas.html');

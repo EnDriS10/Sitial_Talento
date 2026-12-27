@@ -1,0 +1,363 @@
+<!DOCTYPE html> 
+<html lang="es">
+<head>
+    <script>
+/* GitHub Pages es solo un espejo estático: no tiene /api (chatbot, tutor, vistas previas al compartir).
+   La app oficial —la que se instala como PWA— vive en Vercel, así que desde aquí se redirige allí.
+   Escape para probar el espejo: abrir cualquier página con ?mirror=1 (vale para esa pestaña). */
+(function(){if(!/\.github\.io$/i.test(location.hostname))return;
+try{if(/[?&]mirror=1(&|$)/.test(location.search))sessionStorage.setItem('sitial-mirror','1');if(sessionStorage.getItem('sitial-mirror'))return}catch(e){}
+var q=location.search.replace(/^\?/,'');
+location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/^\/Sitial_Talento(?=\/|$)/i,'')||'/')+'?'+(q?q+'&':'')+'utm_source=ghpages'+location.hash);})();
+</script>
+<!-- Fija la "carpeta real" del sitio ANTES de que cualquier otra cosa
+         (incluido el truco de rafgraph justo abajo) toque el history de la
+         URL. Sin esto, en cuanto la URL visible pasa a algo como
+         /Historial_Eventos/IChO (sin barra final), el navegador empieza a
+         resolver TODAS las rutas relativas de la página (fetch('Data/...'),
+         <img src="Assets/...">, location.href='media.html', etc.) contra la
+         carpeta equivocada — que es exactamente lo que causaba que la Data
+         no cargara y que Media/Noticias/Banco de Problemas no abrieran. -->
+    <base id="app-base-href" href="/">
+    <script>
+        (function () {
+            // Fuera de GitHub Pages (Vercel, dominio propio) el sitio vive SIEMPRE en
+            // la raíz "/": así no importa si la URL visible es una ruta bonita
+            // (/Historial_Eventos/IChO, /Historial_Medallas/cuadrito=…) o la
+            // respuesta viene del middleware; las rutas relativas (Data/…,
+            // Assets/…) siempre resuelven bien. En GitHub Pages de proyecto se
+            // conserva la carpeta del repositorio.
+            var p;
+            if (/\.github\.io$/.test(location.hostname)) {
+                p = location.pathname.replace(/index\.html$/, '');
+                if (!p.endsWith('/')) p += '/';
+            } else {
+                p = '/';
+            }
+            document.getElementById('app-base-href').href = location.origin + p;
+        })();
+    </script>
+    <!-- Prefetch temprano de los datasets: las peticiones arrancan ya, mientras
+         el navegador todavía parsea el resto de la página, en vez de esperar a
+         DOMContentLoaded. Los cargadores (cargarDatosOlimpiadas, etc.) reutilizan
+         estas mismas promesas, así que no se descarga nada dos veces. -->
+    <script>
+        (function () {
+            // fetch con tiempo límite: una petición colgada (red móvil, webview de
+            // Telegram/WhatsApp) ya no deja las tablas en "Cargando…" para siempre.
+            window._fetchT = function (u, opts, ms) {
+                opts = opts || {};
+                if (typeof AbortController === 'undefined') return fetch(u, opts);
+                var ctl = new AbortController();
+                var t = setTimeout(function () { ctl.abort(); }, ms || 10000);
+                opts.signal = ctl.signal;
+                return fetch(u, opts).then(function (r) { clearTimeout(t); return r; },
+                                           function (e) { clearTimeout(t); throw e; });
+            };
+            function get(u) {
+                try {
+                    return window._fetchT(u).then(function (r) {
+                        if (!r.ok) throw new Error('HTTP ' + r.status);
+                        return r.text();
+                    });
+                } catch (e) { return Promise.reject(e); }
+            }
+            window._prefetchData = {
+                olimpiadas: get('Data/olimpiadas/olympiad_data.html'),
+                profesores: get('Data/olimpiadas/professor_data.html'),
+                cnq:        get('Data/cnq/CNQ_data.html')
+            };
+            Object.keys(window._prefetchData).forEach(function (k) {
+                window._prefetchData[k].catch(function () {});
+            });
+        })();
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#04122b">
+    <link rel="apple-touch-icon" href="Assets/icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="Assets/icons/icon-192.png">
+    <title>Concurso Nacional de Química Cuba (CNQ)</title>
+    <meta name="description" content="Resultados, ranking, exámenes y estadísticas por provincia del Concurso Nacional de Química (CNQ) de Cuba.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Concurso Nacional de Química Cuba (CNQ)">
+    <meta property="og:description" content="Resultados, ranking, exámenes y estadísticas por provincia del Concurso Nacional de Química (CNQ) de Cuba.">
+    <meta property="og:image" content="https://sitialtalento.vercel.app/api/og">
+    <meta property="og:url" content="https://sitialtalento.vercel.app/Olimpiada_Cubana">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Concurso Nacional de Química Cuba (CNQ)">
+    <meta name="twitter:description" content="Resultados, ranking, exámenes y estadísticas por provincia del Concurso Nacional de Química (CNQ) de Cuba.">
+    <meta name="twitter:image" content="https://sitialtalento.vercel.app/api/og">
+    <link rel="canonical" href="https://sitialtalento.vercel.app/Olimpiada_Cubana">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="Assets/css/app.css">
+<link rel="stylesheet" href="Assets/css/typography.css">
+<link rel="stylesheet" href="Assets/css/modern-ui.css">
+</head>
+<body data-seccion="cnq">
+
+<script src="Assets/js/app/marco.js" data-parte="cabecera"></script>
+
+<!-- Barra superior y menú hamburguesa: los crea Assets/js/comun/menu.js (común a todas las páginas) -->
+<script src="Assets/js/comun/menu.js" data-pagina="app" data-seccion="cnq"></script>
+
+<div class="contenedor">
+    <div id="cnq" class="seccion activa">
+
+        <!-- ══ CNQ GATEWAY ══ -->
+        <div id="cnq-gateway">
+            <h2 class="section-title" id="cnq-section-title" data-i18n="cnq.title">Olimpiada Cubana de Química</h2>
+            <p class="section-sub" id="cnq-section-sub" data-i18n="cnq.sub">Concurso Nacional de Química · Cuba — décimo, onceno y duodécimo grado</p>
+            <p class="section-sub" style="font-size:13px; margin-top:-18px; margin-bottom:28px;" id="cnq-note" data-i18n="cnq.note">¹ Resultados de las últimas ediciones del Concurso Nacional de Química (CNQ) disponibles a partir de 2017.</p>
+
+            <div class="cnq-gate-cards">
+                <div class="cnq-gate-card" id="cnq-btn-ranking" onclick="mostrarSubseccionCNQ('ranking')">
+                    <span class="cnq-gate-icon">🏆</span>
+                    <h3 id="cnq-btn-ranking-title" data-i18n="cnq.btn.ranking">Ranking de Resultados</h3>
+                    <p id="cnq-btn-ranking-desc" data-i18n="cnq.btn.ranking.desc">Tabla completa de medallistas y puntajes por grado y año</p>
+                </div>
+                <div class="cnq-gate-card" id="cnq-btn-concurso" onclick="mostrarSubseccionCNQ('concurso')">
+                    <span class="cnq-gate-icon">📄</span>
+                    <h3 id="cnq-btn-concurso-title" data-i18n="cnq.btn.concurso">Concurso Nacional</h3>
+                    <p id="cnq-btn-concurso-desc" data-i18n="cnq.btn.concurso.desc">Exámenes, soluciones y resultados oficiales por edición</p>
+                    <span class="cnq-gate-count" id="cnq-gate-count"></span>
+                </div>
+                <div class="cnq-gate-card" id="cnq-btn-estadisticas" onclick="mostrarSubseccionCNQ('estadisticas')">
+                    <span class="cnq-gate-icon">📊</span>
+                    <h3 id="cnq-btn-estadisticas-title" data-i18n="cnq.btn.estadisticas">Estadísticas por Provincias</h3>
+                    <p id="cnq-btn-estadisticas-desc" data-i18n="cnq.btn.estadisticas.desc">Resultados y medallas por provincia, en histogramas y tablas</p>
+                </div>
+                <div class="cnq-gate-card" id="cnq-btn-equipos" onclick="mostrarSubseccionCNQ('equipos')">
+                    <span class="cnq-gate-icon">🌐</span>
+                    <h3 id="cnq-btn-equipos-title" data-i18n="cnq.btn.equipos">Equipos Internacionales</h3>
+                    <p id="cnq-btn-equipos-desc" data-i18n="cnq.btn.equipos.desc">Los equipos cubanos de cada año: IChO, OIAQ, OCACQ y más</p>
+                    <span class="cnq-gate-count" id="cnq-gate-count-eq"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ RANKING VIEW ══ -->
+        <div id="cnq-ranking-view" style="display:none;">
+            <div class="honor-back-header">
+                <button class="honor-back-btn" onclick="volverAlGatewayCNQ()">← <span data-i18n="honor.back2">Volver</span></button>
+                <h3 id="cnq-ranking-view-title" data-i18n="cnq.ranking.title">Ranking — Concurso Nacional de Química</h3>
+            </div>
+
+            <!-- Filtros de grado y año -->
+            <div class="controles-evento" style="margin-bottom:20px; flex-wrap:wrap; gap:10px;">
+                <label><strong id="cnq-lbl-grado" data-i18n="cnq.label.grade">Grado:</strong></label>
+                <select class="custom-select" id="cnq-selector-grado" onchange="_cnqFiltroChanged()">
+                    <option value="todos" data-i18n-opt="cnq.grade.all">Todos</option>
+                    <option value="décimo" data-i18n-opt="cnq.grade.10">Décimo</option>
+                    <option value="onceno" data-i18n-opt="cnq.grade.11">Onceno</option>
+                    <option value="duodécimo" data-i18n-opt="cnq.grade.12">Duodécimo</option>
+                </select>
+                <label><strong id="cnq-lbl-año" data-i18n="cnq.label.year">Año:</strong></label>
+                <select class="custom-select" id="cnq-selector-año" onchange="_cnqFiltroChanged()">
+                    <option value="todos" data-i18n-opt="cnq.year.all">Todos</option>
+                </select>
+                <div class="sort-controls" style="margin-left:auto;">
+                    <span class="sort-label" id="cnq-sort-label" data-i18n="eventos.sort">Ordenar:</span>
+                    <button class="sort-btn activo" id="cnq-sort-rank" onclick="cnqOrdenar('rank', this)"><span data-i18n="cnq.sort.rank">Rank</span> <span class="sort-icon">↑</span></button>
+                    <button class="sort-btn" id="cnq-sort-pts" onclick="cnqOrdenar('pts', this)"><span data-i18n="cnq.sort.pts">Puntaje</span> <span class="sort-icon">↕</span></button>
+                    <button class="sort-btn" id="cnq-sort-nombre" onclick="cnqOrdenar('nombre', this)"><span data-i18n="eventos.sort.name">Nombre</span> <span class="sort-icon">↕</span></button>
+                </div>
+            </div>
+
+            <div class="tabla-wrapper">
+                <table id="cnq-tabla">
+                    <thead>
+                        <tr id="cnq-tabla-thead">
+                            <th>Año</th>
+                            <th>N°</th>
+                            <th id="cnq-th-student">Estudiante</th>
+                            <th id="cnq-th-grade">Grado</th>
+                            <th id="cnq-th-province">Provincia</th>
+                            <th id="cnq-th-school">Escuela</th>
+                            <th id="cnq-th-medal">Medalla</th>
+                            <th id="cnq-th-pts">Puntos</th>
+                            <th id="cnq-th-psn">PSN</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cnq-tabla-body"></tbody>
+                </table>
+                <div class="tabla-footer">
+                    <span id="cnq-tabla-count">— resultados</span>
+                    <span style="font-size:11px;" id="cnq-tabla-fuente">Fuente: Comité Científico CNQ</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ CONCURSO VIEW ══ -->
+        <div id="cnq-concurso-view" style="display:none;">
+            <div class="honor-back-header">
+                <button class="honor-back-btn" onclick="volverAlGatewayCNQ()">← <span data-i18n="honor.back2">Volver</span></button>
+                <h3 id="cnq-concurso-view-title" data-i18n="cnq.concurso.title">Concurso Nacional — Exámenes y Soluciones</h3>
+            </div>
+
+            <!-- Contador de ediciones -->
+            <div id="cnq-contador" class="cnq-contador" aria-live="polite"></div>
+
+            <!-- Buscador de edición: año, rango Desde/Hasta y décadas -->
+            <div id="cnq-filtro-años" class="cnq-filtro"></div>
+
+            <!-- Ediciones del rango activo -->
+            <div class="cnq-años-fila">
+                <label><strong id="cnq-concurso-lbl-año" data-i18n="cnq.label.edition">Edición:</strong></label>
+                <div class="cnq-años-scroll" id="cnq-concurso-años-btns"></div>
+                <!-- Source link -->
+                <a id="cnq-source-link" href="#" target="_blank" rel="noopener" style="margin-left:auto; font-size:13px; color:var(--accent); font-weight:600; text-decoration:none; display:flex; align-items:center; gap:5px;">
+                    <span id="cnq-source-link-text" data-i18n="cnq.source.link">🔗 Ver fuente original →</span>
+                </a>
+            </div>
+
+            <!-- Botones de categoría -->
+            <div style="display:flex; gap:10px; margin-bottom:24px; flex-wrap:wrap;" id="cnq-cat-btns">
+                <button class="filtro-btn cnq-cat-btn activo" data-cat="preparatorio" onclick="cnqSeleccionarCat('preparatorio', this)">
+                    📘 <span data-i18n="cnq.cat.prep">Problemas Preparatorios</span>
+                </button>
+                <button class="filtro-btn cnq-cat-btn" data-cat="10" onclick="cnqSeleccionarCat('10', this)">
+                    🔟 <span data-i18n="cnq.cat.10">10° Grado</span>
+                </button>
+                <button class="filtro-btn cnq-cat-btn" data-cat="11" onclick="cnqSeleccionarCat('11', this)">
+                    1️⃣1️⃣ <span data-i18n="cnq.cat.11">11° Grado</span>
+                </button>
+                <button class="filtro-btn cnq-cat-btn" data-cat="12" onclick="cnqSeleccionarCat('12', this)">
+                    1️⃣2️⃣ <span data-i18n="cnq.cat.12">12° Grado</span>
+                </button>
+                <button class="filtro-btn cnq-cat-btn" data-cat="soluciones" onclick="cnqSeleccionarCat('soluciones', this)">
+                    ✅ <span data-i18n="cnq.cat.sol">Soluciones y Resultados</span>
+                </button>
+            </div>
+
+            <!-- Área de PDFs -->
+            <div id="cnq-pdf-area"></div>
+        </div>
+
+        <!-- ══ ESTADÍSTICAS POR PROVINCIAS ══ -->
+        <div id="cnq-equipos-view" style="display:none;">
+            <div class="honor-back-header">
+                <button class="honor-back-btn" onclick="volverAlGatewayCNQ()">← <span data-i18n="honor.back2">Volver</span></button>
+                <h3 id="eqx-title" data-i18n="cnq.equipos.title">Equipos Internacionales</h3>
+            </div>
+            <div id="eqx-resumen" class="cnq-contador"></div>
+            <div class="eqx-buscar"><input type="text" id="eqx-buscar-input" inputmode="numeric" maxlength="4" autocomplete="off"
+                oninput="this.value=this.value.replace(/[^0-9]/g,'');_eqxFiltrar(this.value)"></div>
+            <div id="eqx-lista"></div>
+        </div>
+
+        <div id="cnq-estadisticas-view" style="display:none;">
+            <div class="honor-back-header">
+                <button class="honor-back-btn" onclick="volverAlGatewayCNQ()">← <span data-i18n="honor.back2">Volver</span></button>
+                <h3 id="stats-view-title"><span data-i18n="stats.title">Estadísticas por Provincias</span>
+                    <button class="stats-toggle-vista-btn" id="stats-toggle-vista-btn" onclick="_statsToggleVista()" title="Ver como tabla">▷</button>
+                </h3>
+            </div>
+
+            <div class="stats-modo-tabs">
+                <button class="stats-modo-btn activo" data-modo="cnq" onclick="_statsCambiarModo('cnq')">
+                    🇨🇺 <span data-i18n="stats.modo.cnq">Concurso Nacional (CNQ)</span>
+                </button>
+                <button class="stats-modo-btn" data-modo="intl" onclick="_statsCambiarModo('intl')">
+                    🌍 <span data-i18n="stats.modo.intl">Olimpiadas Internacionales</span>
+                </button>
+            </div>
+
+            <div class="stats-filtros">
+                <div class="stats-filtro-grupo" id="stats-filtro-olimpiada" style="display:none;">
+                    <label data-i18n="stats.label.olimpiada">Olimpiada:</label>
+                    <select class="custom-select" id="stats-selector-olimpiada" onchange="renderEstadisticasProvincias()">
+                        <option value="general" data-i18n-opt="stats.ol.general">🌐 General (todas)</option>
+                        <option value="icho">🌍 IChO</option>
+                        <option value="imcho">🧪 IMChO</option>
+                        <option value="oiaq">🌎 OIAQ</option>
+                        <option value="ocacq">🌴 OCACQ</option>
+                        <option value="otras" data-i18n-opt="stats.ol.otras">🌐 Otras</option>
+                    </select>
+                </div>
+                <div class="stats-filtro-grupo">
+                    <label data-i18n="stats.label.periodo">Periodo:</label>
+                    <select class="custom-select" id="stats-selector-año-desde" onchange="renderEstadisticasProvincias()"></select>
+                    <span class="stats-sep">–</span>
+                    <select class="custom-select" id="stats-selector-año-hasta" onchange="renderEstadisticasProvincias()"></select>
+                </div>
+            </div>
+
+            <!-- Vista de histogramas -->
+            <div id="stats-vista-chart">
+                <div class="stats-chart-card">
+                    <h4><span data-i18n="stats.chart1.title">Resultados por Provincia</span> <button class="stats-chart-zoom-btn" onclick="abrirZoomGrafica('stats-chart-conteo', T('stats.chart1.title'))" title="Ampliar" aria-label="Ampliar gráfica">⤢</button></h4>
+                    <p class="stats-nota" id="stats-chart1-sub">Cantidad total de participantes registrados y de medallas obtenidas (incluye menciones) por provincia</p>
+                    <div id="stats-chart-conteo"></div>
+                </div>
+                <div class="stats-chart-card">
+                    <h4><span data-i18n="stats.chart.medallas.title">Medallas por Provincia</span> <button class="stats-chart-zoom-btn" onclick="abrirZoomGrafica('stats-chart-medallas', T('stats.chart.medallas.title'))" title="Ampliar" aria-label="Ampliar gráfica">⤢</button></h4>
+                    <p class="stats-nota" data-i18n="stats.chart.medallas.sub">Cantidad de medallas obtenidas (incluye menciones) por provincia</p>
+                    <div id="stats-chart-medallas"></div>
+                </div>
+                <div class="stats-chart-card">
+                    <h4><span data-i18n="stats.chart2.title">Puntuación Ponderada por Provincia</span> <button class="stats-chart-zoom-btn" onclick="abrirZoomGrafica('stats-chart-puntos', T('stats.chart2.title'))" title="Ampliar" aria-label="Ampliar gráfica">⤢</button></h4>
+                    <p class="stats-nota" data-i18n="stats.chart2.sub">Oro = 3 pts · Plata = 2 pts · Bronce = 1 pt · Mención = 0.5 pts</p>
+                    <div id="stats-chart-puntos"></div>
+                </div>
+                <div class="stats-chart-card" id="stats-chart-card-ponderado-intl" style="display:none;">
+                    <h4><span data-i18n="stats.chart3.title">Puntuación por Tipo de Olimpiada</span> <button class="stats-chart-zoom-btn" onclick="abrirZoomGrafica('stats-chart-ponderado-intl', T('stats.chart3.title'))" title="Ampliar" aria-label="Ampliar gráfica">⤢</button></h4>
+                    <p class="stats-nota" data-i18n="stats.chart3.sub">Cada olimpiada pesa distinto según su nivel de exigencia — por eso una medalla en una y en otra no valen igual. La escala usada, de menor a mayor:</p>
+                    <p class="stats-nota" id="stats-chart3-escala" style="line-height:1.7;"></p>
+                    <div id="stats-chart-ponderado-intl"></div>
+                </div>
+            </div>
+
+            <!-- Vista de tabla -->
+            <div id="stats-vista-tabla" style="display:none;">
+                <div class="tabla-wrapper">
+                    <table id="stats-tabla">
+                        <thead>
+                            <tr>
+                                <th data-campo="prov" onclick="_statsOrdenarTabla('prov')" style="cursor:pointer;"><span data-i18n="stats.th.prov">Provincia</span> <span class="sort-arrow">↕</span></th>
+                                <th data-campo="total" onclick="_statsOrdenarTabla('total')" style="cursor:pointer;"><span data-i18n="stats.th.total">Resultados</span> <span class="sort-arrow">↓</span></th>
+                                <th data-campo="medallas" onclick="_statsOrdenarTabla('medallas')" style="cursor:pointer;"><span data-i18n="stats.th.medallas">Medallas</span> <span class="sort-arrow">↕</span></th>
+                                <th data-campo="oro" onclick="_statsOrdenarTabla('oro')" style="cursor:pointer;">🥇 <span class="sort-arrow">↕</span></th>
+                                <th data-campo="plata" onclick="_statsOrdenarTabla('plata')" style="cursor:pointer;">🥈 <span class="sort-arrow">↕</span></th>
+                                <th data-campo="bronce" onclick="_statsOrdenarTabla('bronce')" style="cursor:pointer;">🥉 <span class="sort-arrow">↕</span></th>
+                                <th data-campo="mencion" onclick="_statsOrdenarTabla('mencion')" style="cursor:pointer;"><span data-i18n="stats.th.mencion">Mención</span> <span class="sort-arrow">↕</span></th>
+                                <th data-campo="puntos" onclick="_statsOrdenarTabla('puntos')" style="cursor:pointer;"><span data-i18n="stats.th.puntos">Puntos</span> <span class="sort-arrow">↕</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="stats-tabla-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <p class="stats-nota-años" id="stats-nota-años" style="display:none;"></p>
+        </div>
+
+    </div><!-- /#cnq -->
+</div><!-- /.contenedor -->
+
+<script src="Assets/js/app/marco.js" data-parte="pie"></script>
+<script src="Assets/js/app/i18n.js"></script>
+<script src="Assets/js/app/interfaz.js"></script>
+<script src="Assets/js/app/honor.js"></script>
+<script src="Assets/js/app/cnq.js"></script>
+<script src="Assets/js/app/comun.js"></script>
+<script src="Assets/js/app/arranque.js"></script>
+<script src="Assets/js/app/historial.js"></script>
+<script src="Assets/js/app/fotos.js"></script>
+<script src="Assets/js/app/navegacion.js"></script>
+<script src="Assets/js/comun/pwa.js" defer></script>
+<script src="Assets/js/comun/a11y.js" defer></script>
+<script src="Assets/js/funciones/personas.js" defer></script>
+<script src="Assets/js/comun/buscar.js" defer></script>
+<script src="Assets/js/comun/chatbot.js" defer></script>
+<script src="Assets/js/funciones/equipos.js" defer></script>
+<script src="Assets/js/funciones/tools.js" defer></script>
+<script src="Assets/js/funciones/visor-pdf.js"></script>
+<script src="Assets/js/funciones/descargas.js" defer></script>
+<script src="Assets/js/comun/cabecera.js" defer></script>
+<script type="module" src="Assets/js/comun/modern-ui.js"></script>
+</body>
+</html>

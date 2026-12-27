@@ -6,7 +6,8 @@
      <script src="Assets/js/comun/menu.js" data-pagina="media" …></script>
 
    Atributos (todos opcionales salvo data-pagina):
-     data-pagina      inicio | banco | media | noticias | equipo | persona | visor
+     data-pagina      app | banco | media | noticias | equipo | persona | visor
+     data-seccion     en las páginas «app»: inicio | eventos | sitial | cnq | honor | contacto
      data-tema        nombre de la función de la página que cambia el tema
      data-idioma      nombre de la función de la página que cambia el idioma
      data-titulo      texto inicial de la sección
@@ -24,7 +25,8 @@
     'use strict';
     var yo = document.currentScript;
     if (!yo || document.getElementById('topbar-hamburger')) return;
-    var cfg = yo.dataset, pagina = cfg.pagina || 'inicio', enInicio = pagina === 'inicio';
+    var cfg = yo.dataset, pagina = cfg.pagina || 'app', enInicio = pagina === 'app';   // «app»: inicio y secciones, con su propio idioma y buscador
+    var seccion = cfg.seccion || 'inicio';
     var ROOT = new URL(yo.getAttribute('src'), document.baseURI).pathname.replace(/Assets\/js\/comun\/menu\.js$/, '');
 
     function lang() {
@@ -44,7 +46,7 @@
         { id: 'media',    ico: '📸', es: 'Media',                       en: 'Media',                    ruta: 'media', pagina: 'media.html' },
         { id: 'contacto', ico: '📌', es: 'Enlaces y Contacto',          en: 'Links & Contact',          ruta: 'Contacto' }
     ];
-    var ACTUAL = enInicio ? 'inicio' : (pagina === 'banco' || pagina === 'media' || pagina === 'noticias') ? pagina : '';
+    var ACTUAL = enInicio ? seccion : (pagina === 'banco' || pagina === 'media' || pagina === 'noticias') ? pagina : '';
 
     var CSS = `
 #topbar-hamburger, #menu-panel { --navy:#04122b; --navy-mid:#0b2150; --gold-light:#f0c84a; }
@@ -271,7 +273,7 @@ background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16); bord
     var barra = el(
         '<div id="topbar-hamburger">' + volver +
           '<button type="button" id="topbar-home-btn" aria-label="Inicio">🏠 <span data-i18n="nav.home">Inicio</span></button>' +
-          '<span id="topbar-sep"' + (enInicio ? '' : ' class="visible"') + '>›</span>' + titulo +
+          '<span id="topbar-sep"' + (enInicio && seccion === 'inicio' ? '' : ' class="visible"') + '>›</span>' + titulo +
           '<div id="topbar-right">' +
             '<button type="button" class="topbar-util-btn" id="search-toggle" aria-label="Buscar" title="Buscar (Ctrl K)">' +
               '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20.5" y1="20.5" x2="16.2" y2="16.2"/></svg>' +
@@ -297,7 +299,7 @@ background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16); bord
               '<div class="mn-rec" id="mn-rec" hidden></div>' +
             '</div>' +
             '<nav class="mn-nav" id="mn-nav">' + ITEMS.map(function (x) {
-                return '<button type="button" class="menu-item' + (x.id === ACTUAL ? ' activo' : '') + '" id="menu-btn-' + x.id + '">' + x.ico + ' <span data-i18n="nav.' + x.id + '">' + x.es + '</span></button>';
+                return '<button type="button" class="menu-item' + (x.id === ACTUAL ? ' activo' : '') + '" id="menu-btn-' + x.id + '">' + x.ico + ' <span data-i18n="nav.' + (x.id === 'inicio' ? 'home' : x.id) + '">' + x.es + '</span></button>';
             }).join('') + '</nav>' +
             '<div class="mn-res" id="mn-res" role="listbox" hidden></div>' +
           '</div>' +
@@ -396,8 +398,8 @@ background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16); bord
         // Enlaces del pie de la página, en el mismo idioma
         Array.prototype.forEach.call(document.querySelectorAll('.footer-links a'), function (a) {
             var h = a.getAttribute('href') || '';
-            if (/#noticias$|noticias\.html/.test(h)) a.textContent = '📰 ' + (en ? 'News & Interviews' : 'Noticias y Entrevistas');
-            else if (/#contacto$/.test(h)) a.textContent = '📌 ' + (en ? 'Links & Contact' : 'Enlaces y Contacto');
+            if (/#noticias$|noticias(\.html)?$/.test(h)) a.textContent = '📰 ' + (en ? 'News & Interviews' : 'Noticias y Entrevistas');
+            else if (/(#c|C)ontacto$/.test(h)) a.textContent = '📌 ' + (en ? 'Links & Contact' : 'Enlaces y Contacto');
             else if (/#inicio$/.test(h)) a.textContent = '🏠 ' + (en ? 'Home' : 'Inicio');
         });
     }

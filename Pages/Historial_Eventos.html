@@ -1,0 +1,176 @@
+<!DOCTYPE html> 
+<html lang="es">
+<head>
+    <script>
+/* GitHub Pages es solo un espejo estático: no tiene /api (chatbot, tutor, vistas previas al compartir).
+   La app oficial —la que se instala como PWA— vive en Vercel, así que desde aquí se redirige allí.
+   Escape para probar el espejo: abrir cualquier página con ?mirror=1 (vale para esa pestaña). */
+(function(){if(!/\.github\.io$/i.test(location.hostname))return;
+try{if(/[?&]mirror=1(&|$)/.test(location.search))sessionStorage.setItem('sitial-mirror','1');if(sessionStorage.getItem('sitial-mirror'))return}catch(e){}
+var q=location.search.replace(/^\?/,'');
+location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/^\/Sitial_Talento(?=\/|$)/i,'')||'/')+'?'+(q?q+'&':'')+'utm_source=ghpages'+location.hash);})();
+</script>
+<!-- Fija la "carpeta real" del sitio ANTES de que cualquier otra cosa
+         (incluido el truco de rafgraph justo abajo) toque el history de la
+         URL. Sin esto, en cuanto la URL visible pasa a algo como
+         /Historial_Eventos/IChO (sin barra final), el navegador empieza a
+         resolver TODAS las rutas relativas de la página (fetch('Data/...'),
+         <img src="Assets/...">, location.href='media.html', etc.) contra la
+         carpeta equivocada — que es exactamente lo que causaba que la Data
+         no cargara y que Media/Noticias/Banco de Problemas no abrieran. -->
+    <base id="app-base-href" href="/">
+    <script>
+        (function () {
+            // Fuera de GitHub Pages (Vercel, dominio propio) el sitio vive SIEMPRE en
+            // la raíz "/": así no importa si la URL visible es una ruta bonita
+            // (/Historial_Eventos/IChO, /Historial_Medallas/cuadrito=…) o la
+            // respuesta viene del middleware; las rutas relativas (Data/…,
+            // Assets/…) siempre resuelven bien. En GitHub Pages de proyecto se
+            // conserva la carpeta del repositorio.
+            var p;
+            if (/\.github\.io$/.test(location.hostname)) {
+                p = location.pathname.replace(/index\.html$/, '');
+                if (!p.endsWith('/')) p += '/';
+            } else {
+                p = '/';
+            }
+            document.getElementById('app-base-href').href = location.origin + p;
+        })();
+    </script>
+    <!-- Prefetch temprano de los datasets: las peticiones arrancan ya, mientras
+         el navegador todavía parsea el resto de la página, en vez de esperar a
+         DOMContentLoaded. Los cargadores (cargarDatosOlimpiadas, etc.) reutilizan
+         estas mismas promesas, así que no se descarga nada dos veces. -->
+    <script>
+        (function () {
+            // fetch con tiempo límite: una petición colgada (red móvil, webview de
+            // Telegram/WhatsApp) ya no deja las tablas en "Cargando…" para siempre.
+            window._fetchT = function (u, opts, ms) {
+                opts = opts || {};
+                if (typeof AbortController === 'undefined') return fetch(u, opts);
+                var ctl = new AbortController();
+                var t = setTimeout(function () { ctl.abort(); }, ms || 10000);
+                opts.signal = ctl.signal;
+                return fetch(u, opts).then(function (r) { clearTimeout(t); return r; },
+                                           function (e) { clearTimeout(t); throw e; });
+            };
+            function get(u) {
+                try {
+                    return window._fetchT(u).then(function (r) {
+                        if (!r.ok) throw new Error('HTTP ' + r.status);
+                        return r.text();
+                    });
+                } catch (e) { return Promise.reject(e); }
+            }
+            window._prefetchData = {
+                olimpiadas: get('Data/olimpiadas/olympiad_data.html'),
+                profesores: get('Data/olimpiadas/professor_data.html')
+            };
+            Object.keys(window._prefetchData).forEach(function (k) {
+                window._prefetchData[k].catch(function () {});
+            });
+        })();
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#04122b">
+    <link rel="apple-touch-icon" href="Assets/icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="Assets/icons/icon-192.png">
+    <title>Historial de Olimpiadas de Química — Resultados de Cuba</title>
+    <meta name="description" content="Resultados y medallistas cubanos en la IChO, la Olimpiada Mendeléiev, la Iberoamericana y la Centroamericana y del Caribe de Química.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Historial de Olimpiadas de Química — Resultados de Cuba">
+    <meta property="og:description" content="Resultados y medallistas cubanos en la IChO, la Olimpiada Mendeléiev, la Iberoamericana y la Centroamericana y del Caribe de Química.">
+    <meta property="og:image" content="https://sitialtalento.vercel.app/api/og">
+    <meta property="og:url" content="https://sitialtalento.vercel.app/Historial_Eventos">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Historial de Olimpiadas de Química — Resultados de Cuba">
+    <meta name="twitter:description" content="Resultados y medallistas cubanos en la IChO, la Olimpiada Mendeléiev, la Iberoamericana y la Centroamericana y del Caribe de Química.">
+    <meta name="twitter:image" content="https://sitialtalento.vercel.app/api/og">
+    <link rel="canonical" href="https://sitialtalento.vercel.app/Historial_Eventos">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="Assets/css/app.css">
+<link rel="stylesheet" href="Assets/css/typography.css">
+<link rel="stylesheet" href="Assets/css/modern-ui.css">
+</head>
+<body data-seccion="eventos">
+
+<script src="Assets/js/app/marco.js" data-parte="cabecera"></script>
+
+<!-- Barra superior y menú hamburguesa: los crea Assets/js/comun/menu.js (común a todas las páginas) -->
+<script src="Assets/js/comun/menu.js" data-pagina="app" data-seccion="eventos"></script>
+
+<div class="contenedor">
+    <div id="eventos" class="seccion activa">
+        <h2 class="section-title" id="section-title-eventos">Resultados por Evento</h2>
+        <p class="section-sub" id="section-sub-eventos">Historial completo de participaciones y medallas por olimpiada</p>
+        <div class="controles-evento">
+            <label for="selector-olimpiada"><strong id="lbl-olimpiada">Olimpiada:</strong></label>
+            <select class="custom-select" id="selector-olimpiada" onchange="cargarTabla(); _sincronizarURL();">
+                <option value="icho">🌍 IChO — Internacional</option>
+                <option value="imcho">🧪 IMChO — Mendeléiev</option>
+                <option value="oiaq">🌎 OIAQ — Iberoamericana</option>
+                <option value="ocacq">🌴 OCACQ — Centroamérica y del Caribe</option>
+                <option value="otras">🌐 Otras Olimpiadas</option>
+            </select>
+            <label for="selector-rol"><strong id="lbl-rol">Rol:</strong></label>
+            <select class="custom-select" id="selector-rol" onchange="cargarTabla(); _sincronizarURL();">
+                <option value="estudiante">👨‍🎓 Estudiante</option>
+                <option value="profesor">👨‍🏫 Profesor</option>
+                <option value="todos">🏛️ Delegación</option>
+            </select>
+            <div class="sort-controls">
+                <span class="sort-label" id="sort-label-el">Ordenar:</span>
+                <button class="sort-btn activo" id="sort-año" onclick="ordenarTabla('año', this)"><span id="sort-año-label">Año</span> <span class="sort-icon">↓</span></button>
+                <button class="sort-btn" id="sort-nombre" onclick="ordenarTabla('nombre', this)"><span id="sort-nombre-label">Nombre</span> <span class="sort-icon">↕</span></button>
+                <button class="sort-btn" id="sort-medalla" onclick="ordenarTabla('medalla', this)"><span id="sort-medalla-label">Medalla</span> <span class="sort-icon">↕</span></button>
+            </div>
+        </div>
+        <div class="tabla-wrapper">
+            <table id="tabla-principal">
+                <thead>
+                    <tr id="tabla-thead-row">
+                        <th onclick="ordenarTabla('año', document.getElementById('sort-año'))">Año <span class="sort-arrow">↓</span></th>
+                        <th>N°</th>
+                        <th onclick="ordenarTabla('nombre', document.getElementById('sort-nombre'))">Estudiante <span class="sort-arrow">↕</span></th>
+                        <th>Provincia</th>
+                        <th onclick="ordenarTabla('medalla', document.getElementById('sort-medalla'))">Medalla <span class="sort-arrow">↕</span></th>
+                        <th>Rank</th>
+                        <th>Sede</th>
+                    </tr>
+                </thead>
+                <tbody id="cuerpo-tabla"></tbody>
+            </table>
+            <div class="tabla-footer">
+                <span id="tabla-count">— resultados</span>
+                <span id="tabla-fuente" style="font-size:11px;">Fuente: icho-official.org</span>
+            </div>
+        </div>
+    </div>
+</div><!-- /.contenedor -->
+
+<script src="Assets/js/app/marco.js" data-parte="pie"></script>
+<script src="Assets/js/app/i18n.js"></script>
+<script src="Assets/js/app/interfaz.js"></script>
+<script src="Assets/js/app/honor.js"></script>
+<script src="Assets/js/app/comun.js"></script>
+<script src="Assets/js/app/arranque.js"></script>
+<script src="Assets/js/app/historial.js"></script>
+<script src="Assets/js/app/fotos.js"></script>
+<script src="Assets/js/app/navegacion.js"></script>
+<script src="Assets/js/comun/pwa.js" defer></script>
+<script src="Assets/js/comun/a11y.js" defer></script>
+<script src="Assets/js/funciones/personas.js" defer></script>
+<script src="Assets/js/comun/buscar.js" defer></script>
+<script src="Assets/js/comun/chatbot.js" defer></script>
+<script src="Assets/js/funciones/equipos.js" defer></script>
+<script src="Assets/js/funciones/tools.js" defer></script>
+<script src="Assets/js/funciones/visor-pdf.js"></script>
+<script src="Assets/js/funciones/descargas.js" defer></script>
+<script src="Assets/js/comun/cabecera.js" defer></script>
+<script type="module" src="Assets/js/comun/modern-ui.js"></script>
+</body>
+</html>

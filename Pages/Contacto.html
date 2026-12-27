@@ -1,0 +1,264 @@
+<!DOCTYPE html> 
+<html lang="es">
+<head>
+    <script>
+/* GitHub Pages es solo un espejo estático: no tiene /api (chatbot, tutor, vistas previas al compartir).
+   La app oficial —la que se instala como PWA— vive en Vercel, así que desde aquí se redirige allí.
+   Escape para probar el espejo: abrir cualquier página con ?mirror=1 (vale para esa pestaña). */
+(function(){if(!/\.github\.io$/i.test(location.hostname))return;
+try{if(/[?&]mirror=1(&|$)/.test(location.search))sessionStorage.setItem('sitial-mirror','1');if(sessionStorage.getItem('sitial-mirror'))return}catch(e){}
+var q=location.search.replace(/^\?/,'');
+location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/^\/Sitial_Talento(?=\/|$)/i,'')||'/')+'?'+(q?q+'&':'')+'utm_source=ghpages'+location.hash);})();
+</script>
+<!-- Fija la "carpeta real" del sitio ANTES de que cualquier otra cosa
+         (incluido el truco de rafgraph justo abajo) toque el history de la
+         URL. Sin esto, en cuanto la URL visible pasa a algo como
+         /Historial_Eventos/IChO (sin barra final), el navegador empieza a
+         resolver TODAS las rutas relativas de la página (fetch('Data/...'),
+         <img src="Assets/...">, location.href='media.html', etc.) contra la
+         carpeta equivocada — que es exactamente lo que causaba que la Data
+         no cargara y que Media/Noticias/Banco de Problemas no abrieran. -->
+    <base id="app-base-href" href="/">
+    <script>
+        (function () {
+            // Fuera de GitHub Pages (Vercel, dominio propio) el sitio vive SIEMPRE en
+            // la raíz "/": así no importa si la URL visible es una ruta bonita
+            // (/Historial_Eventos/IChO, /Historial_Medallas/cuadrito=…) o la
+            // respuesta viene del middleware; las rutas relativas (Data/…,
+            // Assets/…) siempre resuelven bien. En GitHub Pages de proyecto se
+            // conserva la carpeta del repositorio.
+            var p;
+            if (/\.github\.io$/.test(location.hostname)) {
+                p = location.pathname.replace(/index\.html$/, '');
+                if (!p.endsWith('/')) p += '/';
+            } else {
+                p = '/';
+            }
+            document.getElementById('app-base-href').href = location.origin + p;
+        })();
+    </script>
+    <!-- Prefetch temprano de los datasets: las peticiones arrancan ya, mientras
+         el navegador todavía parsea el resto de la página, en vez de esperar a
+         DOMContentLoaded. Los cargadores (cargarDatosOlimpiadas, etc.) reutilizan
+         estas mismas promesas, así que no se descarga nada dos veces. -->
+    <script>
+        (function () {
+            // fetch con tiempo límite: una petición colgada (red móvil, webview de
+            // Telegram/WhatsApp) ya no deja las tablas en "Cargando…" para siempre.
+            window._fetchT = function (u, opts, ms) {
+                opts = opts || {};
+                if (typeof AbortController === 'undefined') return fetch(u, opts);
+                var ctl = new AbortController();
+                var t = setTimeout(function () { ctl.abort(); }, ms || 10000);
+                opts.signal = ctl.signal;
+                return fetch(u, opts).then(function (r) { clearTimeout(t); return r; },
+                                           function (e) { clearTimeout(t); throw e; });
+            };
+            function get(u) {
+                try {
+                    return window._fetchT(u).then(function (r) {
+                        if (!r.ok) throw new Error('HTTP ' + r.status);
+                        return r.text();
+                    });
+                } catch (e) { return Promise.reject(e); }
+            }
+            window._prefetchData = {
+                olimpiadas: get('Data/olimpiadas/olympiad_data.html'),
+                profesores: get('Data/olimpiadas/professor_data.html')
+            };
+            Object.keys(window._prefetchData).forEach(function (k) {
+                window._prefetchData[k].catch(function () {});
+            });
+        })();
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#04122b">
+    <link rel="apple-touch-icon" href="Assets/icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="Assets/icons/icon-192.png">
+    <title>Enlaces y Contacto — Sitial de Talentos Cubanos</title>
+    <meta name="description" content="Recursos de interés y vías de contacto de la Olimpiada de Química de Cuba.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Enlaces y Contacto — Sitial de Talentos Cubanos">
+    <meta property="og:description" content="Recursos de interés y vías de contacto de la Olimpiada de Química de Cuba.">
+    <meta property="og:image" content="https://sitialtalento.vercel.app/api/og">
+    <meta property="og:url" content="https://sitialtalento.vercel.app/Contacto">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Enlaces y Contacto — Sitial de Talentos Cubanos">
+    <meta name="twitter:description" content="Recursos de interés y vías de contacto de la Olimpiada de Química de Cuba.">
+    <meta name="twitter:image" content="https://sitialtalento.vercel.app/api/og">
+    <link rel="canonical" href="https://sitialtalento.vercel.app/Contacto">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="Assets/css/app.css">
+<link rel="stylesheet" href="Assets/css/typography.css">
+<link rel="stylesheet" href="Assets/css/modern-ui.css">
+</head>
+<body data-seccion="contacto">
+
+<script src="Assets/js/app/marco.js" data-parte="cabecera"></script>
+
+<!-- Barra superior y menú hamburguesa: los crea Assets/js/comun/menu.js (común a todas las páginas) -->
+<script src="Assets/js/comun/menu.js" data-pagina="app" data-seccion="contacto"></script>
+
+<div class="contenedor">
+    <div id="contacto" class="seccion activa">
+        <article class="seccion-contenido">
+            <h2 class="titulo-seccion" id="contacto-title-el" style="margin-bottom:4px;">📌 Enlaces y Contacto</h2>
+            <p class="section-sub" id="contacto-sub-el" style="margin-bottom:36px;">Recursos de interés y vías de comunicación</p>
+
+            <div style="max-width:640px; margin: 0 auto; display:flex; flex-direction:column; gap:32px;">
+
+                <!-- ── Correo ── -->
+                <div>
+                    <h3 class="subtitulo-seccion" id="contacto-contact-el">Contacto</h3>
+                    <div class="contacto-row">
+                        <span class="contacto-row-icon">✉️</span>
+                        <div class="contacto-row-text">
+                            <div class="contacto-row-label">Comité Científico de la Olimpiada Cubana de Química</div>
+                            <div style="font-size:12px;color:var(--text-muted);margin-bottom:3px;">Dr. Gerardo Manuel Ojeda Carralero</div>
+                            <a href="mailto:gmojedac@gmail.com">gmojedac@gmail.com</a>
+                        </div>
+                    </div>
+                    <div class="contacto-row" style="margin-top:10px;">
+                        <span class="contacto-row-icon">✉️</span>
+                        <div class="contacto-row-text">
+                            <div class="contacto-row-label">Presidente de la Sociedad Cubana de Química</div>
+                            <div style="font-size:12px;color:var(--text-muted);margin-bottom:3px;">Dr. Julieta Coro Bermello</div>
+                            <a href="mailto:corobermellojulieta@gmail.com">corobermellojulieta@gmail.com</a>
+                        </div>
+                    </div>
+                    <div class="contacto-row" style="margin-top:10px;">
+                        <span class="contacto-row-icon">✉️</span>
+                        <div class="contacto-row-text">
+                            <div class="contacto-row-label">Web Developer &nbsp;·&nbsp; Telegram Chemistry Olympiad</div>
+                            <div style="font-size:12px;color:var(--text-muted);margin-bottom:3px;">César Acosta Martínez</div>
+                            <a href="mailto:tchoquimica@yahoo.com">tchoquimica@yahoo.com</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── Enlaces de interés ── -->
+                <div>
+                    <h3 class="subtitulo-seccion" id="contacto-links-el">Enlaces de Interés</h3>
+                    <div style="display:flex; flex-direction:column; gap:8px;">
+                        <a class="contacto-enlace-item" href="https://scqcuba.org/" target="_blank" rel="noopener">
+                            <span class="contacto-enlace-icon">🔬</span>
+                            <div>
+                                <div class="contacto-enlace-name">Sociedad Cubana de Química</div>
+                                <div class="contacto-enlace-url">scqcuba.org</div>
+                            </div>
+                            <span class="contacto-enlace-arrow">→</span>
+                        </a>
+                        <a class="contacto-enlace-item" href="https://t.me/Concursantes_Quimica" target="_blank" rel="noopener">
+                            <span class="contacto-enlace-icon" style="font-size:20px;">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align:middle;">
+                                    <circle cx="12" cy="12" r="12" fill="#29A8E4"/>
+                                    <path d="M5.5 11.8l2.7 1 1.05 3.4c.07.2.32.27.49.13l1.5-1.22a.36.36 0 01.44-.02l2.7 1.96c.19.14.46.03.5-.2l1.85-8.9c.05-.25-.18-.46-.42-.37L5.37 11.15c-.27.1-.26.5.13.65z" fill="#fff"/>
+                                    <path d="M8.2 12.8l.27 2.9c.03.24.34.3.46.1l1.18-1.5" fill="#D2E5F1"/>
+                                    <path d="M8.2 12.8l5.3-3.3" stroke="#fff" stroke-width=".5" stroke-linecap="round"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <div class="contacto-enlace-name">Canal de Telegram del Concurso</div>
+                                <div class="contacto-enlace-url">t.me/Concursantes_Quimica</div>
+                            </div>
+                            <span class="contacto-enlace-arrow">→</span>
+                        </a>
+                        <a class="contacto-enlace-item" href="https://www.instagram.com/la_agustineta?igsh=N3ptZGVmY3ZjYnA4" target="_blank" rel="noopener">
+                            <span class="contacto-enlace-icon" style="font-size:20px;">
+                                <img loading="lazy" decoding="async" src="Assets/logos/IG_logo.jpg" alt="Instagram" style="width:22px;height:22px;border-radius:6px;object-fit:cover;display:block;vertical-align:middle;">
+                            </span>
+                            <div>
+                                <div class="contacto-enlace-name">La AgUSTiNeTa Ig</div>
+                                <div class="contacto-enlace-url">instagram.com/la_agustineta</div>
+                            </div>
+                            <span class="contacto-enlace-arrow">→</span>
+                        </a>
+                        <a class="contacto-enlace-item" href="https://www.icho-official.org/" target="_blank" rel="noopener">
+                            <span class="contacto-enlace-icon">🌍</span>
+                            <div>
+                                <div class="contacto-enlace-name">International Chemistry Olympiad</div>
+                                <div class="contacto-enlace-url">icho-official.org</div>
+                            </div>
+                            <span class="contacto-enlace-arrow">→</span>
+                        </a>
+                        <a class="contacto-enlace-item" href="https://icho.sk/" target="_blank" rel="noopener">
+                            <span class="contacto-enlace-icon">📡</span>
+                            <div>
+                                <div class="contacto-enlace-name">IChO Information Center</div>
+                                <div class="contacto-enlace-url">icho.sk</div>
+                            </div>
+                            <span class="contacto-enlace-arrow">→</span>
+                        </a>
+                        <a class="contacto-enlace-item" href="https://www.ichosc.org/" target="_blank" rel="noopener">
+                            <span class="contacto-enlace-icon">🏛️</span>
+                            <div>
+                                <div class="contacto-enlace-name">IChO Steering Committee</div>
+                                <div class="contacto-enlace-url">ichosc.org</div>
+                            </div>
+                            <span class="contacto-enlace-arrow">→</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- ── Colaboradores ── -->
+                <div>
+                    <h3 class="subtitulo-seccion" id="contacto-colabs-el">Colaboradores</h3>
+                    <div class="contacto-colab-grid">
+                        <div class="contacto-colab-card" onclick="abrirLogoZoom('Assets/logos/CNQ_logo.png','Concurso Nacional de Química')">
+                            <img class="contacto-colab-img" loading="lazy" decoding="async" src="Assets/logos/CNQ_logo.png" alt="Concurso Nacional de Química" onerror="this.style.display='none'">
+                            <div class="contacto-colab-info">
+                                <div class="contacto-colab-name">Concurso Nacional de Química</div>
+                            </div>
+                        </div>
+                        <div class="contacto-colab-card" onclick="abrirLogoZoom('Assets/logos/FQ_logo.png','Fac. Química — Univ. de La Habana')">
+                            <img class="contacto-colab-img" loading="lazy" decoding="async" src="Assets/logos/FQ_logo.png" alt="Facultad de Química UH" onerror="this.style.display='none'">
+                            <div class="contacto-colab-info">
+                                <div class="contacto-colab-name">Fac. Química — Univ. de La Habana</div>
+                            </div>
+                        </div>
+                        <div class="contacto-colab-card" onclick="abrirLogoZoom('Assets/logos/MINED_logo.png','Ministerio de Educación')">
+                            <img class="contacto-colab-img" loading="lazy" decoding="async" src="Assets/logos/MINED_logo.png" alt="Ministerio de Educación" onerror="this.style.display='none'">
+                            <div class="contacto-colab-info">
+                                <div class="contacto-colab-name">Ministerio de Educación</div>
+                            </div>
+                        </div>
+                        <div class="contacto-colab-card" onclick="abrirLogoZoom('Assets/logos/SCQ_logo.png','Sociedad Cubana de Química')">
+                            <img class="contacto-colab-img" loading="lazy" decoding="async" src="Assets/logos/SCQ_logo.png" alt="Sociedad Cubana de Química" onerror="this.style.display='none'">
+                            <div class="contacto-colab-info">
+                                <div class="contacto-colab-name">Sociedad Cubana de Química</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </article>
+    </div><!-- /#contacto -->
+</div><!-- /.contenedor -->
+
+<script src="Assets/js/app/marco.js" data-parte="pie"></script>
+<script src="Assets/js/app/i18n.js"></script>
+<script src="Assets/js/app/interfaz.js"></script>
+<script src="Assets/js/app/honor.js"></script>
+<script src="Assets/js/app/comun.js"></script>
+<script src="Assets/js/app/arranque.js"></script>
+<script src="Assets/js/app/historial.js"></script>
+<script src="Assets/js/app/fotos.js"></script>
+<script src="Assets/js/app/navegacion.js"></script>
+<script src="Assets/js/comun/pwa.js" defer></script>
+<script src="Assets/js/comun/a11y.js" defer></script>
+<script src="Assets/js/funciones/personas.js" defer></script>
+<script src="Assets/js/comun/buscar.js" defer></script>
+<script src="Assets/js/comun/chatbot.js" defer></script>
+<script src="Assets/js/funciones/equipos.js" defer></script>
+<script src="Assets/js/funciones/tools.js" defer></script>
+<script src="Assets/js/funciones/visor-pdf.js"></script>
+<script src="Assets/js/funciones/descargas.js" defer></script>
+<script src="Assets/js/comun/cabecera.js" defer></script>
+<script type="module" src="Assets/js/comun/modern-ui.js"></script>
+</body>
+</html>

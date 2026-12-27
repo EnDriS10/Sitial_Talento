@@ -76,13 +76,13 @@ const honorRaw = leer('Data/honor/honor_merece_ES.html')
 const honor = honorRaw ? JSON.parse(honorRaw[1]) : [];
 
 // ── Construcción ────────────────────────────────────────────────────
-const dSPA = lastmod('index.html', 'Data/olimpiadas/olympiad_data.html', 'Data/olimpiadas/professor_data.html');
-const dCNQ = lastmod('index.html', 'Data/cnq/CNQ_data.html');
+const dSPA = lastmod('index.html', 'Pages/Historial_Eventos.html', 'Pages/Historial_Medallas.html', 'Data/olimpiadas/olympiad_data.html', 'Data/olimpiadas/professor_data.html');
+const dCNQ = lastmod('Pages/Olimpiada_Cubana.html', 'Data/cnq/CNQ_data.html');
 const dHonor = lastmod('Data/honor/honor_merece_ES.html', 'Data/honor/honor_merece_EN.html');
-const dEquipo = lastmod('paginas/equipo.html', 'Data/olimpiadas/olympiad_data.html', 'Data/olimpiadas/professor_data.html');
-const dBanco = lastmod('paginas/Banco_Problemas.html', 'Problem_Data/problemas_data.html');
-const dMedia = lastmod('paginas/media.html', 'Data/prensa/media_data.html');
-const dNoticias = lastmod('paginas/noticias.html', 'Data/prensa/newspapers.html', 'Data/prensa/entrevistas_data.html');
+const dEquipo = lastmod('Pages/equipo.html', 'Data/olimpiadas/olympiad_data.html', 'Data/olimpiadas/professor_data.html');
+const dBanco = lastmod('Pages/Banco_Problemas.html', 'Problem_Data/problemas_data.html');
+const dMedia = lastmod('Pages/media.html', 'Data/prensa/media_data.html');
+const dNoticias = lastmod('Pages/noticias.html', 'Data/prensa/newspapers.html', 'Data/prensa/entrevistas_data.html');
 
 const urls = [];
 const add = (ruta, mod, freq, prio) => urls.push({ loc: ORIGEN + ruta, mod, freq, prio });

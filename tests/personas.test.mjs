@@ -53,7 +53,7 @@ test('el servidor (middleware/sitemap) y el sitio coinciden en quién tiene pág
 });
 
 test('persona.html existe, carga los módulos y está en el sitemap y las rutas', () => {
-  const html = leer('paginas/persona.html');
+  const html = leer('Pages/persona.html');
   assert.ok(html.includes('Assets/js/funciones/personas.js') && html.includes('eq-root'));
   assert.ok(leer('sitemap.xml').includes('/Persona/gerardo-manuel-ojeda-carralero'));
   assert.ok(leer('vercel.json').includes('/Persona/:slug'));

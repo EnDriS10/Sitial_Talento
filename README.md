@@ -56,7 +56,7 @@ El sitio se puede **instalar como aplicación** desde el navegador.
 - Los archivos Word solo se previsualizan con conexión.
 
 ### Detalles de uso
-- **Cabecera compacta:** se ve grande al abrir y luego se encoge. Si está pequeña, un toque la agranda; si está grande, un toque en un elemento lo selecciona.
+- **Cabecera compacta:** se ve grande al abrir y luego se encoge. Si está pequeña, un toque la agranda; si está grande, un toque en un elemento lo selecciona. En Historial por Eventos y por Medallas funciona también en el ordenador.
 - **Botón del chat:** pequeño y movible; un toque lo agranda y otro lo abre.
 
 ---
@@ -64,8 +64,10 @@ El sitio se puede **instalar como aplicación** desde el navegador.
 ## 🗂️ Cómo está organizado
 
 ```
-├── index.html              Inicio y secciones principales
-├── paginas/                Las demás páginas
+├── index.html              Solo el Inicio
+├── Pages/                  Todas las demás páginas
+│   ├── Historial_Eventos.html · Historial_Medallas.html
+│   ├── Olimpiada_Cubana.html · Honor_Merece.html · Contacto.html
 │   ├── media.html · noticias.html
 │   ├── equipo.html · persona.html
 │   └── Banco_Problemas.html · offline.html
@@ -77,8 +79,9 @@ El sitio se puede **instalar como aplicación** desde el navegador.
 │   └── asistente/          guía del chatbot y contrato del tutor
 ├── Problem_Data/           Banco de Problemas: datos y visor
 ├── Assets/
-│   ├── css/                estilos comunes
-│   ├── js/comun/           lo que comparten las páginas (menú, buscador, PWA, chat…)
+│   ├── css/                estilos (app.css: Inicio y secciones)
+│   ├── js/app/             código del Inicio y las secciones (ver abajo)
+│   ├── js/comun/           lo que comparten todas las páginas (menú, buscador, PWA, chat…)
 │   ├── js/funciones/       funciones concretas (equipos, descargas, visor PDF…)
 │   ├── docs/               home.pdf y los exámenes en CNQ/<año>/
 │   ├── logos/ · icons/
@@ -91,14 +94,27 @@ El sitio se puede **instalar como aplicación** desde el navegador.
 
 **Lo que se queda en la raíz** tiene que estar ahí: `index.html`, `404.html`, `sw.js`, `manifest.webmanifest`, `middleware.js`, `vercel.json`, `package.json`, `robots.txt`, `sitemap.xml` y `.env.example`.
 
-**Las direcciones públicas no cambian.** Las páginas viven en `paginas/`, pero se siguen abriendo como `/media`, `/noticias`, `/Banco_Problemas` o `/equipo.html`: `vercel.json` hace la traducción.
+**Las direcciones públicas no cambian.** Las páginas viven en `Pages/`, pero se siguen abriendo como `/Historial_Eventos`, `/Honor_Merece`, `/media` o `/equipo.html`: `vercel.json` hace la traducción.
+
+### El Inicio y las secciones (`Assets/js/app/`)
+| Archivo | Qué hace |
+|---|---|
+| `marco.js` | Cabecera, pie y ventanas comunes (cuadrito, artículo de Honor, foto) |
+| `arranque.js` | Carga los datos y abre lo que pida la dirección |
+| `navegacion.js` | Paso entre páginas, cuadrito y título de cada sección |
+| `historial.js` | Tablas por evento, tarjetas de medallas y qué pasa al tocar a una persona |
+| `honor.js` · `cnq.js` · `inicio.js` | Lo propio de Honor, del Concurso Nacional y del Inicio |
+| `comun.js` · `fotos.js` · `interfaz.js` · `i18n.js` | Utilidades, compartir y ampliar fotos, tema y traducciones |
+
+**Al tocar a un profesor** se abre su artículo de Honor; si no lo tiene, su cuadrito de estudiante y, si tampoco, su página de perfil.
 
 ### Para añadir código
 | Quiero… | Dónde |
 |---|---|
-| Algo que usen varias páginas | `Assets/js/comun/` |
+| Algo que usen todas las páginas | `Assets/js/comun/` |
+| Algo del Inicio o de las secciones | `Assets/js/app/` |
 | Una función concreta | `Assets/js/funciones/` |
-| Una página nueva | `paginas/`, con su línea en `rewrites` de `vercel.json` |
+| Una página nueva | `Pages/`, con su línea en `rewrites` de `vercel.json` |
 
 Cada script nuevo debe añadirse también a la lista de precarga de `sw.js`, y conviene subir su `VERSION`.
 
@@ -225,7 +241,7 @@ npm run dev      # http://localhost:3000, con las mismas direcciones que en Verc
 ```
 Para probar también el chat: `cp .env.example .env`, pon una clave y ejecuta `node --env-file=.env scripts/chat-dev.mjs`.
 
-Un servidor estático simple (`npx serve`) ya no basta, porque no sabe encontrar las páginas de `paginas/`. Por lo mismo, el espejo de GitHub Pages solo sirve para redirigir.
+Un servidor estático simple (`npx serve`) ya no basta, porque no sabe encontrar las páginas de `Pages/`. Por lo mismo, el espejo de GitHub Pages solo sirve para redirigir.
 
 ### Comandos
 | Comando | Hace |
@@ -244,11 +260,12 @@ Las pruebas comprueban los datos (duplicados, medallas, provincias), los nombres
 
 Lecciones aprendidas, para no repetir errores:
 
-- **Cambiar de sección y abrir una subsección:** `cambiarSeccion()` es asíncrona. Usa `irSeccionYLuego()` o `irSubseccionCNQ()`, que esperan a que la sección esté lista.
+- **Cada sección es una página:** `cambiarSeccion()` navega si la sección no está en la página actual. Lo que haya que abrir al llegar va escrito en la dirección (`/Olimpiada_Cubana/Equipos/2025`).
+- **Ventanas compartidas:** lo que pueda abrirse desde varias páginas va en `marco.js`, no dentro de una sección.
 - **Menú** (`menu.js`): vive en el flujo de la página, no flota sobre el texto. Las secciones se cambian en su lista `ITEMS`.
 - **Honor:** sus datos cargan después de la primera pantalla. Quien necesite artículos al arrancar debe esperar `window._honorListo`.
 - **No activar `cleanUrls` ni `trailingSlash`** en `vercel.json`: añaden una redirección a cada carga de datos.
-- **No crear en la raíz un archivo con el nombre de una ruta reescrita** (por ejemplo, `media.html`): tendría prioridad sobre la versión de `paginas/`.
+- **No crear en la raíz un archivo con el nombre de una ruta reescrita** (por ejemplo, `media.html`): tendría prioridad sobre la versión de `Pages/`.
 - `<base id="app-base-href">` permite que las rutas relativas funcionen bajo cualquier dirección.
 - El service worker no guarda `Assets/docs/`; los exámenes guardados los gestiona `descargas.js`.
 
@@ -256,7 +273,8 @@ Lecciones aprendidas, para no repetir errores:
 
 ## 🆕 Últimos cambios (diciembre 2026)
 
-- Repositorio reorganizado: `paginas/`, `Data/` por temas, `Assets/css` y `Assets/js`. Quien venga de la estructura anterior puede usar `node scripts/reorganizar.mjs` (con `--simular` para ver antes qué hará).
+- `index.html` queda solo con el Inicio; cada sección tiene su página en `Pages/`.
+- Repositorio reorganizado: `Pages/`, `Data/` por temas, `Assets/css` y `Assets/js`.
 - Los PDF se ven dentro de la página en el teléfono, con aviso si no hay conexión.
 - Cabecera del móvil: selección al tocar y más separación entre «SiTiAl» y «TaLeNThOS».
 - Menú común a todas las páginas, exámenes sin conexión en la app, chat movible y cabecera compacta.

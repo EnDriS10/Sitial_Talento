@@ -1,12 +1,15 @@
-/* Cabecera compacta en el móvil: se ve grande al entrar, se encoge sola y al tocarla vuelve a crecer. */
+/* Cabecera compacta: se ve grande al entrar, se encoge sola y al tocarla vuelve a crecer.
+   En el móvil, en todas las páginas con cabecera; en Historial por Eventos y por Medallas, también en el ordenador. */
 (function () {
     'use strict';
     var header = document.querySelector('header');
     var movil = window.matchMedia && matchMedia('(max-width: 660px)');
     if (!header || !movil) return;
+    var siempre = /^(eventos|sitial)$/.test(document.body.dataset.seccion || '');
+    var activa = function () { return siempre || movil.matches; };
 
     var st = document.createElement('style');
-    st.textContent = '@media (max-width:660px){' +
+    st.textContent = (siempre ? '@media screen{' : '@media (max-width:660px){') +
         'header{cursor:pointer;-webkit-tap-highlight-color:transparent}' +
         'header.compacta{padding:10px 8px}' +
         'header.compacta .flag-stripe,header.compacta .periodic-eyebrow,header.compacta .periodic-subtitle,header.compacta .stats-bar{display:none!important}' +
@@ -33,11 +36,11 @@
         var titulo = header.querySelector('.periodic-title');
         if (titulo) titulo.animate([{ transform: 'scale(' + (compacta ? 1.5 : .7) + ')', opacity: .4 }, { transform: 'none', opacity: 1 }], o);
     }
-    if (movil.matches) reloj = setTimeout(function () { poner(true); }, 2200);
+    if (activa()) reloj = setTimeout(function () { poner(true); }, 2200);
     function soltar() { Array.prototype.forEach.call(header.querySelectorAll('.el.sel'), function (e) { e.classList.remove('sel'); }); }
     function encogerLuego() { clearTimeout(reloj); reloj = setTimeout(function () { soltar(); poner(true); }, 7000); }
     header.addEventListener('click', function (e) {
-        if (!movil.matches) return;
+        if (!activa()) return;
         var el = e.target.closest && e.target.closest('.el');
         if (header.classList.contains('compacta')) {        // pequeña: cualquier toque solo la amplía
             poner(false); encogerLuego(); return;
@@ -51,6 +54,6 @@
         soltar(); poner(true);                              // grande: tocar el fondo la encoge
     });
     addEventListener('scroll', function () {
-        if (movil.matches && header.classList.contains('grande') && Math.abs(window.scrollY - desde) > 80) { soltar(); poner(true); }
+        if (activa() && header.classList.contains('grande') && Math.abs(window.scrollY - desde) > 80) { soltar(); poner(true); }
     }, { passive: true });
 })();

@@ -284,11 +284,11 @@ export default async function middleware(request) {
     if (cuadritoMatch) {
       const slug = decodeURIComponent(cuadritoMatch[1]);
       // El HTML base se pide en paralelo con los datos (antes iban en serie).
-      const htmlPromise = fetch(`${origin}/index.html`);
+      const htmlPromise = fetch(`${origin}/Pages/Historial_Medallas.html`);
       htmlPromise.catch(() => {});
       const og = await buildCuadritoOG(origin, slug);
       if (og) {
-        // index.html calcula su <base id="app-base-href"> a partir de
+        // La página calcula su <base id="app-base-href"> a partir de
         // location.pathname asumiendo que termina en "index.html" o "/".
         // Aquí el pathname visible es /Historial_Medallas/cuadrito=...,
         // así que ese cálculo automático sale mal — lo forzamos a la
@@ -305,7 +305,7 @@ export default async function middleware(request) {
       if (og) {
         // media.html vive en la raíz igual que "/media", así que su
         // carpeta base no cambia — no hace falta script de corrección.
-        const out = await injectMeta(fetch(`${origin}/paginas/media.html`), og, request.url);
+        const out = await injectMeta(fetch(`${origin}/Pages/media.html`), og, request.url);
         if (out) return out;
       }
     }
@@ -344,7 +344,7 @@ export default async function middleware(request) {
     if (personaSlug) {
       const og = await buildPersonaOG(origin, personaSlug);
       if (og) {
-        const out = await injectMeta(fetch(`${origin}/paginas/persona.html`), og, request.url);
+        const out = await injectMeta(fetch(`${origin}/Pages/persona.html`), og, request.url);
         if (out) return out;
       }
     }
@@ -356,7 +356,7 @@ export default async function middleware(request) {
     if (añoSolo) {
       const og = await buildEquiposAñoOG(origin, añoSolo);
       if (og) {
-        const out = await injectMeta(fetch(`${origin}/paginas/equipo.html`), og, request.url);
+        const out = await injectMeta(fetch(`${origin}/Pages/equipo.html`), og, request.url);
         if (out) return out;
       }
     }
@@ -379,7 +379,7 @@ export default async function middleware(request) {
         // equipo.html calcula su <base> y sus parámetros a partir de
         // location (que aquí ya es la ruta bonita), así que no necesita
         // script de corrección.
-        const out = await injectMeta(fetch(`${origin}/paginas/equipo.html`), og, request.url);
+        const out = await injectMeta(fetch(`${origin}/Pages/equipo.html`), og, request.url);
         if (out) return out;
       }
     }
@@ -390,7 +390,7 @@ export default async function middleware(request) {
       const og = await buildHonorOG(origin, decodeURIComponent(honorMatch[1]));
       if (og) {
         const fixScript = `document.getElementById('app-base-href').href = location.origin + '/';`;
-        const out = await injectMeta(fetch(`${origin}/index.html`), og, request.url, fixScript);
+        const out = await injectMeta(fetch(`${origin}/Pages/Honor_Merece.html`), og, request.url, fixScript);
         if (out) return out;
       }
     }
