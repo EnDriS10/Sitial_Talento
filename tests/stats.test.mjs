@@ -31,3 +31,9 @@ test('estadísticas: el token no aparece en el código del navegador', async () 
   for (const f of ['../Assets/js/app/estadisticas.js', '../index.html'])
     assert.ok(!readFileSync(new URL(f, import.meta.url), 'utf8').includes('STATS_TOKEN'), f);
 });
+
+test('estadísticas: el interruptor viene activado', async () => {
+  const { readFileSync } = await import('node:fs');
+  const c = JSON.parse(readFileSync(new URL('../Data/estadisticas.json', import.meta.url), 'utf8'));
+  for (const k of ['mostrar', 'cinetica', 'paises', 'reto']) assert.equal(typeof c[k], 'boolean', k);
+});

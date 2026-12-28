@@ -1831,18 +1831,23 @@
         .viz-reto-s { margin: 0 0 12px; font-size: 13px; color: var(--text-muted); }
         .viz-btn { display: inline-block; padding: 8px 16px; border-radius: 10px; background: var(--navy-mid); color: #fff; font-size: 13px; font-weight: 700; text-decoration: none; }
         .viz-tarta { display: flex; align-items: center; justify-content: center; gap: 28px; flex-wrap: wrap; }
-        .viz-tarta svg { width: 210px; height: 210px; flex: 0 0 auto; }
-        .viz-tarta path { stroke: var(--card-bg); stroke-width: 2; stroke-linejoin: round; transition: opacity .15s; }
-        .viz-tarta svg:hover path { opacity: .55; }
-        .viz-tarta svg path:hover { opacity: 1; }
-        .viz-otros { fill: var(--border); }
-        .viz-tarta .viz-borde { fill: none; stroke: #8b94a8; stroke-width: 1.5; pointer-events: none; }
-        .viz-tarta path { stroke: #8b94a8; stroke-width: 1; }
+        .viz-tarta svg { width: 200px; height: 200px; flex: 0 0 auto; }
+        .viz-tarta path { stroke: var(--card-bg); stroke-width: 2; }
+        .viz-centro { font-size: 34px; font-weight: 700; text-anchor: middle; fill: var(--navy-text); }
+        .viz-centro-s { font-size: 13px; text-anchor: middle; fill: var(--text-muted); }
+        /* Colores de los 5 primeros países (validados para daltonismo); el resto, gris */
+        #viz { --viz-1: #257de0; --viz-2: #f47230; --viz-3: #00b894; --viz-4: #f2a600; --viz-5: #ee7fac; --viz-x: #a9b0bd; }
+        [data-theme="dark"] #viz { --viz-1: #338ced; --viz-2: #e76624; --viz-3: #00a888; --viz-4: #d28e05; --viz-5: #e24d8b; --viz-x: #5d6678; }
+        .viz-c1 { fill: var(--viz-1); background: var(--viz-1); } .viz-c2 { fill: var(--viz-2); background: var(--viz-2); }
+        .viz-c3 { fill: var(--viz-3); background: var(--viz-3); } .viz-c4 { fill: var(--viz-4); background: var(--viz-4); }
+        .viz-c5 { fill: var(--viz-5); background: var(--viz-5); } .viz-cx { fill: var(--viz-x); background: var(--viz-x); }
         .viz-lista { list-style: none; margin: 0; padding: 0; flex: 1 1 200px; max-width: 300px; }
         .viz-lista li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
         .viz-lista li:last-child { border-bottom: 0; }
-        .viz-lista img, .viz-lista i { width: 24px; height: 16px; border-radius: 3px; flex: 0 0 auto; box-shadow: 0 0 0 1px var(--border); }
-        .viz-lista i { background: var(--border); }
+        .viz-lista i { width: 12px; height: 12px; border-radius: 3px; flex: 0 0 auto; }
         .viz-lista em { margin-left: auto; font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
-        @media (max-width: 560px) { .viz { grid-template-columns: 1fr; } .viz-tarta svg { width: 180px; height: 180px; } }
+        .viz-mas { margin-top: 12px; text-align: center; }
+        .viz-mas summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent); }
+        .viz-mas .viz-lista { max-width: 420px; margin: 8px auto 0; text-align: left; }
+        @media (max-width: 560px) { .viz { grid-template-columns: 1fr; } .viz-tarta svg { width: 180px; height: 180px; } .viz-lista { flex-basis: 100%; } }
 

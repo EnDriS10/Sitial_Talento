@@ -25,10 +25,10 @@
    Para forzar que todos los usuarios renueven la caché de la "carcasa"
    tras un cambio grande, sube VERSION.
    ══════════════════════════════════════════════════════════════ */
-const VERSION   = 'v32';
+const VERSION   = 'v33';
 const SHELL     = 'sitial-shell-' + VERSION;
 // Datos e imágenes conservan nombre fijo: subir VERSION no obliga a volver a descargarlos.
-const DATA      = 'sitial-data-v32';
+const DATA      = 'sitial-data-v33';
 const STATIC    = 'sitial-static-' + VERSION;
 const IMAGES    = 'sitial-img-v24';
 const MAX_IMGS  = 250;

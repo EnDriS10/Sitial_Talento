@@ -84,7 +84,7 @@ El sitio se puede **instalar como aplicación** desde el navegador.
 │   ├── js/comun/           lo que comparten todas las páginas (menú, buscador, PWA, chat…)
 │   ├── js/funciones/       funciones concretas (equipos, descargas, visor PDF…)
 │   ├── docs/               home.pdf y los exámenes en CNQ/<año>/
-│   ├── logos/ · icons/ · flags/
+│   ├── logos/ · icons/
 │   └── vendor/             librerías incluidas (xlsx, pdfjs)
 ├── api/                    funciones de Vercel: chat, tutor, og, sitemap, check-links, stats
 ├── scripts/                tareas de mantenimiento
@@ -198,10 +198,12 @@ Salen de **Vercel Web Analytics**. `api/stats.js` las pide con un token que solo
 | Tarjeta | Qué muestra | Aparece a partir de |
 |---|---|---|
 | **Cinética de visitas** | Visitantes de los últimos 30 días y su línea por día | 50 visitantes |
-| **Reacción sin fronteras** | Países, en un pastel de banderas | 50 visitantes y 3 países |
+| **Reacción sin fronteras** | Anillo con los 5 primeros países en % y el resto junto; los demás se despliegan | 50 visitantes y 3 países |
 | **Reto en ebullición** | El problema del banco más visitado | 10 visitantes en ese problema |
 
 Si no se llega al mínimo, falta la configuración o no hay conexión, la tarjeta no aparece.
+
+**Mostrar u ocultar:** en `Data/estadisticas.json` vienen todas activadas (`true`). Pon `"mostrar": false` para apagarlas todas, o `false` en `cinetica`, `paises` o `reto` para una sola.
 
 **Configurar (una vez):**
 1. En Vercel, pestaña **Analytics** del proyecto → **Enable**.
@@ -209,7 +211,7 @@ Si no se llega al mínimo, falta la configuración o no hay conexión, la tarjet
 3. *Settings → Environment Variables*: `STATS_TOKEN`, `STATS_PROJECT_ID` y, si hace falta, `STATS_TEAM_ID`. Vuelve a desplegar.
 4. Abre `/api/stats`: `estado` debe ser `ok`. `sin-configurar` = falta una variable; `error-403` o `error-404` = revisa el token, los identificadores o si tu plan permite la API.
 
-Los mínimos se cambian con `STATS_MIN_VISITAS`, `STATS_MIN_PAISES` y `STATS_MIN_RETO`. Las banderas están en `Assets/flags/` (de [country-flag-icons](https://www.npmjs.com/package/country-flag-icons), licencia MIT).
+Los mínimos se cambian con `STATS_MIN_VISITAS`, `STATS_MIN_PAISES` y `STATS_MIN_RETO`.
 
 ---
 

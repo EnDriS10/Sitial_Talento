@@ -1,0 +1,7 @@
+{
+  "_ayuda": "Interruptores de las estadísticas del Inicio. true = se muestra, false = se oculta. «mostrar» apaga las tres de golpe.",
+  "mostrar": true,
+  "cinetica": true,
+  "paises": true,
+  "reto": true
+}
