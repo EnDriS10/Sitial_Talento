@@ -9,6 +9,8 @@ import { explosion } from '../Assets/js/temporadas/efectos/fuegos.js';
 import { QUIMICOS } from '../Assets/js/temporadas/decoraciones/quimico.js';
 import { anioDeLaMeta } from '../Assets/js/temporadas/decoraciones/capsula.js';
 import { malditoDe } from '../Assets/js/temporadas/decoraciones/maldito.js';
+import { SUSTANCIAS, PUESTOS, VIDRIOS } from '../Assets/js/temporadas/decoraciones/frascos.js';
+import { punteria, GRAVEDAD } from '../Assets/js/temporadas/decoraciones/confeti.js';
 import { visibles } from '../Assets/js/temporadas/decoraciones/nobel.js';
 import { enCurso } from '../Assets/js/temporadas/decoraciones/icho.js';
 
@@ -110,4 +112,19 @@ test('cápsula: en diciembre la meta es para el año siguiente y en enero para e
 test('elemento maldito: uno distinto cada día de Halloween', () => {
   const vistos = new Set([25, 26, 27, 28, 29, 30, 31].map(d => malditoDe(dia(`2027-10-${d}`))[0]));
   assert.equal(vistos.size, 7);
+});
+
+test('árbol: sustancias de sobra y sin repetir colores', () => {
+  assert.ok(SUSTANCIAS.length >= 18);
+  assert.equal(new Set(SUSTANCIAS.map(s => s[0])).size, SUSTANCIAS.length);
+  for (const [, , , vidrio, que] of PUESTOS) assert.ok(VIDRIOS[vidrio] && (typeof que === 'object' || SUSTANCIAS[que]));
+});
+test('confeti: la puntería llega a la vela', () => {
+  const { vx, vy } = punteria(0, 100, 80, 10, 0.6);
+  assert.ok(Math.abs(vx * 0.6 - 80) < 1e-9);
+  assert.ok(Math.abs(100 + vy * 0.6 + 0.5 * GRAVEDAD * 0.36 - 10) < 1e-9);
+});
+test('IChO: el logo indicado existe', () => {
+  const d = JSON.parse(fs.readFileSync('Data/olimpiadas/olympiad_date.html', 'utf8').split('type="application/json">')[1].split('</script>')[0]);
+  assert.ok(!d.logo || fs.existsSync(d.logo), d.logo);
 });

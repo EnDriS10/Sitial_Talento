@@ -13,7 +13,7 @@ export function crearInterruptor(etiqueta, alCambiar) {
   let inicio = null, jalado = 0, ignorarClic = false;
   const cambiar = () => {
     const encendido = b.getAttribute('aria-pressed') !== 'true';
-    b.setAttribute('aria-pressed', encendido);
+    b.setAttribute('aria-pressed', encendido); // quien lo usa puede corregirlo
     tirador.animate?.([{ translate: '0 14px' }, { translate: '0 -5px' }, { translate: '0 3px' }, { translate: '0 0' }], 450);
     alCambiar(encendido);
   };

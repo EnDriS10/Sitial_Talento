@@ -1,5 +1,17 @@
 // 3 de diciembre: el mosquito de Finlay vuela por Inicio, se posa y huye.
-import { TARJETAS, ponerSplash } from './comun.js';
+import { TARJETAS, ponerSplash, tarjeta } from './comun.js';
+
+const FOTO = new URL('../../../img/finlay.webp', import.meta.url).href;
+
+// Retrato de Carlos J. Finlay bajo la cabecera de Inicio
+function retrato(raiz, lang) {
+  const en = lang === 'en';
+  const t = tarjeta(raiz, 'temp-finlay', `<img class="temp-foto" src="${FOTO}" width="360" height="457" alt="Carlos J. Finlay">
+    <p class="temp-titulo">Carlos J. Finlay · 1833–1915</p>
+    <p class="temp-nota">${en ? 'Cuban physician who showed the way against yellow fever: the culprit was a mosquito.'
+      : 'El médico cubano que abrió el camino contra la fiebre amarilla: el culpable era un mosquito.'}</p>`);
+  return t ? t.quitar : () => {};
+}
 const BICHO = `<svg viewBox="0 0 70 50" width="46" aria-hidden="true"><g class="temp-alas" fill="#bcd9ee" stroke="#5c7186"><ellipse cx="28" cy="14" rx="16" ry="7"/><ellipse cx="46" cy="14" rx="14" ry="6"/></g>
   <ellipse cx="42" cy="27" rx="18" ry="6" fill="#444"/><path d="M36 22v10M44 21v12M52 23v8" stroke="#fff"/><circle cx="21" cy="26" r="7" fill="#333"/>
   <path d="M15 29L2 40M34 31l-6 14M44 32l2 14M54 30l10 13" stroke="currentColor" fill="none" stroke-width="1.5"/></svg>`;
@@ -21,7 +33,8 @@ export function montar({ raiz, lang = 'es' }) {
   bicho.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); contar(); } });
   // Tocarlo no activa lo que haya debajo, aunque el mosquito ya se haya ido
   bicho.addEventListener('touchend', e => e.preventDefault(), { passive: false });
-  const quitarTodo = () => { bicho.remove(); frase?.quitar(); };
+  const quitarRetrato = retrato(raiz, lang);
+  const quitarTodo = () => { bicho.remove(); frase?.quitar(); quitarRetrato(); };
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     bicho.style.transform = `translate(${innerWidth - 60}px, 130px)`;
     bicho.addEventListener('click', contar);

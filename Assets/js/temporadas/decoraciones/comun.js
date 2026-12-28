@@ -55,26 +55,30 @@ export function ponerSplash(texto, autor) {
   s.className = 'temp-splash';
   s.setAttribute('role', 'status');
   s.textContent = autor ? `${texto} — ${autor}` : texto;
-  if (s.textContent.length > 34) s.classList.add('temp-larga');
+  if (s.textContent.length > 26) s.classList.add('temp-larga');
   document.body.appendChild(s);
   // la cabecera cambia de tamaño (grande/compacta): se recoloca cuando eso pasa
+  cabecera.classList.add('temp-con-splash'); // hace hueco bajo el logo cuando hace falta
   const colocar = () => {
-    // pegada a la última ficha del logo, como en la portada de Minecraft, y sin salirse de la pantalla
-    const ficha = [...cabecera.querySelectorAll('.el')].pop();
-    const r = (ficha || cabecera).getBoundingClientRect();
-    const ancho = s.offsetWidth, limite = document.documentElement.clientWidth - ancho - 16;
-    s.style.left = `${Math.max(10, Math.min(r.right - ancho * 0.45, limite))}px`;
-    s.style.top = `${r.bottom + scrollY - 5}px`;
-    s.style.opacity = scrollY > 20 ? 0 : 1; // al bajar, no tapa la navegación
+    const c = cabecera.getBoundingClientRect();
+    const fichas = [...cabecera.querySelectorAll('.el')];
+    const ultima = (fichas.pop() || cabecera).getBoundingClientRect();
+    const ancho = s.offsetWidth, alto = s.offsetHeight;
+    const medio = document.documentElement.clientWidth;
+    const grande = medio > 760 && !cabecera.classList.contains('compacta');
+    // en grande, pegado a la última ficha; en el móvil o encogida, en su propio hueco bajo el logo
+    const x = grande ? ultima.right - ancho * 0.45 : ultima.right - ancho * 0.85;
+    const y = grande ? ultima.bottom - 4 : c.bottom - alto - 7;
+    s.style.left = `${Math.max(10, Math.min(x, medio - ancho - 14))}px`;
+    s.style.top = `${y + scrollY}px`;
   };
   const observador = new ResizeObserver(colocar);
   observador.observe(cabecera);
-  addEventListener('scroll', colocar, { passive: true });
   addEventListener('resize', colocar);
   const relojes = [300, 1200].map(ms => setTimeout(colocar, ms)); // tipografía y animación de la cabecera
   document.fonts?.ready.then(colocar);
   colocar();
-  const quitar = () => { observador.disconnect(); removeEventListener('scroll', colocar);
+  const quitar = () => { observador.disconnect(); cabecera.classList.remove('temp-con-splash');
     removeEventListener('resize', colocar); relojes.forEach(clearTimeout); s.remove();
   };
   quitarSplash = quitar;

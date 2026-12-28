@@ -51,7 +51,7 @@ export function crearLienzo(dibujar, { alMover, alTocar } = {}) {
 export const azar = (a, b) => a + Math.random() * (b - a);
 
 // Todo lo que puede acumular nieve u hojas.
-export const SUPERFICIES = '.hm-search, .hm-tile, .prep-card, .icho-cd-card, .en-numeros-wrap, .temp-tarjeta';
+export const SUPERFICIES = '.hm-search, .hm-tile, .prep-card, .icho-cd-card, .en-numeros-wrap';
 let lista = [], leida = -1e9;
 export function superficies(alto) {
   // La lista se revisa dos veces por segundo; las posiciones, en cada cuadro

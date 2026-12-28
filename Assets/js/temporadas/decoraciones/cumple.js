@@ -1,6 +1,7 @@
 // 10 de marzo: cumpleaños del Sitial (nació en 2026). Tarta con velitas que se soplan al tocarla.
 import { tarjeta } from './comun.js';
 import { edad } from '../mensajes.js';
+import { lanzarConfeti } from './confeti.js';
 
 const COLORES = ['#e5383b', '#1fc7a6', '#f4b400', '#8b5cf6', '#3b82f6']; // colores a la llama
 const llama = (x, y, i) => `<g class="temp-llama" style="animation-delay:${i * 0.13}s">
@@ -38,21 +39,14 @@ export function montar({ raiz, lang, fecha }) {
   const texto = lang === 'en' ? `Sitial de Talentos Cubanos turns ${e.n}! 🎉` : `¡El Sitial de Talentos Cubanos cumple ${e.es}! 🎉`;
   t.dato.textContent = texto;
   const boton = t.caja.querySelector('button');
-  const relojes = new Set();
+  // 1.er toque: confeti con las velas encendidas y después se apagan. 2.º toque: se vuelven a encender.
+  let parar = null;
+  const soplar = si => { t.caja.classList.toggle('temp-sopladas', si); boton.setAttribute('aria-pressed', si); };
   boton.addEventListener('click', () => {
-    const sopladas = t.caja.classList.toggle('temp-sopladas');
-    boton.setAttribute('aria-pressed', sopladas);
-    if (!sopladas || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    for (let i = 0; i < 30; i++) {
-      const c = document.createElement('i');
-      c.className = 'temp-confeti';
-      c.style.background = COLORES[i % 5];
-      c.style.setProperty('--x', `${Math.random() * 220 - 110}px`);
-      c.style.setProperty('--y', `${-30 - Math.random() * 90}px`);
-      t.caja.appendChild(c);
-      const id = setTimeout(() => { c.remove(); relojes.delete(id); }, 1500);
-      relojes.add(id);
-    }
+    if (parar) return;
+    if (t.caja.classList.contains('temp-sopladas')) return soplar(false);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return soplar(true);
+    parar = lanzarConfeti(boton, [...t.caja.querySelectorAll('.temp-llama')], COLORES, () => { parar = null; soplar(true); });
   });
-  return () => { relojes.forEach(clearTimeout); t.quitar(); };
+  return () => { parar?.(); t.quitar(); };
 }

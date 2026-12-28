@@ -93,10 +93,17 @@ export function montar({ raiz, lang, fecha = new Date() }) {
   });
 
   // Interruptor de cuerda: el luminol brilla solo dentro de este bloque
-  caja.appendChild(crearInterruptor(t.luz, apagada => {
-    caja.classList.toggle('temp-oscuro', apagada);
-    dato.textContent = '';
-  }));
+  // Jalar el cordón cambia toda la página entre claro y oscuro; a oscuras, el bloque brilla como luminol
+  const oscuro = () => document.documentElement.getAttribute('data-theme') === 'dark';
+  const cordon = crearInterruptor(t.luz, () => { window.toggleTheme?.(); dato.textContent = ''; });
+  const vestir = () => {
+    caja.classList.toggle('temp-oscuro', oscuro());
+    cordon.setAttribute('aria-pressed', oscuro());
+  };
+  const tema = new MutationObserver(vestir);
+  tema.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  caja.appendChild(cordon);
+  vestir();
 
   // La calavera sigue el dedo o el ratón con la mirada
   const calavera = q('.temp-calavera');
@@ -111,6 +118,7 @@ export function montar({ raiz, lang, fecha = new Date() }) {
 
   return () => {
     control.abort();
+    tema.disconnect();
     relojes.forEach(clearTimeout);
     quitarTelas();
     quitarMurcielago();

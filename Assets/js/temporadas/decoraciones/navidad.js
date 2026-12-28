@@ -1,5 +1,7 @@
 // Sombrero de Santa y dos árboles químicos: material de laboratorio y orden de llenado.
 import { delDia } from './comun.js';
+import { arbolFrascos, animarFrascos } from './frascos.js';
+import { estrellaFugaz } from './estrella.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -7,40 +9,6 @@ const SOMBRERO = `<svg viewBox="0 0 80 64" width="100%" aria-hidden="true">
   <path d="M10 50C14 24 32 6 52 10c12 3 18 14 19 26l-9-3c-2-9-6-13-11-13 5 8 8 19 9 30z" fill="#d62828"/>
   <rect x="5" y="46" width="62" height="14" rx="7" fill="#fff" stroke="#c9d2de"/>
   <circle cx="70" cy="40" r="9" fill="#fff" stroke="#c9d2de"/></svg>`;
-
-const COLORES = { r: '#e5383b', v: '#2bb24c', a: '#2563eb', o: '#f4b400' };
-// [x del cuello, y del cuello, tamaño, color, tipo, texto es, texto en]
-const FRASCOS = [
-  [62,62,1,'r','balon','Matraz aforado: medir con exactitud','Volumetric flask: exact volumes'],
-  [138,58,1,'o','probeta','Probeta: lee el menisco','Cylinder: read the meniscus'],
-  [88,100,1,'v','erlen','Erlenmeyer: agita sin derramar','Erlenmeyer: swirl without spilling'],
-  [156,126,.9,'v','balon','Cu²⁺ puede dar tonos verdes','Cu²⁺ can look green'],
-  [46,142,1.2,'a','erlen','[Cu(NH₃)₄]²⁺: azul intenso','[Cu(NH₃)₄]²⁺: deep blue'],
-  [74,190,1.3,'r','balon','Fe(SCN)²⁺: rojo sangre','Fe(SCN)²⁺: blood red'],
-  [152,192,1.3,'a','erlen','¡No olvides las gafas!','Wear your goggles!'],
-  [48,236,1.2,'a','balon','Valorando... una gota más','Titrating... one more drop'],
-  [116,238,1.5,'o','balon','CrO₄²⁻: amarillo','CrO₄²⁻: yellow'],
-  [170,252,.9,'r','balon','MnO₄⁻ diluido: rosa violáceo','Dilute MnO₄⁻: pinkish purple']
-];
-
-function frasco([x, y, t, c, tipo, es, en], lang) {
-  const forma = {
-    balon: '<path d="M-4 0h8v10a14 14 0 1 1-8 0z" fill="#fff" fill-opacity=".35"/><path d="M-13 21h26a14 14 0 0 1-26 0z" fill="COLOR"/>',
-    erlen: '<path d="M-4 0h8v10l12 24q2 5-4 5h-24q-6 0-4-5l12-24z" fill="#fff" fill-opacity=".35"/><path d="M-10 22h20l6 12q2 4-3 4h-26q-5 0-3-4z" fill="COLOR"/>',
-    probeta: '<path d="M-5 0h10v40h-10z" fill="#fff" fill-opacity=".35"/><path d="M-4 12h8v27h-8z" fill="COLOR"/><path d="M-9 40h18v3h-18z"/>'
-  }[tipo].replaceAll('COLOR', COLORES[c]);
-  const dato = lang === 'en' ? en : es;
-  return `<path d="M110 ${y - 2}H${x}" stroke="#8a94a6" stroke-width="3"/>
-    <g transform="translate(${x} ${y}) scale(${t})" stroke="#7d8aa0" class="temp-pieza"
-       tabindex="0" role="button" aria-label="${dato}" data-dato="${dato}">${forma}</g>`;
-}
-
-function arbolFrascos(lang) {
-  return `<svg xmlns="${NS}" viewBox="0 0 220 320" width="100%">
-    <path d="M108 34h4v262h-4z" fill="#8b5a3c"/><path d="M62 296h96v12H62z" fill="#6b5326"/>
-    ${FRASCOS.map(f => frasco(f, lang)).join('')}
-    <path d="M110 6q16 20 8 30h-16q-8-10 8-30z" fill="#ffe9a8" stroke="#c9a227"/></svg>`;
-}
 
 // Regla de Madelung: menor n+l primero y, a igualdad, menor n.
 export function ordenLlenado() {
@@ -98,15 +66,21 @@ export function montar({ raiz, lang, fecha = new Date(), variante = delDia(fecha
   hero.after(caja);
   const [dibujo, dato] = caja.children;
   dibujo.innerHTML = [arbolFrascos, arbolOrbitales][variante](lang);
-  const mostrar = e => {
-    const pieza = e.target.closest('[data-dato]');
-    if (pieza) dato.textContent = pieza.dataset.dato;
-  };
-  dibujo.addEventListener('click', mostrar);
-  dibujo.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); mostrar(e); } });
+  let pararArbol = () => {};
+  if (variante === 0) pararArbol = animarFrascos(dibujo, dato, lang);
+  else {
+    const mostrar = e => {
+      const pieza = e.target.closest('[data-dato]');
+      if (pieza) dato.textContent = pieza.dataset.dato;
+    };
+    dibujo.addEventListener('click', mostrar);
+    dibujo.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); mostrar(e); } });
+  }
+  const quitarEstrella = estrellaFugaz();
 
   return () => {
     observador.disconnect(); removeEventListener('resize', colocar); relojes.forEach(clearTimeout);
+    pararArbol(); quitarEstrella();
     gorro.remove(); caja.remove();
   };
 }

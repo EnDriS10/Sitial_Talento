@@ -76,6 +76,7 @@
         quitar.push(() => s?.quitar());
       }
       montarPieza(mio, 'decoraciones/nobel.js', ctx);
+      if (animo) montarPieza(mio, 'decoraciones/icho.js', ctx);
       if (apagado) return;
       // La decoración estática se muestra también con movimiento reducido
       if (nombreEfecto && !reducido.matches) montarPieza(mio, `efectos/${nombreEfecto}.js`, ctx);

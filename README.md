@@ -237,6 +237,8 @@ Solo cambian el **Inicio**. El código está en `Assets/js/temporadas/`; si se q
 
 Además salen frases junto al logo en días señalados, al empezar cada estación y, de vez en cuando, de ánimo.
 
+El 3 de diciembre sale el retrato de Finlay y, durante la IChO, su logo (campo `logo` de `Data/olimpiadas/olympiad_date.html`).
+
 - **Ver cualquier día:** añade `?fecha=2027-12-20` a la dirección.
 - **Frases de entrenadores:** `Data/temporadas/frases.json`. Se muestran tal cual se escriben.
 - **Galería Nobel:** `Data/temporadas/nobel.json`. Rellena `desde` (día del primer anuncio), los laureados y la `fuente`; se oculta sola desde el 16 de noviembre. Deja `retrato` vacío: los retratos oficiales necesitan permiso de Nobel Prize Outreach.
