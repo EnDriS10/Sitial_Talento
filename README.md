@@ -227,8 +227,11 @@ Solo cambian el **Inicio**. El código está en `Assets/js/temporadas/`; si se q
 | 15 – 27 dic | Nieve que se amontona (se barre con el dedo y se hacen bolas) |
 | 15 dic – 6 ene | Gorro de Santa y árbol químico |
 | Primeros 7 días de primavera, verano y otoño | Pétalos, sol con burbujas y hojas |
-| 25 – 31 oct | Halloween de laboratorio |
+| 25 – 31 oct | Halloween de laboratorio, con poción, elemento maldito y un murciélago |
 | 14 feb · 8 mar · 10 mar · 14 mar | Enlace de H₂ · cristales · cumpleaños del Sitial · pastel de π |
+| 26 – 31 dic y 1 – 7 ene | Cápsula del tiempo: la meta de cada visitante, guardada solo en su navegador |
+| 15 ene · 22 dic | Microscopio de la ciencia cubana · catalizador con birrete |
+| 8 y 28 feb · 12 may · 25 jul · 26 ago · 7 nov | Retrato dibujado de Mendeléyev, Pauling, Hodgkin, Franklin, Lavoisier o Curie |
 | 1 may · 23 oct · 17 nov · 3 dic | Matraz o hierro dormido · el mol · café · mosquito de Finlay |
 | Durante la IChO | Ánimo al equipo (fechas de `olympiad_date.html`) |
 

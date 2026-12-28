@@ -5,6 +5,10 @@ import { eventosActivos, enRango, fechaDeVisita } from '../Assets/js/temporadas/
 import { elegir, domingo, claveDelDia, edad, DIAS, ESTACIONES, MOTIVACION } from '../Assets/js/temporadas/mensajes.js';
 import { delDia } from '../Assets/js/temporadas/decoraciones/comun.js';
 import { perfil } from '../Assets/js/temporadas/lienzo.js';
+import { explosion } from '../Assets/js/temporadas/efectos/fuegos.js';
+import { QUIMICOS } from '../Assets/js/temporadas/decoraciones/quimico.js';
+import { anioDeLaMeta } from '../Assets/js/temporadas/decoraciones/capsula.js';
+import { malditoDe } from '../Assets/js/temporadas/decoraciones/maldito.js';
 import { visibles } from '../Assets/js/temporadas/decoraciones/nobel.js';
 import { enCurso } from '../Assets/js/temporadas/decoraciones/icho.js';
 
@@ -83,4 +87,27 @@ test('el Sitial carga las temporadas y el modo offline las guarda', () => {
   for (const f of fs.readdirSync('Assets/js/temporadas', { recursive: true }).filter(f => f.endsWith('.js'))) {
     assert.ok(sw.includes('Assets/js/temporadas/' + f.replaceAll('\\', '/')), f);
   }
+});
+
+test('fuegos: cada explosión sale de su punto y con chispas en todas direcciones', () => {
+  for (const tipo of ['esfera', 'anillo', 'sauce', 'doble', 'palmera']) {
+    const c = explosion(100, 200, tipo, '#fff', 30, 80);
+    assert.ok(c.length >= 28 && c.every(p => p.x === 100 && p.y === 200));
+    assert.ok(c.some(p => p.vx > 0) && c.some(p => p.vx < 0) && c.some(p => p.vy > 0) && c.some(p => p.vy < 0), tipo);
+  }
+});
+test('ideas: cada una tiene su fecha y su retrato', () => {
+  const decos = f => eventosActivos(dia(f)).map(e => e.deco).filter(Boolean);
+  assert.ok(decos('2027-12-22').includes('navidad') && decos('2027-12-22').includes('birrete'));
+  assert.ok(decos('2027-12-28').includes('capsula'));
+  assert.deepEqual(decos('2027-01-15'), ['microscopio']);
+  for (const k of Object.keys(QUIMICOS)) { assert.ok(decos(`2027-${k}`).includes('quimico'), k); assert.ok(DIAS[k], k); }
+});
+test('cápsula: en diciembre la meta es para el año siguiente y en enero para ese año', () => {
+  assert.equal(anioDeLaMeta(dia('2027-12-30')), 2028);
+  assert.equal(anioDeLaMeta(dia('2028-01-03')), 2028);
+});
+test('elemento maldito: uno distinto cada día de Halloween', () => {
+  const vistos = new Set([25, 26, 27, 28, 29, 30, 31].map(d => malditoDe(dia(`2027-10-${d}`))[0]));
+  assert.equal(vistos.size, 7);
 });

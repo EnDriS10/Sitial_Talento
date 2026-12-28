@@ -3,6 +3,9 @@ import { azarDelDia } from './comun.js';
 import { colocarTelaranas, dibujoTelarana } from './telaranas.js';
 import { crearAcertijo } from './acertijo.js';
 import { crearInterruptor } from './interruptor.js';
+import { crearPocion } from './pocion.js';
+import { crearMaldito } from './maldito.js';
+import { soltarMurcielago } from './murcielago.js';
 
 const T = {
   es: { calabaza: 'Calabaza', espuma: '¡Pasta de dientes de elefante! El KI cataliza la descomposición del H₂O₂',
@@ -63,7 +66,11 @@ export function montar({ raiz, lang, fecha = new Date() }) {
   hero.after(caja);
   const quitarTelas = colocarTelaranas(raiz, fecha);
 
+  const q0 = s => caja.querySelector(s);
+  q0('.temp-fila').appendChild(crearPocion(lang, texto => { q0('.temp-dato').textContent = texto; }));
+  caja.appendChild(crearMaldito(fecha, lang));
   caja.appendChild(crearAcertijo(lang));
+  const quitarMurcielago = soltarMurcielago();
   const q = s => caja.querySelector(s);
   const dato = q('.temp-dato');
   caja.querySelectorAll('.temp-lapida').forEach(l =>
@@ -106,6 +113,7 @@ export function montar({ raiz, lang, fecha = new Date() }) {
     control.abort();
     relojes.forEach(clearTimeout);
     quitarTelas();
+    quitarMurcielago();
     web.remove(); caja.remove();
     hero.classList.remove('temp-ancla');
   };

@@ -12,7 +12,8 @@
     const fecha = fechaDeVisita(performance.getEntriesByType('navigation')[0]?.name || location.href);
     const activos = eventosActivos(fecha);
     const nombreEfecto = activos.find(e => e.efecto)?.efecto;
-    const nombreDeco = activos.find(e => e.deco)?.deco;
+    // Puede haber más de una decoración el mismo día (gorro de Santa y birrete)
+    const decos = [...new Set(activos.map(e => e.deco).filter(Boolean))];
     const reducido = matchMedia('(prefers-reduced-motion: reduce)');
     let apagado = false;
     try { apagado = localStorage.getItem('temp-off') === '1'; } catch {}
@@ -25,7 +26,7 @@
     const frase = elegida || animo;
 
     let boton = null;
-    if (nombreEfecto || nombreDeco) {
+    if (nombreEfecto || decos.length) {
       boton = document.createElement('button');
       boton.type = 'button';
       boton.className = 'temp-boton temp-interruptor';
@@ -77,8 +78,8 @@
       montarPieza(mio, 'decoraciones/nobel.js', ctx);
       if (apagado) return;
       // La decoración estática se muestra también con movimiento reducido
-      if (nombreDeco) montarPieza(mio, `decoraciones/${nombreDeco}.js`, ctx);
       if (nombreEfecto && !reducido.matches) montarPieza(mio, `efectos/${nombreEfecto}.js`, ctx);
+      (async () => { for (const d of decos) await montarPieza(mio, `decoraciones/${d}.js`, ctx); })();
     }
 
     reducido.addEventListener('change', actualizar);
