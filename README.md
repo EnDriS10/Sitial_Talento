@@ -200,7 +200,7 @@ Salen de **Vercel Web Analytics**. `api/stats.js` las pide con un token que solo
 | Tarjeta | Qué muestra | Aparece a partir de |
 |---|---|---|
 | **Cinética de visitas** | Visitantes de los últimos 30 días y su línea por día | 50 visitantes |
-| **Difusión global** | Anillo con los 5 primeros países en % y el resto junto; los demás se despliegan | 3 visitantes (solo enseña porcentajes) |
+| **El Sitial en el mundo** | Anillo con los 5 primeros países en % y el resto junto; los demás se despliegan | 3 visitantes (solo enseña porcentajes) |
 | **Reto en ebullición** | El problema del banco más visitado | 10 visitantes en ese problema |
 
 Cada tarjeta va por su cuenta: si a una le faltan datos, las otras salen igual. Sin configuración o sin conexión no aparece ninguna.
