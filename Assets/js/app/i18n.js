@@ -654,14 +654,6 @@ function _refreshDynamic() {
     _setTextById('contacto-links-el',   T('contacto.links'));
     _setTextById('contacto-colabs-el',  T('contacto.colabs'));
 
-    // Footer links
-    const footerLinks = document.querySelectorAll('.footer-link-noticias');
-    footerLinks.forEach(el => el.textContent = T('footer.news'));
-    const footerLinksM = document.querySelectorAll('.footer-link-media');
-    footerLinksM.forEach(el => el.textContent = T('footer.media'));
-    const footerLinksC = document.querySelectorAll('.footer-link-contacto');
-    footerLinksC.forEach(el => el.textContent = T('footer.contact'));
-    _setInnerById('footer-copy-el', T('footer.copy'));
 
     // Page title & lang
     document.title = T('page.title');

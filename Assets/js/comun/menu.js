@@ -186,6 +186,7 @@ transition: height .34s cubic-bezier(.4,0,.2,1), opacity .22s ease, visibility 0
 opacity: 1; visibility: visible;
 transition: height .34s cubic-bezier(.4,0,.2,1), opacity .28s ease .05s, visibility 0s;
 }
+#menu-panel .mn-wrap { margin: 0 auto; }
 body #menu-panel { box-shadow: inset 0 -1px 0 rgba(255,255,255,.08); }
 @media (prefers-reduced-motion: reduce) { #menu-panel, #menu-panel.abierto { transition: none; } }
 .menu-header { padding: 18px 24px 14px; border-bottom: 1px solid rgba(255,255,255,.1); }
@@ -247,6 +248,7 @@ background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16); bord
 #topbar-home-btn { font-size: 12px; padding: 5px 6px 5px 2px; }
 #topbar-sep { font-size: 11px; }
 #topbar-titulo-seccion { font-size: 11px; }
+#topbar-titulo-seccion:only-of-type { font-size: 13px; }
 .topbar-util-btn { width: 30px; height: 30px; font-size: 12px; }
 #theme-toggle { font-size: 13px; }
 #hamburger-btn { padding: 7px 6px; }
@@ -272,8 +274,9 @@ background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16); bord
 
     var barra = el(
         '<div id="topbar-hamburger">' + volver +
-          '<button type="button" id="topbar-home-btn" aria-label="Inicio">🏠 <span data-i18n="nav.home">Inicio</span></button>' +
-          '<span id="topbar-sep"' + (enInicio && seccion === 'inicio' ? '' : ' class="visible"') + '>›</span>' + titulo +
+          // En la vista de un problema la barra es solo para el nombre (Inicio y el banco están en el menú)
+          (pagina === 'visor' ? '' : '<button type="button" id="topbar-home-btn" aria-label="Inicio">🏠 <span data-i18n="nav.home">Inicio</span></button>' +
+          '<span id="topbar-sep"' + (enInicio && seccion === 'inicio' ? '' : ' class="visible"') + '>›</span>') + titulo +
           '<div id="topbar-right">' +
             '<button type="button" class="topbar-util-btn" id="search-toggle" aria-label="Buscar" title="Buscar (Ctrl K)">' +
               '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20.5" y1="20.5" x2="16.2" y2="16.2"/></svg>' +
@@ -357,7 +360,7 @@ background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16); bord
         else if (b.classList.contains('topbar-volver')) llama(cfg.volver);
         else if (b.id === 'search-toggle') buscar();
         else if (b.id === 'theme-toggle') llama(cfg.tema || 'toggleTheme');
-        else if (b.id === 'lang-toggle') { llama(cfg.idioma || 'toggleLang'); if (!enInicio) pinta(); }
+        else if (b.id === 'lang-toggle') { llama(cfg.idioma || 'toggleLang'); if (!enInicio) pinta(); window.dispatchEvent(new Event('sitial:idioma')); }
     });
     panel.querySelector('#mn-nav').addEventListener('click', function (e) {
         var b = e.target.closest('.menu-item');
@@ -387,21 +390,14 @@ background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16); bord
     function pinta() {
         var l = lang(), en = l === 'en';
         barra.querySelector('#lang-label').textContent = en ? 'EN' : 'ES';
-        barra.querySelector('#topbar-home-btn span').textContent = en ? 'Home' : 'Inicio';
-        barra.querySelector('#topbar-home-btn').setAttribute('aria-label', en ? 'Home' : 'Inicio');
+        var casa = barra.querySelector('#topbar-home-btn');
+        if (casa) { casa.querySelector('span').textContent = en ? 'Home' : 'Inicio'; casa.setAttribute('aria-label', en ? 'Home' : 'Inicio'); }
         barra.querySelector('#search-toggle').setAttribute('aria-label', en ? 'Search' : 'Buscar');
         panel.querySelector('.menu-pie').textContent = '© 2026 · ' + (en ? 'Cuban Talent Olympiad Registry' : 'Sitial de Talentos Cubanos en Olimpiadas de Química');
         ITEMS.forEach(function (x) { panel.querySelector('#menu-btn-' + x.id + ' span').textContent = x[l]; });
         var i = panel.querySelector('#mn-input');
         i.placeholder = en ? 'Search people, teams, years, problems…' : 'Buscar personas, equipos, años, problemas…';
         i.setAttribute('aria-label', en ? 'Search' : 'Buscar');
-        // Enlaces del pie de la página, en el mismo idioma
-        Array.prototype.forEach.call(document.querySelectorAll('.footer-links a'), function (a) {
-            var h = a.getAttribute('href') || '';
-            if (/#noticias$|noticias(\.html)?$/.test(h)) a.textContent = '📰 ' + (en ? 'News & Interviews' : 'Noticias y Entrevistas');
-            else if (/(#c|C)ontacto$/.test(h)) a.textContent = '📌 ' + (en ? 'Links & Contact' : 'Enlaces y Contacto');
-            else if (/#inicio$/.test(h)) a.textContent = '🏠 ' + (en ? 'Home' : 'Inicio');
-        });
     }
     pinta();
     document.addEventListener('DOMContentLoaded', pinta);

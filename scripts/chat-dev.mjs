@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import chat from '../api/chat.js';
 import tutor from '../api/tutor.js';
+import stats from '../api/stats.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT || 3000);
@@ -20,6 +21,7 @@ const REGLAS = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
+  if (url.pathname === '/api/stats') return stats(req, res);
   if (url.pathname === '/api/chat' || url.pathname === '/api/tutor') {
     if (req.method === 'POST') {
       const partes = []; for await (const c of req) partes.push(c);

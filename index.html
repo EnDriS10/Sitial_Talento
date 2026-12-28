@@ -143,12 +143,10 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
 <link rel="stylesheet" href="Assets/css/app.css">
 <link rel="stylesheet" href="Assets/css/typography.css">
 <link rel="stylesheet" href="Assets/css/modern-ui.css">
-<!-- Vercel Web Analytics -->
-<script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
 </head>
 <body data-seccion="inicio">
 
-<script src="Assets/js/app/marco.js" data-parte="cabecera"></script>
+<script src="Assets/js/comun/marco.js" data-parte="cabecera"></script>
 
 <!-- Barra superior y menú hamburguesa: los crea Assets/js/comun/menu.js (común a todas las páginas) -->
 <script src="Assets/js/comun/menu.js" data-pagina="app" data-seccion="inicio"></script>
@@ -226,6 +224,7 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
             </div>
         </section>
 
+        <div class="hm-sep" aria-hidden="true"><i></i><svg viewBox="0 0 40 40" width="28" height="28" fill="none" stroke="currentColor" stroke-linejoin="round"><polygon points="20,3 35,11.5 35,28.5 20,37 5,28.5 5,11.5" stroke-width="2"/><circle cx="20" cy="20" r="8.5" stroke-width="1.6" stroke-dasharray="4 3" opacity=".6"/></svg><i></i></div>
         <!-- Problema Preparatorio anual del Concurso Nacional (datos: Data/cnq/home_docs.json) -->
         <div class="prep-outer" id="prep-home" style="display:none;">
             <div class="prep-card">
@@ -254,32 +253,7 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
             <div class="hm-eq-l" id="hm-eq-l"></div>
         </section>
 
-        <!-- ══ EN NÚMEROS ══ -->
-        <div class="en-numeros-outer">
-        <div class="en-numeros-wrap">
-            <div class="en-numeros-header">
-                <p class="en-numeros-eyebrow" data-i18n="header.eyebrow">Olimpiadas de Química &nbsp;·&nbsp; Cuba</p>
-                <h2 class="en-numeros-title" data-i18n="home.innumbers">En <em>Números</em></h2>
-            </div>
-            <div class="en-numeros-grid">
-                <div class="en-numeros-item">
-                    <span class="en-numeros-num">
-                        <span class="en-numeros-prefix">+</span><span id="en-medallas">—</span>
-                    </span>
-                    <span class="en-numeros-unit" data-i18n="stats.medals">Medallas</span>
-                </div>
-                <div class="en-numeros-item">
-                    <span class="en-numeros-num" id="en-años">—</span>
-                    <span class="en-numeros-unit" data-i18n="home.yearsimpact">Años de impacto</span>
-                </div>
-                <div class="en-numeros-item">
-                    <span class="en-numeros-num" id="en-paises">—</span>
-                    <span class="en-numeros-unit" data-i18n="home.countries">Países visitados</span>
-                </div>
-            </div>
-        </div>
-        </div>
-
+        <div class="hm-sep" aria-hidden="true"><i></i><svg viewBox="0 0 40 40" width="28" height="28" fill="none" stroke="currentColor" stroke-linejoin="round"><polygon points="20,3 35,11.5 35,28.5 20,37 5,28.5 5,11.5" stroke-width="2"/><circle cx="20" cy="20" r="8.5" stroke-width="1.6" stroke-dasharray="4 3" opacity=".6"/></svg><i></i></div>
         <!-- IChO Countdown Banner -->
         <div class="icho-countdown-outer">
         <div class="icho-countdown-wrap" id="icho-countdown-wrap">
@@ -314,11 +288,51 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
                 </div>
             </div>
         </div>
+
+        <a class="icho-web" id="icho-web" href="https://2027icho.k12ea.gov.tw/" target="_blank" rel="noopener">🌐 <span id="icho-web-t">Página oficial de la IChO 2027</span> ↗</a>
         </div>
+
+        <div class="hm-sep" aria-hidden="true"><i></i><svg viewBox="0 0 40 40" width="28" height="28" fill="none" stroke="currentColor" stroke-linejoin="round"><polygon points="20,3 35,11.5 35,28.5 20,37 5,28.5 5,11.5" stroke-width="2"/><circle cx="20" cy="20" r="8.5" stroke-width="1.6" stroke-dasharray="4 3" opacity=".6"/></svg><i></i></div>
+        <!-- ══ ESTADÍSTICAS: «En números» + visitas del sitio (Assets/js/app/estadisticas.js) ══ -->
+        <section id="hm-stats">
+        <!-- ══ EN NÚMEROS ══ -->
+        <div class="en-numeros-outer">
+        <div class="en-numeros-wrap">
+            <div class="en-numeros-header">
+                <p class="en-numeros-eyebrow" data-i18n="header.eyebrow">Olimpiadas de Química &nbsp;·&nbsp; Cuba</p>
+                <h2 class="en-numeros-title" data-i18n="home.innumbers">En <em>Números</em></h2>
+            </div>
+            <div class="en-numeros-grid">
+                <div class="en-numeros-item">
+                    <span class="en-numeros-num">
+                        <span class="en-numeros-prefix">+</span><span id="en-medallas">—</span>
+                    </span>
+                    <span class="en-numeros-unit" data-i18n="stats.medals">Medallas</span>
+                </div>
+                <div class="en-numeros-item">
+                    <span class="en-numeros-num" id="en-años">—</span>
+                    <span class="en-numeros-unit" data-i18n="home.yearsimpact">Años de impacto</span>
+                </div>
+                <div class="en-numeros-item">
+                    <span class="en-numeros-num" id="en-paises">—</span>
+                    <span class="en-numeros-unit" data-i18n="home.countries">Países visitados</span>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <!-- Cada tarjeta aparece solo si /api/stats dice que hay suficientes visitas -->
+        <div class="viz" id="viz" hidden>
+            <article class="viz-card" id="viz-pulso" hidden></article>
+            <article class="viz-card viz-ancha" id="viz-paises" hidden></article>
+            <article class="viz-card" id="viz-reto" hidden></article>
+        </div>
+        </section>
     </div>
 </div><!-- /.contenedor -->
 
 <script src="Assets/js/app/marco.js" data-parte="pie"></script>
+<script src="Assets/js/comun/marco.js" data-parte="pie"></script>
 <script src="Assets/js/app/i18n.js"></script>
 <script src="Assets/js/app/interfaz.js"></script>
 <script src="Assets/js/app/comun.js"></script>
@@ -326,6 +340,7 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
 <script src="Assets/js/app/historial.js"></script>
 <script src="Assets/js/app/navegacion.js"></script>
 <script src="Assets/js/app/inicio.js"></script>
+<script src="Assets/js/app/estadisticas.js" defer></script>
 <script src="Assets/js/comun/pwa.js" defer></script>
 <script src="Assets/js/comun/a11y.js" defer></script>
 <script src="Assets/js/funciones/personas.js" defer></script>

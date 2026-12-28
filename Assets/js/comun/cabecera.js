@@ -2,7 +2,7 @@
    En el móvil, en todas las páginas con cabecera; en Historial por Eventos y por Medallas, también en el ordenador. */
 (function () {
     'use strict';
-    var header = document.querySelector('header');
+    var header = document.querySelector('header.sitial-cab');
     var movil = window.matchMedia && matchMedia('(max-width: 660px)');
     if (!header || !movil) return;
     var siempre = /^(eventos|sitial)$/.test(document.body.dataset.seccion || '');
@@ -10,16 +10,24 @@
 
     var st = document.createElement('style');
     st.textContent = (siempre ? '@media screen{' : '@media (max-width:660px){') +
-        'header{cursor:pointer;-webkit-tap-highlight-color:transparent}' +
-        'header.compacta{padding:10px 8px}' +
-        'header.compacta .flag-stripe,header.compacta .periodic-eyebrow,header.compacta .periodic-subtitle,header.compacta .stats-bar{display:none!important}' +
-        'header.compacta .periodic-title{display:flex!important;margin:0}' +
-        'header.compacta .periodic-word{flex-wrap:nowrap;gap:11px}header.compacta .periodic-word-group{gap:3px}' +   // 11px separa «SiTiAl» de «TaLeNThOS»
-        'header.compacta .el{width:29px;height:32px;padding:0;border-radius:5px}' +
-        'header.compacta .el-symbol{font-size:15px;margin:0}' +
-        'header.compacta .el-num,header.compacta .el-name,header.compacta .el-mass,header.compacta .el-de{display:none}' +
-        'header.grande .periodic-title{display:flex!important}header.grande .periodic-subtitle{display:block!important}header.grande .stats-bar{display:flex!important}' +
-        '}';
+        'header.sitial-cab{cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+        'header.sitial-cab.compacta{padding:10px 8px}' +
+        'header.sitial-cab.compacta .flag-stripe,header.sitial-cab.compacta .periodic-eyebrow,header.sitial-cab.compacta .periodic-subtitle,header.sitial-cab.compacta .stats-bar{display:none!important}' +
+        'header.sitial-cab.compacta .periodic-title{display:flex!important;margin:0}' +
+        'header.sitial-cab.compacta .periodic-word{flex-wrap:nowrap;gap:11px}header.sitial-cab.compacta .periodic-word-group{gap:3px}' +   // 11px separa «SiTiAl» de «TaLeNThOS»
+        'header.sitial-cab.compacta .el{width:29px;height:32px;padding:0;border-radius:5px}' +
+        'header.sitial-cab.compacta .el-symbol{font-size:15px;margin:0}' +
+        'header.sitial-cab.compacta .el-num,header.sitial-cab.compacta .el-name,header.sitial-cab.compacta .el-mass,header.sitial-cab.compacta .el-de{display:none}' +
+        'header.sitial-cab.grande .periodic-title{display:flex!important}header.sitial-cab.grande .periodic-subtitle{display:block!important}header.sitial-cab.grande .stats-bar{display:flex!important}' +
+        '}' +
+        // En ordenador (Eventos y Medallas) la versión encogida conserva un buen tamaño
+        (siempre ? '@media screen and (min-width:661px){' +
+            'header.sitial-cab.compacta{padding:14px 8px}' +
+            'header.sitial-cab.compacta .periodic-word{gap:22px}header.sitial-cab.compacta .periodic-word-group{gap:6px}' +
+            'header.sitial-cab.compacta .el{width:56px;height:62px;border-radius:7px}' +
+            'header.sitial-cab.compacta .el-symbol{font-size:27px;margin-top:6px}' +
+            'header.sitial-cab.compacta .el-num{display:block;font-size:8px;top:4px;left:5px}' +
+        '}' : '');
     document.head.appendChild(st);
 
     var reloj = 0, desde = 0;

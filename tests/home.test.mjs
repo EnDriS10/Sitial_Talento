@@ -21,12 +21,14 @@ test('el sitemap estático incluye cada año de equipos y la sección Equipos', 
   for (const a of E.años()) assert.ok(sm.includes(`/Equipo/${a}<`), 'falta /Equipo/' + a + ' (npm run sitemap)');
 });
 
-test('Inicio: el Problema Preparatorio va encima de «En números» y antes de la cuenta atrás de la IChO', () => {
+test('Inicio: el Problema Preparatorio va antes de los equipos, la cuenta atrás de la IChO y las estadísticas', () => {
   const html = leer('index.html'), pos = (s) => html.indexOf(s);
   assert.ok(pos('class="hm-hero"') > 0);
   assert.ok(pos('id="prep-home"') > pos('class="hm-hero"'), 'el hero va primero');
-  assert.ok(pos('id="prep-home"') < pos('class="en-numeros-outer"'), 'el PDF debe estar encima de «En números»');
-  assert.ok(pos('class="en-numeros-outer"') < pos('IChO Countdown Banner'));
+  assert.ok(pos('id="prep-home"') < pos('id="hm-eq"'), 'problema preparatorio y luego equipos');
+  assert.ok(pos('id="hm-eq"') < pos('IChO Countdown Banner'));
+  assert.ok(pos('IChO Countdown Banner') < pos('id="hm-stats"'), 'las estadísticas van al final');
+  assert.ok(pos('class="en-numeros-outer"') > pos('id="hm-stats"'));
 });
 
 test('Inicio: todas las secciones tienen un acceso y el menú lleva el buscador', () => {
@@ -42,7 +44,7 @@ test('Inicio: todas las secciones tienen un acceso y el menú lleva el buscador'
 test('Inicio: sin los títulos genéricos de grupo; el separador es temático y la tarjeta de la Olimpiada Cubana ocupa todo el ancho en móvil', () => {
   const html = leer('index.html') + leer('Assets/css/app.css');
   assert.ok(!html.includes('class="hm-gtit" data-i18n="home.g.results"') && !html.includes('class="hm-gtit" data-i18n="home.g.learn"'));
-  assert.equal((html.match(/class="hm-sep"/g) || []).length, 2);
+  assert.equal((html.match(/class="hm-sep"/g) || []).length, 5);
   assert.match(html, /class="hm-tile hm-tile-wide">\s*<span class="hm-ti">🧪/);
   assert.match(html, /\.hm-tile-wide \{ grid-column: 1 \/ -1; \}/);
 });

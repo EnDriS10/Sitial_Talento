@@ -19,7 +19,7 @@
 
 | Sección | Qué muestra |
 |---|---|
-| **Inicio** | Búsqueda destacada, accesos a todas las secciones, el **Problema Preparatorio** del año (portada y visor), los equipos del último año, «En números» y la cuenta atrás de la IChO. |
+| **Inicio** | Búsqueda destacada, accesos a todas las secciones, el **Problema Preparatorio** del año (portada y visor), los equipos del último año, la cuenta atrás de la IChO (con su web oficial) y las estadísticas: «En números» y las [visitas del sitio](#-estadísticas-del-inicio). |
 | **Sitial** | Una tarjeta («cuadrito») por competidor con sus medallas, búsqueda, filtros y enlace para compartir. |
 | **Historial por Eventos** | Tablas por olimpiada (IChO, IMChO, OIAQ, OCACQ y otras) y año. |
 | **Ranking y Estadísticas** | Clasificaciones y gráficos por provincia, medallas y puntos. |
@@ -56,7 +56,7 @@ El sitio se puede **instalar como aplicación** desde el navegador.
 - Los archivos Word solo se previsualizan con conexión.
 
 ### Detalles de uso
-- **Cabecera compacta:** se ve grande al abrir y luego se encoge. Si está pequeña, un toque la agranda; si está grande, un toque en un elemento lo selecciona. En Historial por Eventos y por Medallas funciona también en el ordenador.
+- **Cabecera compacta:** se ve grande al abrir y luego se encoge. Si está pequeña, un toque la agranda; si está grande, un toque en un elemento lo selecciona. En Historial por Eventos y por Medallas funciona también en el ordenador. El resto de páginas lleva la misma cabecera, con las cinco franjas.
 - **Botón del chat:** pequeño y movible; un toque lo agranda y otro lo abre.
 
 ---
@@ -84,9 +84,9 @@ El sitio se puede **instalar como aplicación** desde el navegador.
 │   ├── js/comun/           lo que comparten todas las páginas (menú, buscador, PWA, chat…)
 │   ├── js/funciones/       funciones concretas (equipos, descargas, visor PDF…)
 │   ├── docs/               home.pdf y los exámenes en CNQ/<año>/
-│   ├── logos/ · icons/
+│   ├── logos/ · icons/ · flags/
 │   └── vendor/             librerías incluidas (xlsx, pdfjs)
-├── api/                    funciones de Vercel: chat, tutor, og, sitemap, check-links
+├── api/                    funciones de Vercel: chat, tutor, og, sitemap, check-links, stats
 ├── scripts/                tareas de mantenimiento
 ├── tests/                  pruebas automáticas
 └── .github/workflows/      automatizaciones de GitHub
@@ -99,7 +99,8 @@ El sitio se puede **instalar como aplicación** desde el navegador.
 ### El Inicio y las secciones (`Assets/js/app/`)
 | Archivo | Qué hace |
 |---|---|
-| `marco.js` | Cabecera, pie y ventanas comunes (cuadrito, artículo de Honor, foto) |
+| `marco.js` | Ventanas comunes (cuadrito, artículo de Honor, foto) |
+| `estadisticas.js` | Tarjetas de visitas del Inicio |
 | `arranque.js` | Carga los datos y abre lo que pida la dirección |
 | `navegacion.js` | Paso entre páginas, cuadrito y título de cada sección |
 | `historial.js` | Tablas por evento, tarjetas de medallas y qué pasa al tocar a una persona |
@@ -107,6 +108,8 @@ El sitio se puede **instalar como aplicación** desde el navegador.
 | `comun.js` · `fotos.js` · `interfaz.js` · `i18n.js` | Utilidades, compartir y ampliar fotos, tema y traducciones |
 
 **Al tocar a un profesor** se abre su artículo de Honor; si no lo tiene, su cuadrito de estudiante y, si tampoco, su página de perfil.
+
+**Cabecera y pie de todas las páginas** están en un solo archivo: `Assets/js/comun/marco.js`. En Media y en Noticias el pie cambia el enlace de la propia página por «Inicio».
 
 ### Para añadir código
 | Quiero… | Dónde |
@@ -128,7 +131,7 @@ Los datos son archivos `.html` con tablas o bloques `<script>`. **Para actualiza
 |---|---|
 | `Data/olimpiadas/olympiad_data.html` | Participantes y medallas por olimpiada y año |
 | `Data/olimpiadas/professor_data.html` | Profesores y sus roles |
-| `Data/olimpiadas/olympiad_date.html` | Fecha de la próxima IChO (cuenta atrás) |
+| `Data/olimpiadas/olympiad_date.html` | Fecha de la próxima IChO (cuenta atrás) y su web oficial (`web`) |
 | `Data/cnq/CNQ_data.html` | Resultados del Concurso Nacional |
 | `Data/prensa/newspapers.html` | Noticias (ver [abajo](#-noticias)) |
 | `Data/prensa/media_data.html` | Fotos |
@@ -185,6 +188,28 @@ El resumen y las palabras clave se usan en tres sitios:
 **Para añadir una noticia:** una fila nueva y, si quieres que se encuentre y se recomiende, un resumen de una o dos frases con hechos (quién, qué olimpiada, año, medallas) y palabras clave separadas por comas.
 
 **Regla de contenido:** solo ciencia, olimpiadas, educación y personas. Nada político (una prueba lo vigila).
+
+---
+
+## 📈 Estadísticas del Inicio
+
+Salen de **Vercel Web Analytics**. `api/stats.js` las pide con un token que solo existe en Vercel y guarda la respuesta una hora.
+
+| Tarjeta | Qué muestra | Aparece a partir de |
+|---|---|---|
+| **Cinética de visitas** | Visitantes de los últimos 30 días y su línea por día | 50 visitantes |
+| **Reacción sin fronteras** | Países, en un pastel de banderas | 50 visitantes y 3 países |
+| **Reto en ebullición** | El problema del banco más visitado | 10 visitantes en ese problema |
+
+Si no se llega al mínimo, falta la configuración o no hay conexión, la tarjeta no aparece.
+
+**Configurar (una vez):**
+1. En Vercel, pestaña **Analytics** del proyecto → **Enable**.
+2. Crea un token en https://vercel.com/account/tokens.
+3. *Settings → Environment Variables*: `STATS_TOKEN`, `STATS_PROJECT_ID` y, si hace falta, `STATS_TEAM_ID`. Vuelve a desplegar.
+4. Abre `/api/stats`: `estado` debe ser `ok`. `sin-configurar` = falta una variable; `error-403` o `error-404` = revisa el token, los identificadores o si tu plan permite la API.
+
+Los mínimos se cambian con `STATS_MIN_VISITAS`, `STATS_MIN_PAISES` y `STATS_MIN_RETO`. Las banderas están en `Assets/flags/` (de [country-flag-icons](https://www.npmjs.com/package/country-flag-icons), licencia MIT).
 
 ---
 
@@ -273,6 +298,9 @@ Lecciones aprendidas, para no repetir errores:
 
 ## 🆕 Últimos cambios (diciembre 2026)
 
+- Cabecera y pie comunes en todas las páginas.
+- Inicio reordenado, con estadísticas de visitas.
+- Vista de problema más despejada y botón de tema claro/oscuro arreglado.
 - `index.html` queda solo con el Inicio; cada sección tiene su página en `Pages/`.
 - Repositorio reorganizado: `Pages/`, `Data/` por temas, `Assets/css` y `Assets/js`.
 - Los PDF se ven dentro de la página en el teléfono, con aviso si no hay conexión.

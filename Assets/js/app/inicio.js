@@ -159,6 +159,11 @@ async function _cargarDatosIChO() {
         if (data.lugar) ICHO_CIUDAD = data.lugar;
         if (data.anio)  ICHO_AÑO    = data.anio;
 
+        const web = document.getElementById('icho-web'), url = String(data.web || '').trim();
+        if (web) {
+            if (/^https:\/\//.test(url)) web.href = url;
+            else web.style.display = 'none';
+        }
         ICHO_CLOSING_FECHA = (data.closingCeremonyFecha && String(data.closingCeremonyFecha).trim())
             ? _parseHoraMadrid(data.closingCeremonyFecha) : null;
         ICHO_CLOSING_LINK = (data.closingCeremonyLink && String(data.closingCeremonyLink).trim())
@@ -200,6 +205,12 @@ function _youtubeEmbedUrl(url) {
 
     await _cargarDatosIChO();
 
+    const rotular = () => {
+        const t = document.getElementById('icho-web-t');
+        if (t) t.textContent = ((window._lang || 'es') === 'es' ? 'Página oficial de la IChO ' : 'Official IChO website ') + ICHO_AÑO;
+    };
+    rotular();
+    window.addEventListener('sitial:idioma', rotular);
     if (elTitle)    elTitle.textContent = `IChO ${ICHO_AÑO}`;
     if (elLocation) elLocation.innerHTML = `International Chemistry Olympiad · <strong>${ICHO_CIUDAD}</strong>`;
 

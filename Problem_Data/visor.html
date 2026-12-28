@@ -114,7 +114,7 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
     footer a:hover { opacity: .75; }
 
     /* ══════════════════════════ CABECERA DEL PROBLEMA ══════════════════════════ */
-    .pv-main { max-width: 820px; margin: 0 auto; padding: 26px 20px 60px; flex: 1 0 auto; width: 100%; }
+    .pv-main { max-width: 820px; margin: 0 auto; padding: 16px 20px 60px; flex: 1 0 auto; width: 100%; }
 
     .pv-q-badge {
         display: inline-flex; align-items: center; gap: 6px;
@@ -590,7 +590,10 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
     /* ── Fila del título con botón de compartir ── */
     .pv-title-row { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; }
     .pv-title-row .pv-heading { margin: 0; }
-    .pv-title-row .mp-icon-btn { flex-shrink: 0; }
+    .pv-title-row .mp-icon-btn { flex-shrink: 0; margin-left: auto; }
+    .pv-cabeza { background: var(--card-bg); border: 1px solid var(--border); border-left: 4px solid var(--gold); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+    .pv-cabeza .pv-q-badge { flex-shrink: 0; margin: 0; }
+    .pv-cabeza .pv-fuente { margin: 0; }
     .ptb { overflow-x: clip; }
     @media (max-width: 560px) {
         .mp-breadcrumb, .pv-breadcrumb { min-width: 0; overflow: hidden; }
@@ -600,12 +603,12 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
 
 <link rel="stylesheet" href="../Assets/css/typography.css">
 <link rel="stylesheet" href="../Assets/css/modern-ui.css">
-<!-- Vercel Web Analytics -->
-<script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
 </head>
 <body>
 
-<script src="../Assets/js/comun/menu.js" data-pagina="visor" data-tema="pvToggleThemeMode" data-idioma="pvToggleIdioma" data-titulo="📝" data-titulo-id="pv-crumb-actual" data-volver="pvVolver" data-volver-id="pv-back" data-volver-texto-id="pv-back-label" data-volver-texto="Banco de Problemas"></script>
+<script src="../Assets/js/comun/marco.js" data-parte="cabecera" data-variante="mini"></script>
+<script src="../Assets/js/comun/cabecera.js" defer></script>
+<script src="../Assets/js/comun/menu.js" data-pagina="visor" data-tema="pvToggleThemeMode" data-idioma="pvToggleIdioma" data-titulo="📝" data-titulo-id="pv-crumb-actual"></script>
 
 <div class="pv-main" id="pv-main">
     <div class="pv-estado" id="pv-estado">⏳ Cargando…</div>
@@ -613,10 +616,7 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
 
 <div id="pv-tabla-periodica"></div>
 
-<footer>
-    <p id="pv-foot-back"><a href="../Banco_Problemas.html">← Volver al Banco de Problemas</a></p>
-    <p style="font-size:12px;opacity:.5;margin-top:10px;">© 2026 · Sitial de Talentos Cubanos en Olimpiadas de Química</p>
-</footer>
+<script src="../Assets/js/comun/marco.js" data-parte="pie"></script>
 
 <div id="molzoom-overlay">
     <div class="molzoom-bar">
@@ -936,10 +936,7 @@ async function pvRender() {
     const p = _pvDatos[_pvId];
     const l = _pvLang();
     const titulo = p.titulo;
-
-    document.getElementById('pv-back-label').textContent = _pvT('back');
     document.getElementById('pv-crumb-actual').textContent = '📝 ' + titulo;
-    document.getElementById('pv-foot-back').innerHTML = `<a href="../Banco_Problemas.html">${_pvT('volver')}</a>`;
     document.title = titulo + ' — Sitial de Talentos';
 
     const cuerpo = _pvTab === 'tu-respuesta'
@@ -947,12 +944,14 @@ async function pvRender() {
         : (p[_pvTab] || '<p>Contenido no disponible.</p>');
 
     document.getElementById('pv-main').innerHTML = `
-        <span class="pv-q-badge">${p.numero || ''}</span>
-        <div class="pv-title-row">
-            <h1 class="pv-heading">${titulo}</h1>
-            <button class="mp-icon-btn" id="pv-share-btn" onclick="pvCompartir()" title="Compartir">🔗</button>
+        <div class="pv-cabeza">
+            <div class="pv-title-row">
+                ${p.numero ? `<span class="pv-q-badge">${p.numero}</span>` : ''}
+                <h1 class="pv-heading">${titulo}</h1>
+                <button class="mp-icon-btn" id="pv-share-btn" onclick="pvCompartir()" title="Compartir">🔗</button>
+            </div>
+            <p class="pv-fuente">${p.fuente || ''}</p>
         </div>
-        <p class="pv-fuente">${p.fuente || ''}</p>
         <div class="pv-tabs">
             <button class="pv-tab ${_pvTab === 'enunciado' ? 'activo' : ''}" onclick="pvSetTab('enunciado')">${_pvT('tabEnunciado')}</button>
             <button class="pv-tab ${_pvTab === 'tu-respuesta' ? 'activo' : ''}" onclick="pvSetTab('tu-respuesta')">${_pvT('tabTu')}</button>

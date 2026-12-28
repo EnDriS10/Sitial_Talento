@@ -1,12 +1,9 @@
 /* ══════════════════════════════════════════════════════════════
    MODERN UI — Sitial de Talentos Cubanos
    Módulo ligero que:
-   1) Sustituye los emojis de tema (🌙/☀️) y hamburguesa por íconos
-      SVG que MORPHEAN entre sí con Morphicons (vía CDN, sin build).
-   2) Si Morphicons no carga (offline, red bloqueada), cae de forma
-      segura a un swap instantáneo de íconos estáticos — el sitio
-      nunca depende de la CDN para funcionar.
-   3) Activa un scroll-reveal sutil en encabezados y tarjetas.
+   1) Sustituye los emojis de tema (🌙/☀️) por íconos SVG propios
+      (sin librerías externas: no gasta datos y funciona sin conexión).
+   2) Activa un scroll-reveal sutil en encabezados y tarjetas.
    Cero configuración por página: cada página solo necesita
    <script type="module" src=".../modern-ui.js"></script>
    ══════════════════════════════════════════════════════════════ */
@@ -38,44 +35,20 @@ function mountIcon(button, initialNodes) {
     return wrap;
 }
 
-async function loadMorph() {
-    const c = navigator.connection;   // animación opcional: no se descarga con conexión limitada
-    if (c && (c.saveData || /(2g|3g)$/.test(c.effectiveType || ""))) return null;
-    try {
-        const mod = await import("https://esm.sh/morphicons/dom@latest");
-        return mod.createMorph || mod.default?.createMorph || null;
-    } catch (e) {
-        return null;
-    }
-}
-
 function staticSwap(wrap, nodes) {
     wrap.textContent = "";
     wrap.appendChild(svgWrap(nodes));
 }
 
-async function wireThemeIcons(createMorph) {
+function wireThemeIcons() {
     const buttons = document.querySelectorAll(
         "#theme-toggle, .mp-icon-btn[id$='-theme-btn'], .np-icon-btn[id$='-theme-btn']"
     );
     buttons.forEach((btn) => {
-        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-        const wrap = mountIcon(btn, isDark ? MOON : SUN);
+        const icono = () => document.documentElement.getAttribute("data-theme") === "dark" ? MOON : SUN;
+        const wrap = mountIcon(btn, icono());
         if (!wrap) return;
-        const pathEl = wrap.querySelector("svg");
-        const morph = createMorph ? createMorph(pathEl, isDark ? MOON : SUN) : null;
-
-        const update = () => {
-            const dark = document.documentElement.getAttribute("data-theme") === "dark";
-            const target = dark ? MOON : SUN;
-            if (morph) {
-                morph.morphTo(target, "snappy");
-            } else {
-                staticSwap(wrap, target);
-            }
-        };
-
-        new MutationObserver(update).observe(document.documentElement, {
+        new MutationObserver(() => staticSwap(wrap, icono())).observe(document.documentElement, {
             attributes: true,
             attributeFilter: ["data-theme"],
         });
@@ -115,8 +88,5 @@ function setupScrollReveal() {
     setTimeout(() => els.forEach((el) => el.classList.add("mu-in")), 2500);
 }
 
-(async function init() {
-    const createMorph = await loadMorph();
-    wireThemeIcons(createMorph);
-    setupScrollReveal();
-})();
+wireThemeIcons();
+setupScrollReveal();
