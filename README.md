@@ -200,7 +200,7 @@ Salen de **Vercel Web Analytics**. `api/stats.js` las pide con un token que solo
 | Tarjeta | Qué muestra | Aparece a partir de |
 |---|---|---|
 | **Cinética de visitas** | Visitantes de los últimos 30 días y su línea por día | 50 visitantes |
-| **Reacción sin fronteras** | Anillo con los 5 primeros países en % y el resto junto; los demás se despliegan | 3 visitantes (solo enseña porcentajes) |
+| **Difusión global** | Anillo con los 5 primeros países en % y el resto junto; los demás se despliegan | 3 visitantes (solo enseña porcentajes) |
 | **Reto en ebullición** | El problema del banco más visitado | 10 visitantes en ese problema |
 
 Cada tarjeta va por su cuenta: si a una le faltan datos, las otras salen igual. Sin configuración o sin conexión no aparece ninguna.
@@ -238,6 +238,25 @@ Solo cambian el **Inicio**. El código está en `Assets/js/temporadas/`; si se q
 Además salen frases junto al logo en días señalados, al empezar cada estación y, de vez en cuando, de ánimo.
 
 El 3 de diciembre sale el retrato de Finlay y, durante la IChO, su logo (campo `logo` de `Data/olimpiadas/olympiad_date.html`).
+
+### Música
+
+Suena suave en el Inicio a partir del primer toque (los navegadores no dejan empezar antes) y se quita o se pone con el botón redondo **♪** (abajo a la izquierda); se recuerda la elección. Con «ahorro de datos» o 2G/3G empieza apagada. Cada pista pesa 0,3–1,2 MB, se baja solo cuando suena y queda guardada.
+
+| Cuándo | Pista |
+|---|---|
+| 15 – 23 dic | Jingle Bells, Deck the Halls, We Wish You a Merry Christmas |
+| 24 – 26 dic | Noche de Paz |
+| 27 – 30 dic y 3 – 6 ene | We Wish You, Jingle Bells, Deck the Halls |
+| 31 dic – 2 ene | Auld Lang Syne |
+| 25 – 31 oct | En la gruta del rey de la montaña |
+| 10 mar · 14 mar | Cumpleaños feliz · las cifras de π |
+| 14 feb · 8 mar | Canon · Minueto |
+| 1 may · 17 nov · 22 dic | Himno a la alegría |
+| Fechas de científicos | Para Elisa |
+| Primavera · verano · otoño · invierno | Canon · Minueto · Gymnopédie n.º 1 · Para Elisa |
+
+**Derechos:** las composiciones son de dominio público (π es propia), los arreglos son de este proyecto y los instrumentos son muestras [FluidR3_GM](https://github.com/gleitz/midi-js-soundfonts) con licencia [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/us/): hay que mantener el crédito que sale al final del Inicio. Para regenerarlas: `python3 scripts/generar-musica.py`. Para usar otra grabación, sustituye el MP3 en `Assets/audio/` con el mismo nombre, cambia su crédito en `musica.js` y sube la versión de la caché `AUDIO` en `sw.js`.
 
 - **Ver cualquier día:** añade `?fecha=2027-12-20` a la dirección.
 - **Frases de entrenadores:** `Data/temporadas/frases.json`. Se muestran tal cual se escriben.

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { eventosActivos, enRango, fechaDeVisita } from '../Assets/js/temporadas/calendario.js';
+import { PISTAS, listaDelDia } from '../Assets/js/temporadas/musica.js';
 import { elegir, domingo, claveDelDia, edad, DIAS, ESTACIONES, MOTIVACION } from '../Assets/js/temporadas/mensajes.js';
 import { delDia } from '../Assets/js/temporadas/decoraciones/comun.js';
 import { perfil } from '../Assets/js/temporadas/lienzo.js';
@@ -127,4 +128,22 @@ test('confeti: la puntería llega a la vela', () => {
 test('IChO: el logo indicado existe', () => {
   const d = JSON.parse(fs.readFileSync('Data/olimpiadas/olympiad_date.html', 'utf8').split('type="application/json">')[1].split('</script>')[0]);
   assert.ok(!d.logo || fs.existsSync(d.logo), d.logo);
+});
+
+test('cada día del año tiene música y sus archivos existen', () => {
+  const usadas = new Set();
+  for (let i = 0; i < 366; i++) {
+    const lista = listaDelDia(new Date(2028, 0, 1 + i, 12));
+    assert.ok(lista.length);
+    lista.forEach(p => usadas.add(p));
+  }
+  assert.deepEqual([...usadas].sort(), Object.keys(PISTAS).sort());
+  for (const p of usadas) assert.ok(fs.statSync(new URL(`../Assets/audio/${p}.mp3`, import.meta.url)).size > 1000, p);
+});
+
+test('música de fechas señaladas', () => {
+  assert.deepEqual(listaDelDia(dia('2027-12-25')), ['noche-de-paz']);
+  assert.deepEqual(listaDelDia(dia('2027-12-31')), ['auld-lang-syne']);
+  assert.deepEqual(listaDelDia(dia('2027-03-10')), ['cumpleanos']);
+  assert.ok(listaDelDia(dia('2026-12-28')).includes('jingle-bells'));
 });

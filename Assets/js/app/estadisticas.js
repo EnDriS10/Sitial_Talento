@@ -1,4 +1,4 @@
-/* Tarjetas de visitas del Inicio: «Cinética de visitas», «Reacción sin fronteras»
+/* Tarjetas de visitas del Inicio: «Cinética de visitas», «Difusión global»
    y «Reto en ebullición». Los datos vienen de /api/stats (que ya aplica los umbrales);
    se piden solo cuando la persona se acerca a esa parte de la página (ahorra datos).
    Sin conexión, sin configurar o sin visitas suficientes: no aparece nada.
@@ -68,16 +68,16 @@
         var m = ajustes.cinetica === false ? null : datos.mes, p = ajustes.paises === false ? null : datos.paises;
         var reto = ajustes.reto === false ? null : problema;
         tarjeta('viz-pulso', m && '<h3>📈 ' + (es() ? 'Cinética de visitas' : 'Visit kinetics') + '</h3>' +
-            explica(es() ? 'Cuánta gente ha entrado al Sitial en los últimos 30 días. La línea muestra cómo sube y baja día a día (quien vuelve otro día cuenta de nuevo).'
-                : 'How many people visited the Sitial in the last 30 days. The line shows each day (someone returning on another day counts again).') +
+            explica(es() ? 'Cuánta gente ha entrado al Sitial en los últimos 30 días.'
+                : 'How many people visited the Sitial in the last 30 days.') +
             '<div class="viz-num"><div><b>' + m.visitantes.toLocaleString(es() ? 'es' : 'en') + '</b><span>' + (es() ? 'visitantes en los últimos 30 días' : 'visitors in the last 30 days') + '</span></div>' + linea(m.dias) + '</div>');
         tarjeta('viz-reto', reto && '<h3>🔥 ' + (es() ? 'Reto en ebullición' : 'Boiling-point challenge') + '</h3>' +
             '<p class="viz-reto-t">' + esc(reto.titulo) + '</p>' +
             '<p class="viz-reto-s">' + (es() ? 'Es el problema del Banco de Problemas que más visitantes han abierto en los últimos 30 días.' : 'The Problem Bank problem that most visitors opened in the last 30 days.') + '</p>' +
             '<a class="viz-btn" href="Banco_Problemas/' + encodeURIComponent(reto.id) + '/enunciado">' + (es() ? 'Resolverlo →' : 'Solve it →') + '</a>');
-        tarjeta('viz-paises', p && '<h3>🌍 ' + (es() ? 'Reacción sin fronteras' : 'Reaction without borders') + '</h3>' +
-            explica(es() ? 'Desde qué países nos visitan. Cada porcentaje es la parte de los visitantes de los últimos 30 días que entró desde ese país; el número del centro dice cuántos países son.'
-                : 'Where our visitors come from. Each percentage is the share of visitors in the last 30 days from that country; the number in the middle is how many countries there are.') +
+        tarjeta('viz-paises', p && '<h3>🌍 ' + (es() ? 'Difusión global' : 'Global diffusion') + '</h3>' +
+            explica(es() ? 'Países desde los que nos visitan (últimos 30 días).'
+                : 'Countries our visitors come from (last 30 days).') +
             tarta(p));
         var cortas = [].filter.call(caja.querySelectorAll('.viz-card:not(.viz-ancha)'), function (c) { return !c.hidden; });
         cortas.forEach(function (c) { c.classList.toggle('sola', cortas.length === 1); });

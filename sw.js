@@ -25,12 +25,13 @@
    Para forzar que todos los usuarios renueven la caché de la "carcasa"
    tras un cambio grande, sube VERSION.
    ══════════════════════════════════════════════════════════════ */
-const VERSION   = 'v36';
+const VERSION   = 'v37';
 const SHELL     = 'sitial-shell-' + VERSION;
 // Datos e imágenes conservan nombre fijo: subir VERSION no obliga a volver a descargarlos.
 const DATA      = 'sitial-data-v33';
 const STATIC    = 'sitial-static-' + VERSION;
 const IMAGES    = 'sitial-img-v24';
+const AUDIO     = 'sitial-audio-v1';  // la música no cambia: se baja una vez
 const MAX_IMGS  = 250;
 const ROOT      = self.registration.scope;               // termina en "/"
 
@@ -44,7 +45,7 @@ const PRECACHE_SHELL = [
   'Assets/js/comun/pwa.js', 'Assets/js/comun/a11y.js', 'Assets/js/comun/buscar.js', 'Assets/js/funciones/tools.js', 'Assets/js/comun/chatbot.js',
   'Assets/js/comun/menu.js', 'Assets/js/funciones/tabla-periodica.js', 'Assets/js/funciones/descargas.js', 'Assets/js/funciones/visor-pdf.js', 'Assets/js/comun/cabecera.js', 'Assets/js/comun/marco.js',
   'Assets/icons/icon-192.png', 'Assets/icons/icon-512.png',
-  'Assets/js/temporadas/calendario.js', 'Assets/js/temporadas/decoraciones/acertijo.js', 'Assets/js/temporadas/decoraciones/amor.js', 'Assets/js/temporadas/decoraciones/cafe.js', 'Assets/js/temporadas/decoraciones/comun.js', 'Assets/js/temporadas/decoraciones/cristales.js', 'Assets/js/temporadas/decoraciones/cumple.js', 'Assets/js/temporadas/decoraciones/finlay.js', 'Assets/js/temporadas/decoraciones/halloween.js', 'Assets/js/temporadas/decoraciones/icho.js', 'Assets/js/temporadas/decoraciones/interruptor.js', 'Assets/js/temporadas/decoraciones/mol.js', 'Assets/js/temporadas/decoraciones/navidad.js', 'Assets/js/temporadas/decoraciones/nobel.js', 'Assets/js/temporadas/decoraciones/pi.js', 'Assets/js/temporadas/decoraciones/frascos.js', 'Assets/js/temporadas/decoraciones/estrella.js', 'Assets/js/temporadas/decoraciones/confeti.js', 'Assets/img/finlay.webp', 'Assets/img/icho-2027.webp', 'Assets/js/temporadas/decoraciones/pocion.js', 'Assets/js/temporadas/decoraciones/maldito.js', 'Assets/js/temporadas/decoraciones/murcielago.js', 'Assets/js/temporadas/decoraciones/microscopio.js', 'Assets/js/temporadas/decoraciones/birrete.js', 'Assets/js/temporadas/decoraciones/capsula.js', 'Assets/js/temporadas/decoraciones/quimico.js', 'Assets/js/temporadas/decoraciones/telaranas.js', 'Assets/js/temporadas/decoraciones/trabajo.js', 'Assets/js/temporadas/efectos/caida.js', 'Assets/js/temporadas/efectos/fuegos.js', 'Assets/js/temporadas/efectos/hojas.js', 'Assets/js/temporadas/efectos/nieve.js', 'Assets/js/temporadas/efectos/petalos.js', 'Assets/js/temporadas/efectos/sol.js', 'Assets/js/temporadas/lienzo.js', 'Assets/js/temporadas/mensajes.js', 'Assets/js/temporadas/motor.js', 'Assets/css/temporadas.css', 'Assets/fonts/pixelify-sans-700.woff2'
+  'Assets/js/temporadas/calendario.js', 'Assets/js/temporadas/decoraciones/acertijo.js', 'Assets/js/temporadas/decoraciones/amor.js', 'Assets/js/temporadas/decoraciones/cafe.js', 'Assets/js/temporadas/decoraciones/comun.js', 'Assets/js/temporadas/decoraciones/cristales.js', 'Assets/js/temporadas/decoraciones/cumple.js', 'Assets/js/temporadas/decoraciones/finlay.js', 'Assets/js/temporadas/decoraciones/halloween.js', 'Assets/js/temporadas/decoraciones/icho.js', 'Assets/js/temporadas/decoraciones/interruptor.js', 'Assets/js/temporadas/decoraciones/mol.js', 'Assets/js/temporadas/decoraciones/navidad.js', 'Assets/js/temporadas/decoraciones/nobel.js', 'Assets/js/temporadas/decoraciones/pi.js', 'Assets/js/temporadas/decoraciones/frascos.js', 'Assets/js/temporadas/decoraciones/estrella.js', 'Assets/js/temporadas/decoraciones/confeti.js', 'Assets/img/finlay.webp', 'Assets/img/icho-2027.webp', 'Assets/js/temporadas/decoraciones/pocion.js', 'Assets/js/temporadas/decoraciones/maldito.js', 'Assets/js/temporadas/decoraciones/murcielago.js', 'Assets/js/temporadas/decoraciones/microscopio.js', 'Assets/js/temporadas/decoraciones/birrete.js', 'Assets/js/temporadas/decoraciones/capsula.js', 'Assets/js/temporadas/decoraciones/quimico.js', 'Assets/js/temporadas/decoraciones/telaranas.js', 'Assets/js/temporadas/decoraciones/trabajo.js', 'Assets/js/temporadas/efectos/caida.js', 'Assets/js/temporadas/efectos/fuegos.js', 'Assets/js/temporadas/efectos/hojas.js', 'Assets/js/temporadas/efectos/nieve.js', 'Assets/js/temporadas/efectos/petalos.js', 'Assets/js/temporadas/efectos/sol.js', 'Assets/js/temporadas/lienzo.js', 'Assets/js/temporadas/mensajes.js', 'Assets/js/temporadas/motor.js', 'Assets/js/temporadas/musica.js', 'Assets/css/temporadas.css', 'Assets/fonts/pixelify-sans-700.woff2'
 ];
 const PRECACHE_DATA = [
   'Data/temporadas/frases.json', 'Data/temporadas/nobel.json', 'Data/olimpiadas/olympiad_data.html', 'Data/olimpiadas/professor_data.html', 'Data/olimpiadas/olympiad_date.html',
@@ -82,7 +83,7 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    const keep = [SHELL, DATA, STATIC, IMAGES];
+    const keep = [SHELL, DATA, STATIC, IMAGES, AUDIO];
     const names = await caches.keys();
     await Promise.all(names.filter((n) => n.startsWith('sitial-') && !keep.includes(n)).map((n) => caches.delete(n)));
     await self.clients.claim();
@@ -240,6 +241,10 @@ self.addEventListener('fetch', (event) => {
   // Visor de PDF de la app: va con los documentos guardados (no se borra al actualizar)
   if (rel.startsWith('Assets/vendor/pdfjs/')) {
     event.respondWith(cachePrimero(event, req, 'docs-guardados', false).catch(() => Response.error()));
+    return;
+  }
+  if (rel.startsWith('Assets/audio/')) {
+    event.respondWith(cachePrimero(event, req, AUDIO, false).catch(() => Response.error()));
     return;
   }
   if (rel.startsWith('Assets/') || rel === 'manifest.webmanifest') {

@@ -25,12 +25,16 @@
     const elegida = await mensajes.prepararFrase({ fecha, libre: !animo });
     const frase = elegida || animo;
 
+    const controles = document.createElement('div');
+    controles.className = 'temp-controles';
+    inicio.append(controles);
+
     let boton = null;
     if (nombreEfecto || decos.length) {
       boton = document.createElement('button');
       boton.type = 'button';
       boton.className = 'temp-boton temp-interruptor';
-      inicio.append(boton);
+      controles.append(boton);
       boton.addEventListener('click', () => {
         apagado = !apagado;
         try { localStorage.setItem('temp-off', apagado ? '1' : '0'); } catch {}
@@ -82,6 +86,9 @@
       if (nombreEfecto && !reducido.matches) montarPieza(mio, `efectos/${nombreEfecto}.js`, ctx);
       (async () => { for (const d of decos) await montarPieza(mio, `decoraciones/${d}.js`, ctx); })();
     }
+
+    // La música va aparte: no depende de «Quitar efectos» ni del movimiento reducido
+    modulo('musica.js').then(m => m.montarMusica({ inicio, caja: controles, fecha })).catch(aviso);
 
     reducido.addEventListener('change', actualizar);
     new MutationObserver(actualizar).observe(inicio, { attributes: true, attributeFilter: ['class'] });
