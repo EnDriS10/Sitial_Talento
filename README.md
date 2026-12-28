@@ -76,6 +76,7 @@ El sitio se puede **instalar como aplicación** desde el navegador.
 │   ├── cnq/                Concurso Nacional y datos del PDF de Inicio
 │   ├── honor/              biografías y artículo del autor
 │   ├── prensa/             noticias, entrevistas y fotos
+│   ├── temporadas/         frases de entrenadores y galería Nobel
 │   └── asistente/          guía del chatbot y contrato del tutor
 ├── Problem_Data/           Banco de Problemas: datos y visor
 ├── Assets/
@@ -83,6 +84,7 @@ El sitio se puede **instalar como aplicación** desde el navegador.
 │   ├── js/app/             código del Inicio y las secciones (ver abajo)
 │   ├── js/comun/           lo que comparten todas las páginas (menú, buscador, PWA, chat…)
 │   ├── js/funciones/       funciones concretas (equipos, descargas, visor PDF…)
+│   ├── js/temporadas/      fechas especiales del Inicio
 │   ├── docs/               home.pdf y los exámenes en CNQ/<año>/
 │   ├── logos/ · icons/
 │   └── vendor/             librerías incluidas (xlsx, pdfjs)
@@ -198,10 +200,10 @@ Salen de **Vercel Web Analytics**. `api/stats.js` las pide con un token que solo
 | Tarjeta | Qué muestra | Aparece a partir de |
 |---|---|---|
 | **Cinética de visitas** | Visitantes de los últimos 30 días y su línea por día | 50 visitantes |
-| **Reacción sin fronteras** | Anillo con los 5 primeros países en % y el resto junto; los demás se despliegan | 50 visitantes y 3 países |
+| **Reacción sin fronteras** | Anillo con los 5 primeros países en % y el resto junto; los demás se despliegan | 3 visitantes (solo enseña porcentajes) |
 | **Reto en ebullición** | El problema del banco más visitado | 10 visitantes en ese problema |
 
-Si no se llega al mínimo, falta la configuración o no hay conexión, la tarjeta no aparece.
+Cada tarjeta va por su cuenta: si a una le faltan datos, las otras salen igual. Sin configuración o sin conexión no aparece ninguna.
 
 **Mostrar u ocultar:** en `Data/estadisticas.json` vienen todas activadas (`true`). Pon `"mostrar": false` para apagarlas todas, o `false` en `cinetica`, `paises` o `reto` para una sola.
 
@@ -209,9 +211,32 @@ Si no se llega al mínimo, falta la configuración o no hay conexión, la tarjet
 1. En Vercel, pestaña **Analytics** del proyecto → **Enable**.
 2. Crea un token en https://vercel.com/account/tokens.
 3. *Settings → Environment Variables*: `STATS_TOKEN`, `STATS_PROJECT_ID` y, si hace falta, `STATS_TEAM_ID`. Vuelve a desplegar.
-4. Abre `/api/stats`: `estado` debe ser `ok`. `sin-configurar` = falta una variable; `error-403` o `error-404` = revisa el token, los identificadores o si tu plan permite la API.
+4. Abre `/api/stats`: `estado` debe ser `ok` (`parcial` = alguna consulta falló y las demás sí salen). `sin-configurar` = falta una variable; `error-403` o `error-404` = revisa el token, los identificadores o si tu plan permite la API.
 
-Los mínimos se cambian con `STATS_MIN_VISITAS`, `STATS_MIN_PAISES` y `STATS_MIN_RETO`.
+Los mínimos se cambian con `STATS_MIN_VISITAS`, `STATS_MIN_VISITAS_PAISES`, `STATS_MIN_PAISES` y `STATS_MIN_RETO`.
+
+---
+
+## 🎉 Fechas especiales y estaciones
+
+Solo cambian el **Inicio**. El código está en `Assets/js/temporadas/`; si se quita su `<script>` de `index.html`, el Inicio queda como antes.
+
+| Cuándo | Qué sale |
+|---|---|
+| 31 dic – 2 ene | Fuegos con colores de ensayo a la llama |
+| 15 – 27 dic | Nieve que se amontona (se barre con el dedo y se hacen bolas) |
+| 15 dic – 6 ene | Gorro de Santa y árbol químico |
+| Primeros 7 días de primavera, verano y otoño | Pétalos, sol con burbujas y hojas |
+| 25 – 31 oct | Halloween de laboratorio |
+| 14 feb · 8 mar · 10 mar · 14 mar | Enlace de H₂ · cristales · cumpleaños del Sitial · pastel de π |
+| 1 may · 23 oct · 17 nov · 3 dic | Matraz o hierro dormido · el mol · café · mosquito de Finlay |
+| Durante la IChO | Ánimo al equipo (fechas de `olympiad_date.html`) |
+
+Además salen frases junto al logo en días señalados, al empezar cada estación y, de vez en cuando, de ánimo.
+
+- **Ver cualquier día:** añade `?fecha=2027-12-20` a la dirección.
+- **Frases de entrenadores:** `Data/temporadas/frases.json`. Se muestran tal cual se escriben.
+- **Galería Nobel:** `Data/temporadas/nobel.json`. Rellena `desde` (día del primer anuncio), los laureados y la `fuente`; se oculta sola desde el 16 de noviembre. Deja `retrato` vacío: los retratos oficiales necesitan permiso de Nobel Prize Outreach.
 
 ---
 
@@ -300,6 +325,8 @@ Lecciones aprendidas, para no repetir errores:
 
 ## 🆕 Últimos cambios (diciembre 2026)
 
+- Fechas especiales y estaciones en el Inicio.
+- Las tarjetas de estadísticas salen cada una por su cuenta.
 - Cabecera y pie comunes en todas las páginas.
 - Inicio reordenado, con estadísticas de visitas.
 - Vista de problema más despejada y botón de tema claro/oscuro arreglado.
