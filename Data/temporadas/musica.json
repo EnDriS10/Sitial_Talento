@@ -1,0 +1,167 @@
+{
+ "_ayuda": "Música de los cuatro días astronómicos. La primera de cada estación es la principal. 'peso' = probabilidad relativa; 'archivos' = MP3 de Assets/audio sin extensión; 'habitual' = una pista de la música de siempre.",
+ "dias": 1,
+ "horas": 3,
+ "estaciones": {
+  "primavera": [
+   {
+    "id": "vivaldi-primavera",
+    "peso": 50,
+    "titulo": "La primavera (RV 269)",
+    "autor": "Vivaldi",
+    "credito": "John Harrison y Wichita State University Chamber Players · CC BY-SA 4.0",
+    "licencia": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "archivos": [
+     "vivaldi-primavera-1",
+     "vivaldi-primavera-2",
+     "vivaldi-primavera-3"
+    ]
+   },
+   {
+    "id": "canon",
+    "peso": 16,
+    "habitual": "canon"
+   },
+   {
+    "id": "grieg-amanecer",
+    "peso": 17,
+    "titulo": "La mañana (Peer Gynt)",
+    "autor": "Grieg",
+    "credito": "Musopen · dominio público",
+    "archivos": [
+     "grieg-amanecer"
+    ]
+   },
+   {
+    "id": "bach-preludio",
+    "peso": 17,
+    "titulo": "Preludio y fuga en do, BWV 846",
+    "autor": "J. S. Bach",
+    "credito": "grabación CC0",
+    "archivos": [
+     "bach-preludio"
+    ]
+   }
+  ],
+  "verano": [
+   {
+    "id": "vivaldi-verano",
+    "peso": 50,
+    "titulo": "El verano (RV 315)",
+    "autor": "Vivaldi",
+    "credito": "John Harrison y Wichita State University Chamber Players · CC BY-SA 4.0",
+    "licencia": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "archivos": [
+     "vivaldi-verano-1",
+     "vivaldi-verano-2",
+     "vivaldi-verano-3"
+    ]
+   },
+   {
+    "id": "minueto",
+    "peso": 16,
+    "habitual": "minueto"
+   },
+   {
+    "id": "borodin-estepas",
+    "peso": 17,
+    "titulo": "En las estepas del Asia Central",
+    "autor": "Borodín",
+    "credito": "Musopen · dominio público",
+    "archivos": [
+     "borodin-estepas"
+    ]
+   },
+   {
+    "id": "chopin-nocturno",
+    "peso": 17,
+    "titulo": "Nocturno op. 9 n.º 2",
+    "autor": "Chopin",
+    "credito": "Aya Higuchi · Musopen · CC0",
+    "archivos": [
+     "chopin-nocturno"
+    ]
+   }
+  ],
+  "otono": [
+   {
+    "id": "vivaldi-otono",
+    "peso": 50,
+    "titulo": "El otoño (RV 293)",
+    "autor": "Vivaldi",
+    "credito": "John Harrison y Wichita State University Chamber Players · CC BY-SA 4.0",
+    "licencia": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "archivos": [
+     "vivaldi-otono-1",
+     "vivaldi-otono-2",
+     "vivaldi-otono-3"
+    ]
+   },
+   {
+    "id": "gymnopedie",
+    "peso": 16,
+    "habitual": "gymnopedie"
+   },
+   {
+    "id": "dvorak-largo",
+    "peso": 17,
+    "titulo": "Largo de la Sinfonía del Nuevo Mundo",
+    "autor": "Dvořák",
+    "credito": "Musopen · dominio público",
+    "archivos": [
+     "dvorak-largo"
+    ]
+   },
+   {
+    "id": "schumann-ensueno",
+    "peso": 17,
+    "titulo": "Ensueño (Träumerei)",
+    "autor": "Schumann",
+    "credito": "Musopen · dominio público",
+    "archivos": [
+     "schumann-ensueno"
+    ]
+   }
+  ],
+  "invierno": [
+   {
+    "id": "vivaldi-invierno",
+    "peso": 50,
+    "titulo": "El invierno (RV 297)",
+    "autor": "Vivaldi",
+    "credito": "John Harrison y Wichita State University Chamber Players · CC BY-SA 4.0",
+    "licencia": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "archivos": [
+     "vivaldi-invierno-1",
+     "vivaldi-invierno-2",
+     "vivaldi-invierno-3"
+    ]
+   },
+   {
+    "id": "fur-elise",
+    "peso": 16,
+    "habitual": "fur-elise"
+   },
+   {
+    "id": "chopin-gota",
+    "peso": 17,
+    "titulo": "Preludio «Gota de lluvia»",
+    "autor": "Chopin",
+    "credito": "Musopen · CC0",
+    "archivos": [
+     "chopin-gota"
+    ]
+   },
+   {
+    "id": "beethoven-claro-de-luna",
+    "peso": 17,
+    "titulo": "Claro de luna, 1.er movimiento",
+    "autor": "Beethoven",
+    "credito": "Paul Pitman · Musopen · dominio público",
+    "archivos": [
+     "beethoven-claro-de-luna"
+    ]
+   }
+  ]
+ }
+}

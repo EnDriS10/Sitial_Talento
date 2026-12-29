@@ -1,4 +1,4 @@
-/* Tarjetas de visitas del Inicio: «Cinética de visitas», «El Sitial en el mundo»
+/* Tarjetas de visitas del Inicio: «Cinética de visitas», «Países que visitan el Sitial»
    y «Reto en ebullición». Los datos vienen de /api/stats (que ya aplica los umbrales);
    se piden solo cuando la persona se acerca a esa parte de la página (ahorra datos).
    Sin conexión, sin configurar o sin visitas suficientes: no aparece nada.
@@ -68,16 +68,16 @@
         var m = ajustes.cinetica === false ? null : datos.mes, p = ajustes.paises === false ? null : datos.paises;
         var reto = ajustes.reto === false ? null : problema;
         tarjeta('viz-pulso', m && '<h3>📈 ' + (es() ? 'Cinética de visitas' : 'Visit kinetics') + '</h3>' +
-            explica(es() ? 'El movimiento que ha tenido el Sitial durante el último mes.'
-                : 'How busy the Sitial has been over the past month.') +
+            explica(es() ? 'Cuánta gente ha entrado al Sitial en los últimos 30 días.'
+                : 'How many people visited the Sitial in the last 30 days.') +
             '<div class="viz-num"><div><b>' + m.visitantes.toLocaleString(es() ? 'es' : 'en') + '</b><span>' + (es() ? 'visitantes en los últimos 30 días' : 'visitors in the last 30 days') + '</span></div>' + linea(m.dias) + '</div>');
         tarjeta('viz-reto', reto && '<h3>🔥 ' + (es() ? 'Reto en ebullición' : 'Boiling-point challenge') + '</h3>' +
             '<p class="viz-reto-t">' + esc(reto.titulo) + '</p>' +
-            '<p class="viz-reto-s">' + (es() ? 'El problema del Banco de Problemas que más curiosidad ha despertado en los últimos 30 días.' : 'The Problem Bank challenge that has sparked the most curiosity in the last 30 days.') + '</p>' +
+            '<p class="viz-reto-s">' + (es() ? 'Es el problema del Banco de Problemas que más visitantes han abierto en los últimos 30 días.' : 'The Problem Bank problem that most visitors opened in the last 30 days.') + '</p>' +
             '<a class="viz-btn" href="Banco_Problemas/' + encodeURIComponent(reto.id) + '/enunciado">' + (es() ? 'Resolverlo →' : 'Solve it →') + '</a>');
-        tarjeta('viz-paises', p && '<h3>🌍 ' + (es() ? 'El Sitial en el mundo' : 'The Sitial around the world') + '</h3>' +
-            explica(es() ? 'Los rincones del planeta hasta donde ha llegado el Sitial en los últimos 30 días.'
-                : 'The corners of the world the Sitial has reached in the last 30 days.') +
+        tarjeta('viz-paises', p && '<h3>🌍 ' + (es() ? 'Países que visitan el Sitial' : 'Countries visiting the Sitial') + '</h3>' +
+            explica(es() ? 'Desde dónde entran nuestros visitantes (últimos 30 días).'
+                : 'Where our visitors connect from (last 30 days).') +
             tarta(p));
         var cortas = [].filter.call(caja.querySelectorAll('.viz-card:not(.viz-ancha)'), function (c) { return !c.hidden; });
         cortas.forEach(function (c) { c.classList.toggle('sola', cortas.length === 1); });

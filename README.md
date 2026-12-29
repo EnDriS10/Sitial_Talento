@@ -200,7 +200,7 @@ Salen de **Vercel Web Analytics**. `api/stats.js` las pide con un token que solo
 | Tarjeta | Qué muestra | Aparece a partir de |
 |---|---|---|
 | **Cinética de visitas** | Visitantes de los últimos 30 días y su línea por día | 50 visitantes |
-| **El Sitial en el mundo** | Anillo con los 5 primeros países en % y el resto junto; los demás se despliegan | 3 visitantes (solo enseña porcentajes) |
+| **Países que visitan el Sitial** | Anillo con los 5 primeros países en % y el resto junto; los demás se despliegan | 3 visitantes (solo enseña porcentajes) |
 | **Reto en ebullición** | El problema del banco más visitado | 10 visitantes en ese problema |
 
 Cada tarjeta va por su cuenta: si a una le faltan datos, las otras salen igual. Sin configuración o sin conexión no aparece ninguna.
@@ -255,6 +255,25 @@ Suena suave en el Inicio a partir del primer toque (los navegadores no dejan emp
 | 1 may · 17 nov · 22 dic | Himno a la alegría |
 | Fechas de científicos | Para Elisa |
 | Primavera · verano · otoño · invierno | Canon · Minueto · Gymnopédie n.º 1 · Para Elisa |
+
+#### Días de cambio de estación
+
+El día de cada equinoccio y solsticio (hora local de quien visita) suena una selección especial. Los instantes vienen del [US Naval Observatory](https://aa.usno.navy.mil/data/api) a través de `/api/estaciones` (sin claves) y se guardan en el navegador: una consulta por año. Si no se puede consultar y no hay copia, suena la música de siempre.
+
+Cada visitante recibe una pista por sorteo y la conserva 3 horas, aunque recargue. Vivaldi tiene la mitad de las probabilidades.
+
+| Estación | Vivaldi (50 %) | Además |
+|---|---|---|
+| Primavera | RV 269 | Canon · Grieg, La mañana · Bach, Preludio en do |
+| Verano | RV 315 | Minueto · Borodín, Estepas · Chopin, Nocturno op. 9/2 |
+| Otoño | RV 293 | Gymnopédie · Dvořák, Largo · Schumann, Träumerei |
+| Invierno | RV 297 | Para Elisa · Chopin, Gota de lluvia · Beethoven, Claro de luna |
+
+Se cambia en `Data/temporadas/musica.json` (pistas, `peso`, `horas` y `dias` que dura). Para ensayar: `?fecha=` con el día del acontecimiento.
+
+**Grabaciones** (convertidas a MP3 mono, volumen igualado; las largas, recortadas a 5 min):
+- Vivaldi: John Harrison (violín), Robert Turizziani (dir.), Wichita State University Chamber Players, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) ([intérprete](https://johnharrison.cc/the-four-seasons/), copia usada: [vivaldirt](https://github.com/sloev/vivaldirt)). Los `vivaldi-*.mp3` se comparten con la misma licencia.
+- Las demás son de dominio público o CC0 (Musopen y Paul Pitman), tomadas de [LaDoger/music-library](https://github.com/LaDoger/music-library), que enlaza el origen de cada una.
 
 **Derechos:** las composiciones son de dominio público (π es propia), los arreglos son de este proyecto y los instrumentos son muestras [FluidR3_GM](https://github.com/gleitz/midi-js-soundfonts) con licencia [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/us/): hay que mantener el crédito que sale al final del Inicio. Para regenerarlas: `python3 scripts/generar-musica.py`. Para usar otra grabación, sustituye el MP3 en `Assets/audio/` con el mismo nombre, cambia su crédito en `musica.js` y sube la versión de la caché `AUDIO` en `sw.js`.
 

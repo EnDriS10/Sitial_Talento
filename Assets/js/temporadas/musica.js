@@ -1,5 +1,6 @@
 // Música suave del Inicio según la fecha. Las pistas salen de scripts/generar-musica.py
 import { eventosActivos, enRango, mmdd } from './calendario.js';
+import { acontecimientos, estacionDeHoy, elegirPista, diaLocal } from './astronomia.js';
 
 export const PISTAS = {
   'noche-de-paz':   ['Noche de Paz', 'Franz Gruber, 1818'],
@@ -50,6 +51,29 @@ export function listaDelDia(fecha) {
   return ESTACION.find(toca)[2];
 }
 
+const FLUID = { credito: 'FluidR3 (CC BY 3.0)', licencia: 'https://creativecommons.org/licenses/by/3.0/us/' };
+const delRepertorio = id => ({ titulo: PISTAS[id][0], autor: PISTAS[id][1], ...FLUID, archivo: id });
+
+// Una pista con varios archivos (los tres movimientos) se vuelve una lista
+const aLista = p => p.habitual ? [delRepertorio(p.habitual)] : p.archivos.map(archivo => ({ ...p, archivo }));
+
+/** La música del día: la de la estación si hoy empieza una; si no, la de siempre. */
+export async function programaDelDia(fecha, opciones = {}) {
+  const habitual = () => listaDelDia(fecha).map(delRepertorio);
+  try {
+    const [cfg, eventos] = await Promise.all([
+      (opciones.pedir || fetch)(new URL('../../../Data/temporadas/musica.json', import.meta.url)).then(r => r.json()),
+      acontecimientos(fecha, opciones)
+    ]);
+    const estacion = estacionDeHoy(eventos, fecha, cfg.dias);
+    if (!estacion) return habitual();
+    return aLista(elegirPista(cfg.estaciones[estacion], fecha, cfg.horas, opciones));
+  } catch (e) {
+    console.warn('Temporadas (música):', e);
+    return habitual();
+  }
+}
+
 const VOLUMEN = 0.5;
 const AUDIO = new URL('../../audio/', import.meta.url);
 
@@ -61,7 +85,12 @@ function redLimitada() {
 export function montarMusica({ inicio, caja, fecha }) {
   const Ctx = window.AudioContext || window.webkitAudioContext;
   if (!Ctx) return;
-  const lista = listaDelDia(fecha);
+  // Con ?fecha= se mira ese día; si no, el reloj (que puede pasar de medianoche con la página abierta)
+  const ensayo = Math.abs(Date.now() - fecha) > 60e3;
+  const momento = () => ensayo ? fecha : new Date();
+  let dia = diaLocal(momento());
+  let lista = listaDelDia(momento()).map(delRepertorio);
+  let programa = programaDelDia(momento()).then(l => { lista = l; });
   let pref = null;
   try { pref = localStorage.getItem('temp-musica'); } catch {}
   // Encendida salvo que la hayan apagado o se esté ahorrando datos
@@ -86,15 +115,23 @@ export function montarMusica({ inicio, caja, fecha }) {
     boton.title = texto;
     boton.setAttribute('aria-label', texto);
     boton.setAttribute('aria-pressed', String(sonando));
-    const [titulo, autor] = PISTAS[lista[indice]];
-    credito.textContent = sonando ? `${titulo} · ${autor} · FluidR3 (CC BY 3.0)` : '';
+    const p = lista[indice % lista.length];
+    credito.textContent = '';
+    if (!sonando) return;
+    credito.append(`${p.titulo} · ${p.autor} · ${p.credito}`);
+    if (p.licencia) {
+      credito.append(' · ', Object.assign(document.createElement('a'),
+        { href: p.licencia, target: '_blank', rel: 'noopener license', textContent: en ? 'licence' : 'licencia' }));
+    }
   }
 
   async function sonar() {
     if (fuente || cargando || !quiere) return;
     cargando = true;
     try {
-      const r = await fetch(new URL(lista[indice] + '.mp3', AUDIO));
+      await programa;
+      indice %= lista.length;
+      const r = await fetch(new URL(lista[indice].archivo + '.mp3', AUDIO));
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const sonido = await ctx.decodeAudioData(await r.arrayBuffer());
       if (!quiere) return;
@@ -145,6 +182,22 @@ export function montarMusica({ inicio, caja, fecha }) {
     if (quiere) arrancar(); else parar();
     rotular();
   });
+
+  // Al acabar el día vuelve la música que toque
+  async function cambiarDeDia() {
+    if (ensayo || diaLocal(new Date()) === dia) return;
+    dia = diaLocal(new Date());
+    const antes = lista.map(p => p.archivo).join();
+    const nueva = await programaDelDia(new Date());
+    if (nueva.map(p => p.archivo).join() === antes) return;
+    const sonaba = !!fuente;
+    parar();
+    lista = nueva;
+    indice = 0;
+    programa = Promise.resolve();
+    if (sonaba && visible()) sonar(); else rotular();
+  }
+  setInterval(cambiarDeDia, 60e3);
 
   // Fuera del Inicio o con la pestaña oculta, silencio
   const revisar = () => {
