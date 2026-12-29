@@ -41,7 +41,7 @@ test('solo el día local del acontecimiento, en varias zonas', () => {
 
 test('se pueden pedir más días desde la configuración', () => {
   assert.equal(estacionDeHoy(eventos, new Date('2027-03-22T12:00:00'), 3), 'primavera');
-  assert.equal(cfg.dias, 1);
+  assert.ok(Number.isInteger(cfg.dias) && cfg.dias >= 1, 'dias en musica.json: un entero desde 1');
 });
 
 test('caché: una consulta por año, y sin red sirve lo guardado', async () => {
@@ -90,7 +90,8 @@ test('programa del día: estación ese día, lo habitual antes y después; archi
   for (const e of eventos) {
     const d = diaLocal(new Date(e.instante));
     assert.deepEqual((await programa(d)).map(p => p.archivo), [1, 2, 3].map(i => `vivaldi-${e.estacion}-${i}`));
-    for (const delta of [-1, 1]) {
+    // el día anterior y el siguiente al último que dura, según musica.json
+    for (const delta of [-1, cfg.dias]) {
       const otro = new Date(d + 'T12:00:00'); otro.setDate(otro.getDate() + delta);
       assert.ok(!(await programa(diaLocal(otro))).some(p => p.archivo.startsWith('vivaldi')));
     }

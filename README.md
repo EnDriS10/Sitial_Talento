@@ -258,7 +258,7 @@ Suena suave en el Inicio a partir del primer toque (los navegadores no dejan emp
 
 #### Días de cambio de estación
 
-El día de cada equinoccio y solsticio (hora local de quien visita) suena una selección especial. Los instantes vienen del [US Naval Observatory](https://aa.usno.navy.mil/data/api) a través de `/api/estaciones` (sin claves) y se guardan en el navegador: una consulta por año. Si no se puede consultar y no hay copia, suena la música de siempre.
+Desde el día de cada equinoccio y solsticio (hora local de quien visita), y durante los días que marque `dias`, suena una selección especial. Los instantes vienen del [US Naval Observatory](https://aa.usno.navy.mil/data/api) a través de `/api/estaciones` (sin claves) y se guardan en el navegador: una consulta por año. Si no se puede consultar y no hay copia, suena la música de siempre.
 
 Cada visitante recibe una pista por sorteo y la conserva 3 horas, aunque recargue. Vivaldi tiene la mitad de las probabilidades.
 
