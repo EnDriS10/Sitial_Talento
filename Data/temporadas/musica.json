@@ -1,6 +1,6 @@
 {
  "_ayuda": "Música de los cuatro días astronómicos. La primera de cada estación es la principal. 'peso' = probabilidad relativa; 'archivos' = MP3 de Assets/audio sin extensión; 'habitual' = una pista de la música de siempre.",
- "dias": 1,
+ "dias": 3,
  "horas": 3,
  "estaciones": {
   "primavera": [
