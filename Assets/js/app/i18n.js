@@ -42,6 +42,8 @@ const _i18n = {
         'equipo.ver':               'Ver equipo →',
         // CNQ
         'nav.cnq':                  'Olimpiada Cubana de Química',
+        'nav.preseleccion':         'Preselección Nacional',
+        'home.t.preseleccion':      'Orientaciones, exámenes y resultados',
         'cnq.title':                'Olimpiada Cubana de Química',
         'cnq.sub':                  'Concurso Nacional de Química · Cuba — décimo, onceno y duodécimo grado',
         'cnq.note':                 '¹ Resultados de las últimas ediciones del Concurso Nacional de Química (CNQ) disponibles a partir de 2017.',
@@ -312,6 +314,8 @@ const _i18n = {
         'equipo.ver':               'View team →',
         // CNQ
         'nav.cnq':                  'Cuban Chemistry Olympiad',
+        'nav.preseleccion':         'National Pre-selection',
+        'home.t.preseleccion':      'Guidelines, exams and results',
         'cnq.title':                'Cuban Chemistry Olympiad',
         'cnq.sub':                  'National Chemistry Contest · Cuba — 10th, 11th and 12th grade',
         'cnq.note':                 '¹ Results from the most recent editions of the Cuban National Chemistry Contest (CNQ) available from 2017 onward.',

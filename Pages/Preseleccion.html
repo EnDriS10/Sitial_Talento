@@ -1,0 +1,107 @@
+<!DOCTYPE html> 
+<html lang="es">
+<head>
+    <script>
+/* GitHub Pages es solo un espejo estático: no tiene /api (chatbot, tutor, vistas previas al compartir).
+   La app oficial —la que se instala como PWA— vive en Vercel, así que desde aquí se redirige allí.
+   Escape para probar el espejo: abrir cualquier página con ?mirror=1 (vale para esa pestaña). */
+(function(){if(!/\.github\.io$/i.test(location.hostname))return;
+try{if(/[?&]mirror=1(&|$)/.test(location.search))sessionStorage.setItem('sitial-mirror','1');if(sessionStorage.getItem('sitial-mirror'))return}catch(e){}
+var q=location.search.replace(/^\?/,'');
+location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/^\/Sitial_Talento(?=\/|$)/i,'')||'/')+'?'+(q?q+'&':'')+'utm_source=ghpages'+location.hash);})();
+</script>
+<!-- Fija la "carpeta real" del sitio ANTES de que cualquier otra cosa
+         (incluido el truco de rafgraph justo abajo) toque el history de la
+         URL. Sin esto, en cuanto la URL visible pasa a algo como
+         /Historial_Eventos/IChO (sin barra final), el navegador empieza a
+         resolver TODAS las rutas relativas de la página (fetch('Data/...'),
+         <img src="Assets/...">, location.href='media.html', etc.) contra la
+         carpeta equivocada — que es exactamente lo que causaba que la Data
+         no cargara y que Media/Noticias/Banco de Problemas no abrieran. -->
+    <base id="app-base-href" href="/">
+    <script>
+        (function () {
+            // Fuera de GitHub Pages (Vercel, dominio propio) el sitio vive SIEMPRE en
+            // la raíz "/": así no importa si la URL visible es una ruta bonita
+            // (/Historial_Eventos/IChO, /Historial_Medallas/cuadrito=…) o la
+            // respuesta viene del middleware; las rutas relativas (Data/…,
+            // Assets/…) siempre resuelven bien. En GitHub Pages de proyecto se
+            // conserva la carpeta del repositorio.
+            var p;
+            if (/\.github\.io$/.test(location.hostname)) {
+                p = location.pathname.replace(/index\.html$/, '');
+                if (!p.endsWith('/')) p += '/';
+            } else {
+                p = '/';
+            }
+            document.getElementById('app-base-href').href = location.origin + p;
+        })();
+    </script>
+        <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#04122b">
+    <link rel="apple-touch-icon" href="Assets/icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="Assets/icons/icon-192.png">
+    <title>Preselección Nacional — Sitial de Talentos Cubanos</title>
+    <meta name="description" content="Orientaciones, materiales, exámenes y resultados de la Preselección Nacional de Química de Cuba.">
+    <!-- Sección oculta por ahora: que no la indexen los buscadores (quitar al publicarla) -->
+    <meta name="robots" content="noindex">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="Assets/css/app.css">
+<link rel="stylesheet" href="Assets/css/typography.css">
+<link rel="stylesheet" href="Assets/css/modern-ui.css">
+<link rel="stylesheet" href="Assets/css/preseleccion.css">
+<script>
+  window._lang = (function () { try { var g = localStorage.getItem('lang'); if (g) return g === 'en' ? 'en' : 'es'; } catch (e) {} return /^en/i.test(navigator.language || 'es') ? 'en' : 'es'; })();
+  (function () { try { var t = localStorage.getItem('theme'); if (t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {} })();
+  function toggleTheme() {
+    var n = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', n);
+    try { localStorage.setItem('theme', n); } catch (e) {}
+  }
+  function toggleLang() {
+    window._lang = window._lang === 'es' ? 'en' : 'es';
+    document.documentElement.lang = window._lang;
+    try { localStorage.setItem('lang', window._lang); } catch (e) {}
+  }
+</script>
+</head>
+<body>
+
+<script src="Assets/js/comun/marco.js" data-parte="cabecera" data-variante="sencilla"></script>
+<script src="Assets/js/comun/menu.js" data-pagina="preseleccion" data-icono="🎯" data-titulo="Preselección Nacional" data-titulo-id="pr-barra-titulo"></script>
+
+<main class="contenedor">
+  <div id="pr-pagina">
+    <div id="pr-publico">
+      <p class="pr-aviso-demo" id="pr-demo" hidden></p>
+      <div class="pr-top">
+        <div>
+          <h2 class="titulo-seccion" id="pr-titulo">🎯 Preselección Nacional</h2>
+          <p class="section-sub" id="pr-sub">Orientaciones, materiales, exámenes y resultados</p>
+        </div>
+        <select id="pr-anio" aria-label="Año" hidden></select>
+      </div>
+      <div id="pr-contenido" aria-live="polite"></div>
+      <div class="pr-pie"><button type="button" class="pr-btn enlace" id="pr-mod">🔑 Moderador</button></div>
+    </div>
+    <div id="pr-panel" hidden></div>
+  </div>
+</main>
+
+<script src="Assets/js/comun/marco.js" data-parte="pie"></script>
+<script src="Assets/js/funciones/visor-pdf.js"></script>
+<script type="module" src="Assets/js/preseleccion/vista.js"></script>
+<script src="Assets/js/comun/pwa.js" defer></script>
+<script src="Assets/js/comun/a11y.js" defer></script>
+<script src="Assets/js/comun/cabecera.js" defer></script>
+<script type="module" src="Assets/js/comun/modern-ui.js"></script>
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

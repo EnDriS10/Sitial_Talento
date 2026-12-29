@@ -34,6 +34,11 @@
         return (navigator.language || 'es').toLowerCase().indexOf('en') === 0 ? 'en' : 'es';
     }
 
+    // ── INTERRUPTOR de la Preselección Nacional ──
+    // false: oculta en el menú y en el Inicio (la página /Preseleccion sigue funcionando
+    // para quien tenga el enlace). Para publicarla: pon true (ver README).
+    var VER_PRESELECCION = false;
+
     // Las secciones, en el mismo orden en todas las páginas. «ruta» es lo que se abre desde fuera del inicio.
     var ITEMS = [
         { id: 'inicio',   ico: '🏠', es: 'Inicio',                      en: 'Home',                     ruta: '' },
@@ -46,7 +51,14 @@
         { id: 'media',    ico: '📸', es: 'Media',                       en: 'Media',                    ruta: 'media', pagina: 'media.html' },
         { id: 'contacto', ico: '📌', es: 'Enlaces y Contacto',          en: 'Links & Contact',          ruta: 'Contacto' }
     ];
-    var ACTUAL = enInicio ? seccion : (pagina === 'banco' || pagina === 'media' || pagina === 'noticias') ? pagina : '';
+    if (VER_PRESELECCION) {
+        ITEMS.splice(4, 0, { id: 'preseleccion', ico: '🎯', es: 'Preselección Nacional', en: 'National Pre-selection', ruta: 'Preseleccion', pagina: 'Preseleccion' });
+        document.addEventListener('DOMContentLoaded', function () {
+            var t = document.getElementById('hm-prese');
+            if (t) t.hidden = false;
+        });
+    }
+    var ACTUAL = enInicio ? seccion : (pagina === 'banco' || pagina === 'media' || pagina === 'noticias' || pagina === 'preseleccion') ? pagina : '';
 
     var CSS = `
 #topbar-hamburger, #menu-panel { --navy:#04122b; --navy-mid:#0b2150; --gold-light:#f0c84a; }

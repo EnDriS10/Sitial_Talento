@@ -11,6 +11,7 @@ import chat from '../api/chat.js';
 import tutor from '../api/tutor.js';
 import stats from '../api/stats.js';
 import estaciones from '../api/estaciones.js';
+import preseleccion from '../api/preseleccion.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT || 3000);
@@ -24,6 +25,7 @@ http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   if (url.pathname === '/api/stats') return stats(req, res);
   if (url.pathname === '/api/estaciones') return estaciones(req, res);
+  if (url.pathname === '/api/preseleccion') return preseleccion(req, res);
   if (url.pathname === '/api/chat' || url.pathname === '/api/tutor') {
     if (req.method === 'POST') {
       const partes = []; for await (const c of req) partes.push(c);

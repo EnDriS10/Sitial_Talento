@@ -25,7 +25,7 @@
    Para forzar que todos los usuarios renueven la caché de la "carcasa"
    tras un cambio grande, sube VERSION.
    ══════════════════════════════════════════════════════════════ */
-const VERSION   = 'v39';
+const VERSION   = 'v40';
 const SHELL     = 'sitial-shell-' + VERSION;
 // Datos e imágenes conservan nombre fijo: subir VERSION no obliga a volver a descargarlos.
 const DATA      = 'sitial-data-v33';
@@ -62,7 +62,7 @@ function conexionLimitada() {
   return !!c && (c.saveData || /(^|-)(2g|3g)$/.test(c.effectiveType || ''));
 }
 
-const SECCIONES = ['Historial_Eventos', 'Historial_Medallas', 'Olimpiada_Cubana', 'Honor_Merece', 'Contacto'];   // Pages/<nombre>.html
+const SECCIONES = ['Historial_Eventos', 'Historial_Medallas', 'Olimpiada_Cubana', 'Honor_Merece', 'Contacto', 'Preseleccion'];   // Pages/<nombre>.html
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
