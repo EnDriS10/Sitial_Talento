@@ -5,6 +5,7 @@
   "dependencies": {
     "@vercel/blob": "^3.0.1",
     "@vercel/og": "^0.6.3",
+    "aws4fetch": "^1.0.20",
     "nodemailer": "^11.4.1"
   },
   "scripts": {

@@ -383,6 +383,35 @@ export function almacenCarpeta(fs, path, raiz) {
   };
 }
 
+// Almacén compatible con S3 (Backblaze B2, Cloudflare R2…) con un depósito PRIVADO.
+// Solo para archivos: no hace control de versiones (etag).
+export function almacenS3({ firmar, base }) {
+  async function pedir(k, opciones) {
+    const r = await firmar(`${base}/${k}`, opciones);
+    if (!r.ok && r.status !== 404) throw new Error('Almacén de archivos: error ' + r.status);
+    return r;
+  }
+  return {
+    async leer(k) {
+      const r = await pedir(k);
+      return r.status === 404 ? null : { datos: Buffer.from(await r.arrayBuffer()), etag: null };
+    },
+    async escribir(k, datos, { tipo }) { await pedir(k, { method: 'PUT', headers: { 'Content-Type': tipo }, body: datos }); },
+    async borrar(k) { await pedir(k, { method: 'DELETE' }); },
+  };
+}
+
+// Los PDF van al almacén grande; el resto (notas, avisos…) se queda en el principal.
+// Los PDF subidos antes del cambio se siguen leyendo del principal.
+export function almacenMixto(principal, archivos) {
+  const de = (k) => (/^prese\/(pdf|partes)\//.test(k) ? archivos : principal);
+  return {
+    async leer(k, op) { return (await de(k).leer(k, op)) || (de(k) === archivos ? principal.leer(k, op) : null); },
+    escribir: (k, datos, op) => de(k).escribir(k, datos, op),
+    borrar: (k) => de(k).borrar(k),
+  };
+}
+
 // Vercel Blob PRIVADO: nada se puede abrir con un enlace, todo pasa por la función
 export function almacenBlob(blob) {
   return {

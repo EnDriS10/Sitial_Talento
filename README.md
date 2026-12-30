@@ -324,6 +324,20 @@ Los archivos (hasta 25 MB) y los avisos también tienen su interruptor público 
 
 3. *Redeploy*.
 
+#### Más espacio para los PDF (opcional)
+Blob gratis da 1 GB. Con estas variables los PDF van a un almacén compatible con S3 (las notas siguen en Blob):
+
+| Variable | Backblaze B2 (10 GB gratis, sin tarjeta) |
+|---|---|
+| `PRESE_S3_URL` | El *Endpoint* del bucket, p. ej. `https://s3.eu-central-003.backblazeb2.com` |
+| `PRESE_S3_BUCKET` | Nombre del bucket (créalo **Private**) |
+| `PRESE_S3_ID` | *keyID* de una *Application Key* limitada a ese bucket, con lectura y escritura |
+| `PRESE_S3_CLAVE` | Su *applicationKey* (solo se muestra una vez) |
+
+En Backblaze, en el bucket → *Lifecycle Settings*, elige **Keep only the last version**; si no, los trozos temporales de cada subida siguen ocupando espacio.
+
+Cloudflare R2 funciona con las mismas variables. Después, *Redeploy*. Los PDF subidos antes se siguen viendo.
+
 `PRESE_CODIGO` (versión anterior) ya no se usa: se puede borrar.
 
 ### Cómo está hecho

@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { RAIZ, leer } from './helpers.mjs';
 import { notaFila, rankingSelectiva, rankingGeneral } from '../Assets/js/preseleccion/promedios.js';
 import { validarHoja, leerLibro, crearPlantilla } from '../Assets/js/preseleccion/excel.js';
-import { crearServicio, almacenMemoria, sanear, vacio, listaCorreos } from '../api/_lib/preseleccion.js';
+import { crearServicio, almacenMemoria, sanear, vacio, listaCorreos, almacenS3, almacenMixto } from '../api/_lib/preseleccion.js';
 import { servidorDe } from '../api/_lib/preseleccion-entorno.js';
 
 const Q = [{ max: 20 }, { max: 30 }];
@@ -155,6 +155,23 @@ test('el servidor rechaza notas fuera de rango, nombres repetidos y archivos que
   await s.subirParte(token, 'c'.repeat(32), 0, Buffer.from('<html>'));
   await assert.rejects(s.subirFin(token, { subida: 'c'.repeat(32), partes: 1 }), /no es un PDF/);
   assert.deepEqual(listaCorreos(' Uno@Ejemplo.com; dos@ejemplo.com,basura '), CORREOS);
+});
+
+test('con un almacén S3 los PDF van allí y lo demás no; lo antiguo se sigue leyendo', async () => {
+  const s3 = new Map();
+  const archivos = almacenS3({ base: 'https://ejemplo/deposito', firmar: async (url, o = {}) => {
+    if (o.method === 'PUT') { s3.set(url, o.body); return new Response(''); }
+    if (o.method === 'DELETE') { s3.delete(url); return new Response(null, { status: 204 }); }
+    return s3.has(url) ? new Response(s3.get(url)) : new Response('', { status: 404 });
+  } });
+  const principal = almacenMemoria(), mixto = almacenMixto(principal, archivos);
+  await mixto.escribir('prese/pdf/x.pdf', PDF, { etag: null, tipo: 'application/pdf' });
+  await mixto.escribir('prese/v2/indice.json', Buffer.from('{}'), { etag: null });
+  await principal.escribir('prese/pdf/viejo.pdf', PDF, { etag: null });
+  assert.deepEqual(principal.claves().sort(), ['prese/pdf/viejo.pdf', 'prese/v2/indice.json']);
+  assert.deepEqual([...s3.keys()], ['https://ejemplo/deposito/prese/pdf/x.pdf']);
+  assert.deepEqual((await mixto.leer('prese/pdf/x.pdf')).datos, PDF);
+  assert.deepEqual((await mixto.leer('prese/pdf/viejo.pdf')).datos, PDF);
 });
 
 test('el servidor de correo sale de la cuenta que envía', () => {

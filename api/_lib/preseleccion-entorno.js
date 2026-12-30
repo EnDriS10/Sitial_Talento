@@ -1,13 +1,29 @@
 // Une el servicio de la Preselección con Vercel: almacén, correo (Yahoo o Gmail) y variables.
-import { crearServicio, almacenBlob, almacenCarpeta, listaCorreos } from './preseleccion.js';
+import { crearServicio, almacenBlob, almacenCarpeta, almacenS3, almacenMixto, listaCorreos } from './preseleccion.js';
+
+// Opcional: almacén compatible con S3 para los PDF (más espacio que Blob)
+async function almacenDePdf() {
+  const env = process.env;
+  const url = (env.PRESE_S3_URL || '').trim().replace(/\/+$/, ''), deposito = (env.PRESE_S3_BUCKET || '').trim();
+  if (!url || !deposito || !env.PRESE_S3_ID || !env.PRESE_S3_CLAVE) return null;
+  const base = `${/^https:\/\//.test(url) ? url : 'https://' + url}/${deposito}`;
+  const { AwsClient } = await import('aws4fetch');
+  const cliente = new AwsClient({
+    accessKeyId: env.PRESE_S3_ID.trim(), secretAccessKey: env.PRESE_S3_CLAVE.trim(), service: 's3',
+    region: (/s3[.-]([a-z0-9-]+)\.backblazeb2\.com/.exec(base) || [])[1] || 'auto',
+  });
+  return almacenS3({ base, firmar: (u, o) => cliente.fetch(u, o) });
+}
 
 async function crearAlmacen() {
   if (process.env.PRESE_DIR && !process.env.VERCEL) {
     const [fs, path] = await Promise.all([import('node:fs/promises'), import('node:path')]);
     return almacenCarpeta(fs, path.default, process.env.PRESE_DIR);
   }
-  if (process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN) return almacenBlob(await import('@vercel/blob'));
-  return null;
+  if (!process.env.BLOB_STORE_ID && !process.env.BLOB_READ_WRITE_TOKEN) return null;
+  const blob = almacenBlob(await import('@vercel/blob'));
+  const pdf = await almacenDePdf();
+  return pdf ? almacenMixto(blob, pdf) : blob;
 }
 
 // Servidor de salida según la cuenta que envía (Yahoo o Gmail)
