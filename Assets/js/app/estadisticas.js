@@ -1,7 +1,8 @@
 /* Tarjetas de visitas del Inicio: «Cinética de visitas», «Países que visitan el Sitial»
    y «Reto en ebullición». Los datos vienen de /api/stats (que ya aplica los umbrales);
-   se piden solo cuando la persona se acerca a esa parte de la página (ahorra datos).
-   Sin conexión, sin configurar o sin visitas suficientes: no aparece nada.
+   se piden a la vez que la página (index.html las adelanta) y se guarda la última
+   copia para pintarlas al instante en la siguiente visita.
+   Sin configurar o sin ningún dato: no aparece nada.
    Para ocultarlas a mano: Data/estadisticas.json (vienen activadas). */
 (function () {
     'use strict';
@@ -95,26 +96,33 @@
         }).catch(function () { return null; });
     }
 
+    var COPIA = 'sitial-visitas';
+    function guardar() {
+        try { localStorage.setItem(COPIA, JSON.stringify({ d: datos, p: problema, a: ajustes })); } catch (e) {}
+    }
+    function json(promesa) { return promesa.then(function (r) { if (!r.ok) throw new Error(); return r.json(); }); }
+
     function cargar() {
-        // Primero el interruptor: si está apagado no se piden las visitas
-        fetch('Data/estadisticas.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (c) {
-            ajustes = c || {};
-            if (ajustes.mostrar !== false) return pedir();
+        var interruptor = json(fetch('Data/estadisticas.json')).catch(function () { return {}; });
+        var visitas = window._visitas || json(fetch('api/stats')).catch(function () { return null; });
+        Promise.all([interruptor, visitas]).then(function (r) {
+            ajustes = r[0] || {};
+            if (ajustes.mostrar === false) { caja.hidden = true; datos = null; try { localStorage.removeItem(COPIA); } catch (e) {} return; }
+            var d = r[1];
+            if (!d || String(d.estado).indexOf('error') === 0 || d.estado === 'sin-configurar') return;   // se queda la copia
+            datos = d;
+            if (!d.reto || (problema && problema.id !== d.reto.id)) problema = null;
+            pintar(); guardar();
+            if (d.reto && !problema) buscarProblema(d.reto.id).then(function (x) { problema = x && { id: x.id, titulo: x.titulo }; pintar(); guardar(); });
         });
     }
 
-    function pedir() {
-        return fetch('api/stats').then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (d) {
-            datos = d;
-            pintar();
-            if (d.reto) return buscarProblema(d.reto.id).then(function (x) { problema = x; pintar(); });
-        }).catch(function () {});
-    }
+    // Lo último que se vio, al instante
+    try {
+        var copia = JSON.parse(localStorage.getItem(COPIA));
+        if (copia && copia.d) { datos = copia.d; problema = copia.p; ajustes = copia.a || {}; pintar(); }
+    } catch (e) {}
 
     window.addEventListener('sitial:idioma', pintar);
-    if (!('IntersectionObserver' in window)) return cargar();
-    var ojo = new IntersectionObserver(function (e) {
-        if (e.some(function (x) { return x.isIntersecting; })) { ojo.disconnect(); cargar(); }
-    }, { rootMargin: '300px' });
-    ojo.observe(zona);
+    cargar();
 })();

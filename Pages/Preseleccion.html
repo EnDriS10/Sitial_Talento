@@ -44,9 +44,7 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
     <link rel="apple-touch-icon" href="Assets/icons/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="192x192" href="Assets/icons/icon-192.png">
     <title>Preselección Nacional — Sitial de Talentos Cubanos</title>
-    <meta name="description" content="Orientaciones, materiales, exámenes y resultados de la Preselección Nacional de Química de Cuba.">
-    <!-- Sección oculta por ahora: que no la indexen los buscadores (quitar al publicarla) -->
-    <meta name="robots" content="noindex">
+    <meta name="description" content="Selectivas, ranking, exámenes y materiales de la Preselección Nacional de Química de Cuba.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
@@ -78,15 +76,17 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
   <div id="pr-pagina">
     <div id="pr-publico">
       <p class="pr-aviso-demo" id="pr-demo" hidden></p>
-      <div class="pr-top">
-        <div>
-          <h2 class="titulo-seccion" id="pr-titulo">🎯 Preselección Nacional</h2>
-          <p class="section-sub" id="pr-sub">Orientaciones, materiales, exámenes y resultados</p>
+      <div class="pr-hero">
+        <div class="pr-hero-top">
+          <div>
+            <h2 id="pr-titulo">Preselección Nacional</h2>
+            <p id="pr-sub">Selectivas, ranking, exámenes y materiales</p>
+          </div>
+          <button type="button" id="pr-mod">🔐 Moderadores</button>
         </div>
-        <select id="pr-anio" aria-label="Año" hidden></select>
+        <div id="pr-anios" role="group" aria-label="Año" hidden></div>
       </div>
       <div id="pr-contenido" aria-live="polite"></div>
-      <div class="pr-pie"><button type="button" class="pr-btn enlace" id="pr-mod">🔑 Moderador</button></div>
     </div>
     <div id="pr-panel" hidden></div>
   </div>

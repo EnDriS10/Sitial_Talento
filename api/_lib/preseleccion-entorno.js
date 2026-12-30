@@ -1,0 +1,34 @@
+// Une el servicio de la Preselección con Vercel: almacén, correo (Gmail) y variables.
+import { crearServicio, almacenBlob, almacenCarpeta, listaCorreos } from './preseleccion.js';
+
+async function crearAlmacen() {
+  if (process.env.PRESE_DIR && !process.env.VERCEL) {
+    const [fs, path] = await Promise.all([import('node:fs/promises'), import('node:path')]);
+    return almacenCarpeta(fs, path.default, process.env.PRESE_DIR);
+  }
+  if (process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN) return almacenBlob(await import('@vercel/blob'));
+  return null;
+}
+
+async function crearEnvio() {
+  const usuario = process.env.PRESE_GMAIL, clave = (process.env.PRESE_GMAIL_CLAVE || '').replace(/\s/g, '');
+  if (usuario && clave) {
+    const { default: nodemailer } = await import('nodemailer');
+    const t = nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user: usuario, pass: clave } });
+    return (para, asunto, texto) => t.sendMail({ from: `"Sitial de Talentos Cubanos" <${usuario}>`, to: para, subject: asunto, text: texto });
+  }
+  // En tu ordenador, sin Gmail, el correo se ve en la consola
+  if (process.env.PRESE_DIR && !process.env.VERCEL) return async (para, asunto, texto) => console.log(`\n── correo para ${para}: ${asunto}\n${texto}\n──`);
+  return null;
+}
+
+let servicio = null;
+export async function obtener() {
+  if (!servicio) {
+    servicio = crearServicio({
+      almacen: await crearAlmacen(), secreto: process.env.PRESE_SECRET, correos: listaCorreos(process.env.PRESE_CORREOS),
+      enviar: await crearEnvio(), web: process.env.PRESE_URL || undefined,
+    });
+  }
+  return servicio;
+}

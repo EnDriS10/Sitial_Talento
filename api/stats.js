@@ -84,10 +84,10 @@ export default async function handler(req, res) {
     if (fallos.length === respuestas.length) throw fallos[0].reason;
     const [total, dias, paises, rutas] = respuestas.map((r) => r.value);
     const min = {
-      visitas: num(env.STATS_MIN_VISITAS, 50),
-      visitasPaises: num(env.STATS_MIN_VISITAS_PAISES, 3),
+      visitas: num(env.STATS_MIN_VISITAS, 1),
+      visitasPaises: num(env.STATS_MIN_VISITAS_PAISES, 1),
       paises: num(env.STATS_MIN_PAISES, 1),
-      reto: num(env.STATS_MIN_RETO, 10),
+      reto: num(env.STATS_MIN_RETO, 1),
     };
     // Con algún fallo se guarda menos tiempo, para volver a intentarlo pronto
     return responder(res, { estado: fallos.length ? 'parcial' : 'ok', ...resumir({ total, dias, paises, rutas }, min) }, fallos.length ? 300 : 3600);

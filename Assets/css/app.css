@@ -1387,7 +1387,8 @@
         .hm-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
         .hm-tile { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 18px 18px 16px; background: var(--card-bg);
             border: 1px solid var(--border); border-radius: 16px; transition: border-color .18s, transform .18s, box-shadow .18s; }
-        .hm-tile[hidden] { display: none; }
+        /* En pantallas anchas la Olimpiada Cubana y la Preselección van una al lado de la otra */
+        @media (min-width: 561px) { .hm-res { grid-template-columns: 1fr 1fr; } .hm-res .hm-tile-wide { grid-column: auto; } }
         .hm-tile:hover { border-color: var(--navy-light); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(4,18,43,.08); }
         .hm-ti { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; margin-bottom: 8px; font-size: 19px; background: var(--bg); border-radius: 11px; }
         .hm-tt { font-size: 15.5px; font-weight: 700; letter-spacing: -.015em; color: var(--navy-text); text-decoration: none; }

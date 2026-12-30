@@ -1,5 +1,5 @@
 // Comunicación con /api/preseleccion, textos y datos de EJEMPLO (inventados).
-import { tablaEtapa } from './promedios.js';
+import { rankingSelectiva, rankingGeneral } from './promedios.js';
 
 export const idioma = () => (window._lang === 'en' ? 'en' : 'es');
 export const tx = (es, en) => (idioma() === 'en' ? en : es);
@@ -9,11 +9,11 @@ export class ErrorApi extends Error {
   constructor(msg, estado) { super(msg); this.estado = estado; }
 }
 
-export async function api(accion, { params = {}, body, pdf } = {}) {
+export async function api(accion, { params = {}, body, bytes } = {}) {
   const q = new URLSearchParams({ a: accion, ...params });
   const op = { cache: 'no-store' };
   if (body !== undefined) Object.assign(op, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  if (pdf) Object.assign(op, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: pdf });
+  if (bytes) Object.assign(op, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: bytes });
   let r, j;
   try {
     r = await fetch('/api/preseleccion?' + q, op);
@@ -25,31 +25,43 @@ export async function api(accion, { params = {}, body, pdf } = {}) {
   return j;
 }
 
+// Sube un PDF en trozos de 1 MB; cada trozo se reintenta si la conexión falla
+export async function subirPdf(archivo, avance) {
+  const TROZO = 1024 * 1024;
+  if (archivo.size > 25 * TROZO) throw new Error('El PDF pasa de 25 MB. Comprímelo antes de subirlo.');
+  const subida = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const partes = Math.max(1, Math.ceil(archivo.size / TROZO));
+  for (let i = 0; i < partes; i++) {
+    avance(Math.round(i / partes * 100));
+    for (let intento = 1; ; intento++) {
+      try { await api('parte', { params: { subida, i }, bytes: archivo.slice(i * TROZO, (i + 1) * TROZO) }); break; }
+      catch (e) {
+        if (intento >= 4 || e.estado === 401) throw e;
+        await new Promise((ok) => setTimeout(ok, intento * 1500));
+      }
+    }
+  }
+  return api('subir-fin', { body: { subida, partes } });
+}
+
 export const urlPdf = (anio, id, extra = {}) => '/api/preseleccion?' + new URLSearchParams({ a: 'pdf', anio, doc: id, ...extra });
 
 // ── Ejemplo (/Preseleccion?demo): nombres y notas completamente inventados ──
 export function demo() {
-  const d = {
-    etapas: [
-      { id: 'e1', nombre_es: 'Primera etapa', nombre_en: 'First round', fecha: '2027-02-15', hora: '09:00', estado: 'terminada', resultados: true },
-      { id: 'e2', nombre_es: 'Segunda etapa', nombre_en: 'Second round', fecha: '2027-04-05', hora: '09:00', estado: 'pendiente', resultados: false },
-    ],
-    evaluaciones: [{ id: 't1', etapa: 'e1', nombre: 'Teórico', nota_maxima: 100, peso: 3 }, { id: 't2', etapa: 'e1', nombre: 'Práctico', nota_maxima: 40, peso: 2 }],
-    participantes: [{ id: 'a' }, { id: 'b' }, { id: 'c' }],
-    notas: { 'a|t1': 82, 'a|t2': 33, 'b|t1': 90, 'b|t2': 'NP', 'c|t1': 71, 'c|t2': 36 },
-  };
-  const quien = { a: { codigo: 'P-1024', nombre: 'Estudiante Ejemplo', provincia: 'Provincia de ejemplo', grado: '12.º' }, b: { codigo: 'P-2048' }, c: { codigo: 'P-4096' } };
-  const filas = tablaEtapa(d, 'e1');
+  const participantes = [{ id: 'a', nombre: 'Estudiante Ejemplo Uno', provincia: 'Provincia A' }, { id: 'b', nombre: 'Estudiante Ejemplo Dos', provincia: 'Provincia B' }, { id: 'c', nombre: 'Estudiante Ejemplo Tres', provincia: 'Provincia C' }];
+  const preguntas = [{ max: 20 }, { max: 20 }, { max: 10 }];
+  const selectivas = [
+    { id: 's1', nombre: 'Selectiva 1', fecha: '2027-02-15', preguntas, puntos: { a: [18, 15, 9], b: [20, 12, 7], c: [11, 17, 8] } },
+    { id: 's2', nombre: 'Selectiva 2', fecha: '2027-03-15', preguntas, puntos: { a: [16, 19, 7], b: [17, 18, 9], c: [14, 13, 6] } },
+  ];
   return {
-    avisos: [{ fecha: '2027-01-10', texto_es: 'Esto es un aviso de ejemplo: aquí irán las orientaciones de la preselección.', texto_en: 'This is a sample notice: the selection guidelines will appear here.' }],
-    etapas: d.etapas,
-    documentos: [
-      { id: 'm', tipo: 'material', titulo: 'Material de ejemplo', etapa: 'e1', publicar: '', abreUtc: null, disponible: true, url: 'Assets/docs/home.pdf' },
-      { id: 'x', tipo: 'examen', titulo: 'Examen de ejemplo', etapa: 'e2', publicar: '2027-04-05T09:00', abreUtc: Date.UTC(2027, 3, 5, 13), disponible: false },
-    ],
-    profesores: [{ nombre: 'Profesora Ejemplo', tema: 'Química Orgánica', foto: '' }, { nombre: 'Profesor Ejemplo', tema: 'Fisicoquímica', foto: '' }],
-    participantes: [{ etapa: 'e1', personas: ['a', 'b', 'c'].map((k) => quien[k]) }],
-    resultados: [{ etapa: 'e1', evaluaciones: d.evaluaciones, filas: filas.map((f) => ({ ...quien[f.pid], notas: f.notas, promedio: f.promedio, posicion: f.posicion, provisional: f.provisional })) }],
+    minimo: 2,
+    selectivas: selectivas.map((s) => ({ ...s, filas: rankingSelectiva(s, participantes) })),
+    general: rankingGeneral(selectivas, participantes, 2),
+    materiales: [{ id: 'x', tipo: 'selectiva', titulo: 'Examen de ejemplo', url: 'Assets/docs/home.pdf' }],
+    avisos: [{ fecha: '2027-01-10', texto_es: 'Aviso de ejemplo: aquí irán las orientaciones.', texto_en: 'Sample notice: the guidelines will appear here.' }],
+    calendario: [{ fecha: '2027-02-15', actividad: 'Selectiva 1' }, { fecha: '2027-03-15', actividad: 'Selectiva 2' }],
+    profesores: [{ nombre: 'Profesora Ejemplo', tema: 'Química Orgánica', foto: '' }],
     acuerdo: null,
   };
 }

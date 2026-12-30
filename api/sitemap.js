@@ -64,6 +64,7 @@ export default async function handler(request) {
       add(`/Honor_Merece/${cat}/${encodeURIComponent(p.id)}`, 'monthly', '0.5');
     }
 
+    add('/Preseleccion', 'weekly', '0.7');
     add('/Contacto', 'yearly', '0.4');
 
     // Páginas independientes + un problema por id

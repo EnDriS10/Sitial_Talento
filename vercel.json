@@ -122,6 +122,7 @@
   ],
 
   "crons": [
-    { "path": "/api/check-links", "schedule": "0 9 * * *" }
+    { "path": "/api/check-links", "schedule": "0 9 * * *" },
+    { "path": "/api/preseleccion-correo", "schedule": "30 9 * * *" }
   ]
 }

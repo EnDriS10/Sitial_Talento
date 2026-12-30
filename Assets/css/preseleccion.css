@@ -1,50 +1,75 @@
 /* Preselección Nacional (usa los colores y el modo oscuro de app.css) */
-[hidden]{display:none!important}
-#pr-pagina{max-width:860px;margin:0 auto}
-.pr-top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
-.pr-top .section-sub{margin:0}
+#pr-pagina [hidden],#pr-pagina[hidden]{display:none!important}
+#pr-pagina{max-width:900px;margin:0 auto}
+
+/* Portada propia del apartado: azul del Sitial con filo dorado */
+.pr-hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--navy-mid),#04122b);border:1px solid rgba(240,200,74,.45);border-top:4px solid var(--gold);border-radius:18px;padding:20px;margin-bottom:20px;color:#fff}
+.pr-hero::after{content:'';position:absolute;right:-30px;bottom:-45px;width:150px;height:150px;background:currentColor;opacity:.05;clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);pointer-events:none}
+.pr-hero-top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:flex-start}
+.pr-hero h2{font-size:clamp(1.4rem,5vw,2rem);letter-spacing:-.02em;line-height:1.2}
+.pr-hero p{color:rgba(255,255,255,.65);font-size:14px;margin-top:4px}
+#pr-mod{background:rgba(240,200,74,.12);border:1px solid var(--gold);color:#f5d060;border-radius:999px;padding:9px 16px;font:700 13px var(--font-primary,'DM Sans',sans-serif);cursor:pointer;position:relative;z-index:1}
+#pr-mod:hover{background:rgba(240,200,74,.25)}
+#pr-anios{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.pr-anio{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:8px 18px;font:700 15px var(--font-primary,'DM Sans',sans-serif);cursor:pointer}
+.pr-anio.activo{background:var(--gold);border-color:var(--gold);color:#04122b}
+.pr-tarjeta-anio{display:flex;flex-direction:column;gap:4px;text-align:left;cursor:pointer;border-left:4px solid var(--gold)!important;font-family:inherit;color:var(--text)}
+.pr-tarjeta-anio b{font-size:34px;color:var(--navy-text);letter-spacing:-.02em}
+.pr-tarjeta-anio em{font-style:normal;font-weight:700;color:var(--navy-text);margin-top:6px}
+
 #pr-pagina select,#pr-pagina input,#pr-pagina textarea{font:500 14px var(--font-primary,'DM Sans',sans-serif);color:var(--text);background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:8px 10px;max-width:100%}
-.pr-sec{margin-bottom:30px}
 .pr-card{background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:10px}
-.pr-card time,.pr-card span,.pr-nota,.pr-card small{font-size:13px;color:var(--text-muted)}
-.pr-texto{white-space:pre-line;margin-top:4px;line-height:1.6;overflow-wrap:anywhere}
+.pr-suave{font-size:13px;color:var(--text-muted);margin-bottom:6px}
+.pr-texto{white-space:pre-line;line-height:1.6;overflow-wrap:anywhere}
 .pr-fila{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .pr-fila+.pr-fila{margin-top:8px}
-.pr-estado{border:1px solid var(--border);border-radius:999px;padding:3px 10px;white-space:nowrap}
-.pr-estado.pr-en_curso{border-color:var(--gold);color:var(--text)}
-.pr-botones{display:flex;gap:8px;flex-wrap:wrap}
-.pr-btn{display:inline-flex;align-items:center;border:1px solid var(--border);background:transparent;color:var(--navy-text);border-radius:999px;padding:8px 14px;font:600 13px var(--font-primary,'DM Sans',sans-serif);cursor:pointer;text-decoration:none}
+.pr-botones{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pr-btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);background:transparent;color:var(--navy-text);border-radius:999px;padding:8px 14px;font:600 13px var(--font-primary,'DM Sans',sans-serif);cursor:pointer;text-decoration:none}
 .pr-btn.primario{background:var(--navy-mid);border-color:var(--navy-mid);color:#fff}
-.pr-btn.enlace{border:0;padding:6px 0;text-decoration:underline}
+.pr-btn.enlace{border:0;padding:6px 4px;text-decoration:underline}
 .pr-btn:disabled{opacity:.5}
 .pr-visor{margin-top:12px}
-.pr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.pr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
 .pr-profe{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;margin:0}
 .pr-profe img,.pr-avatar{width:72px;height:72px;border-radius:50%;object-fit:cover}
-.pr-card .pr-avatar{display:flex;align-items:center;justify-content:center;font-size:30px;background:var(--bg)}
-.pr-chips{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:8px 0 0;padding:0}
-.pr-chips li{border:1px solid var(--border);border-radius:999px;padding:4px 10px;font-size:13px}
-.pr-tabla{overflow-x:auto;margin-top:8px}
+.pr-avatar{display:flex;align-items:center;justify-content:center;font-size:30px;background:var(--bg)}
+.pr-tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--border);margin-bottom:14px}
+.pr-tabs button{background:none;border:0;border-bottom:3px solid transparent;color:var(--text-muted);padding:10px;font:700 13px var(--font-primary,'DM Sans',sans-serif);cursor:pointer;white-space:nowrap}
+.pr-tabs button.activa{color:var(--navy-text);border-bottom-color:var(--gold)}
+.pr-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}
+.pr-chip{border:1px solid var(--border);background:var(--card-bg);color:var(--text);border-radius:999px;padding:8px 14px;font:600 13px var(--font-primary,'DM Sans',sans-serif);cursor:pointer;white-space:nowrap}
+.pr-chip.activo{background:var(--navy-mid);border-color:var(--navy-mid);color:#fff}
+.pr-tabla{overflow-x:auto;margin:6px 0}
 .pr-tabla table{width:100%;border-collapse:collapse;font-size:14px}
 .pr-tabla th,.pr-tabla td{padding:8px 6px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
-.pr-tabla th small{display:block;font-weight:400}
+.pr-tabla td small{display:block;font-size:11px;color:var(--text-muted);font-weight:400}
+.pr-tabla th small{font-weight:400;opacity:.7;margin-left:2px}
+.pr-tabla tbody td:nth-child(2){white-space:normal;min-width:130px}
+.pr-nota-final{font-weight:700;font-size:15px}
+.pr-podio td{background:rgba(201,162,39,.09)}
 /* app.css oculta en el móvil las columnas 2 y 6 de todas las tablas: aquí no */
 .pr-tabla th:nth-child(n),.pr-tabla td:nth-child(n){display:table-cell}
 .pr-vacio{text-align:center;color:var(--text-muted);padding:30px 10px}
 .pr-aviso-demo{border:1px dashed var(--gold);border-radius:12px;padding:10px 14px;margin-bottom:18px;font-size:14px}
-.pr-pie{text-align:right;margin-top:30px}
-#pr-mod{opacity:.7}
+
+/* Panel de moderación */
 .pr-barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
-.pr-barra>span{margin-right:auto;font-size:14px}
-.pr-tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--border);margin-bottom:14px}
-.pr-tabs button{background:none;border:0;border-bottom:3px solid transparent;color:var(--text-muted);padding:9px 10px;font:600 13px var(--font-primary,'DM Sans',sans-serif);cursor:pointer;white-space:nowrap}
-.pr-tabs button.activa{color:var(--navy-text);border-bottom-color:var(--gold)}
+.pr-barra>span{margin-right:auto;font-size:14px;overflow-wrap:anywhere}
+.pr-guardar{position:sticky;top:52px;z-index:5;background:var(--bg);padding:8px 0;margin:0}
 .pr-form{display:flex;flex-direction:column;gap:10px}
 .pr-form label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;min-width:0}
 .pr-form .pr-check{flex-direction:row;align-items:center;gap:8px}
 .pr-rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));align-items:end}
-.pr-rejilla .ancho,.pr-rejilla .pr-check{grid-column:1/-1}
-#pr-pagina .pr-celda{width:74px}
-#pr-pagina .pr-celda.mal{border-color:var(--cu-red)}
+.pr-rejilla .ancho{grid-column:1/-1}
+.pr-entrar{max-width:380px;margin:0 auto}
+.pr-rejilla-notas th,.pr-rejilla-notas td{padding:3px!important}
+.pr-rejilla-notas tbody td:nth-child(2){min-width:0}
+#pr-pagina .pr-celda{width:60px;padding:8px 6px;border-radius:6px;text-align:center}
+#pr-pagina .pr-nombre{width:190px;border-radius:6px}
+#pr-pagina .pr-prov{width:110px;border-radius:6px}
+#pr-pagina .pr-celda.mal{border:2px solid var(--cu-red)}
+.pr-maximos th{font-weight:400;text-transform:none}
+.pr-publicar{border-color:var(--gold)}
 .pr-msg{font-size:14px;margin:4px 0 10px;min-height:1em}
 .pr-msg.mal{color:var(--cu-red);font-weight:600}
+@media (max-width:560px){#pr-pagina .pr-nombre{width:132px}#pr-pagina .pr-prov{width:80px}#pr-pagina .pr-celda{width:48px}}

@@ -108,6 +108,10 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
     <meta name="twitter:description" content="Sitial de Talentos Cubanos: historial de medallas, competidores y resultados en las Olimpiadas de Química.">
     <meta name="twitter:image" content="https://sitialtalento.vercel.app/api/og">
     <link rel="canonical" href="https://sitialtalento.vercel.app/">
+    <script>
+      // Las estadísticas del final se piden ya, para que estén listas al llegar
+      window._visitas = window.fetch ? fetch('/api/stats').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }) : null;
+    </script>
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
@@ -172,7 +176,7 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
         <div class="hm-sep" aria-hidden="true"><i></i><svg viewBox="0 0 40 40" width="28" height="28" fill="none" stroke="currentColor" stroke-linejoin="round"><polygon points="20,3 35,11.5 35,28.5 20,37 5,28.5 5,11.5" stroke-width="2"/><circle cx="20" cy="20" r="8.5" stroke-width="1.6" stroke-dasharray="4 3" opacity=".6"/></svg><i></i></div>
         <section class="hm-grupo">
             <h2 class="hm-sr" data-i18n="home.g.results">Resultados y competidores</h2>
-            <div class="hm-tiles">
+            <div class="hm-tiles hm-res">
                 <div class="hm-tile">
                     <span class="hm-ti">🔍</span>
                     <a class="hm-tt" href="Historial_Eventos" data-go="sec:eventos" data-i18n="nav.eventos">Historial por Eventos</a>
@@ -194,11 +198,10 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
                         <a href="Olimpiada_Cubana/Equipos" data-go="cnq:equipos" data-i18n="home.s.equipos">Equipos</a>
                     </span>
                 </div>
-                <!-- Oculta: se activa con VER_PRESELECCION en Assets/js/comun/menu.js -->
-                <div class="hm-tile hm-tile-wide" id="hm-prese" hidden>
+                <div class="hm-tile hm-tile-wide" id="hm-prese">
                     <span class="hm-ti">🎯</span>
                     <a class="hm-tt" href="Preseleccion" data-i18n="nav.preseleccion">Preselección Nacional</a>
-                    <span class="hm-td" data-i18n="home.t.preseleccion">Orientaciones, exámenes y resultados</span>
+                    <span class="hm-td" data-i18n="home.t.preseleccion">Selectivas, ranking, exámenes y materiales</span>
                 </div>
             </div>
         </section>

@@ -70,7 +70,7 @@ El sitio se puede **instalar como aplicación** desde el navegador.
 │   ├── Olimpiada_Cubana.html · Honor_Merece.html · Contacto.html
 │   ├── media.html · noticias.html
 │   ├── equipo.html · persona.html
-│   ├── Preseleccion.html   (oculta por ahora)
+│   ├── Preseleccion.html
 │   └── Banco_Problemas.html · offline.html
 ├── Data/                   Contenido del sitio (lo que se edita)
 │   ├── olimpiadas/         medallas, profesores, fecha de la IChO
@@ -284,47 +284,53 @@ Se cambia en `Data/temporadas/musica.json` (pistas, `peso`, `horas` y `dias` que
 
 ---
 
-## 🎯 Preselección Nacional (oculta por ahora)
+## 🎯 Preselección Nacional
 
-Apartado para publicar, año por año (desde 2027), las orientaciones, el calendario, los materiales, los exámenes y los resultados de la preselección. Está **terminado pero oculto**: no aparece en el menú ni en el Inicio, no está en el mapa del sitio y los buscadores no lo indexan.
+`/Preseleccion` (tarjeta en el Inicio y entrada en el menú). Se elige un año y dentro hay:
 
-| Dirección | Qué es |
-|---|---|
-| `/Preseleccion` y `/Preseleccion/2027` | La página (funciona ya, para quien tenga el enlace) |
-| `/Preseleccion?demo` | Un año de ejemplo con nombres y notas inventados |
+- **Ranking** de cada selectiva (puntos por pregunta y nota sobre 100) y **resultado general**.
+- **Exámenes y materiales** en PDF: selectivas, libros, folletos y otros. Las pruebas se hacen presencialmente; aquí solo se cuelgan.
+- **Información:** avisos, calendario, profesores y acuerdo (cada bloque aparece si tiene algo).
 
-### Mostrarlo u ocultarlo
-En `Assets/js/comun/menu.js` cambia `var VER_PRESELECCION = false;` a `true`: aparece en el menú y en el Inicio a la vez. Al publicarlo, quita también `<meta name="robots" content="noindex">` de `Pages/Preseleccion.html`, añade `/Preseleccion` al sitemap, sube `VERSION` en `sw.js` y actualiza la prueba «la sección está oculta».
+`/Preseleccion?demo` enseña un año de ejemplo inventado.
 
-### Ponerlo en marcha (una sola vez, en Vercel)
-1. *Storage → Create → Blob*, acceso **Private**, y conéctalo al proyecto.
+### Moderadores
+No hay registro. Entran los correos de la variable `PRESE_CORREOS`, cada uno con **su contraseña**, que el servidor calcula y **envía por correo**. Cambia sola cada 1 de enero (hora de Cuba); la tarea diaria de Vercel la manda. Para añadir o quitar a alguien, se edita `PRESE_CORREOS` y se vuelve a desplegar.
+
+- Botón **🔐 Moderadores** arriba en la página, o `/Preseleccion?moderador`.
+- «No me ha llegado: enviármela» la reenvía (una vez cada 10 minutos, solo a correos autorizados).
+- Pestaña *Contraseña*: anula todas y envía nuevas (por si alguna se filtra).
+
+### Subir notas
+1. «+ Año» → pestaña *Notas* → «+ Nueva selectiva».
+2. Pon el máximo de cada pregunta y escribe los puntos. También se puede **pegar desde Excel** o **subir un .xlsx** (columnas `Nombre`, `Provincia` y una por pregunta, con una fila `Máximo`; el panel da la plantilla).
+3. «Guardar sin publicar» (solo lo ven los moderadores) o «Guardar y publicar».
+4. En la lista de selectivas, fija cuántas hacen falta para que salga el resultado general.
+
+**Cálculo:** nota = puntos / máximo × 100. Pregunta en blanco = 0; fila en blanco = no se presentó. General = media de las selectivas publicadas (la que falte cuenta 0). Empates: 1, 2, 2, 4.
+
+Los archivos (hasta 25 MB) y los avisos también tienen su interruptor público / solo moderadores. Calendario, profesores y acuerdo se ven al guardar. Se publican nombres, provincias y notas: los estudiantes (y sus familias) deben haber dado permiso.
+
+### Configuración en Vercel
+1. *Storage → Create → Blob*, acceso **Private**, conectado al proyecto.
 2. *Settings → Environment Variables*:
-   - `PRESE_SECRET`: una cadena larga al azar (32 caracteres o más). Firma las sesiones.
-   - `PRESE_CODIGO`: un código de instalación de 8 caracteres o más, difícil de adivinar.
+
+| Variable | Qué es |
+|---|---|
+| `PRESE_SECRET` | Cadena larga al azar (32 o más). De ella salen las contraseñas: si se cambia, cambian todas. |
+| `PRESE_CORREOS` | Correos de los moderadores, separados por comas. |
+| `PRESE_GMAIL` | Cuenta de Gmail que envía los correos. |
+| `PRESE_GMAIL_CLAVE` | «Contraseña de aplicación» de esa cuenta (necesita verificación en dos pasos): <https://myaccount.google.com/apppasswords>. |
+
 3. *Redeploy*.
-4. Abre `/Preseleccion` → «Moderador» y crea la **cuenta titular** con ese código.
-5. Borra `PRESE_CODIGO` y vuelve a desplegar. Si algún día se pierde la contraseña titular, se vuelve a añadir y se usa «Primera vez o contraseña titular perdida».
 
-Las claves no van nunca en el repositorio. No hace falta que los moderadores tengan cuenta en ningún otro servicio.
-
-### Uso
-- Hasta **3 moderadores**, cada uno con su cuenta. Solo la titular añade o quita a los demás (pestaña *Cuentas*).
-- Orden: «+ Año» → *Calendario* (etapas) → el resto → **Guardar borrador** → *Vista previa* → **Publicar**. Nada se ve antes de publicar.
-- Los resultados de una etapa solo se muestran si se marca «Mostrar resultados de esta etapa».
-- Un **examen** necesita hora de apertura (hora de Cuba). Antes de esa hora el servidor no lo entrega.
-- PDF de 4 MB como máximo.
-- **Excel:** la pestaña *Excel* descarga la plantilla (hojas `Participantes`, `Evaluaciones` y `Notas`). Con un solo error no se importa nada.
-- **Notas:** `promedio = Σ(peso × nota / nota_maxima × 100) / Σ(peso)`. `NP` (no se presentó) cuenta 0; `PEND` o sin nota no cuenta y la posición queda como provisional. Empates: 1, 2, 2, 4.
-- **Privacidad:** se publica un código por estudiante. El nombre, la provincia y el año escolar solo salen si se marca su permiso (y el de su familia si es menor). No se piden carné, teléfono ni dirección. Retirar un permiso y guardar el borrador oculta el nombre sin necesidad de publicar (puede tardar un minuto).
+`PRESE_CODIGO` (versión anterior) ya no se usa: se puede borrar.
 
 ### Cómo está hecho
-`Pages/Preseleccion.html`, `Assets/js/preseleccion/`, `Assets/css/preseleccion.css`, `api/preseleccion.js` + `api/_lib/preseleccion.js` y `tests/preseleccion.test.mjs`. Los datos y los PDF viven en el Blob privado, no en GitHub.
+`Pages/Preseleccion.html`, `Assets/js/preseleccion/`, `Assets/css/preseleccion.css`, `api/preseleccion.js`, `api/preseleccion-correo.js`, `api/_lib/preseleccion*.js` y `tests/preseleccion.test.mjs`. Los datos y los PDF viven en el Blob privado, no en GitHub; el plan gratuito tiene cuotas mensuales.
 
-- La hora de Cuba se calcula con la base de zonas horarias del servidor. Cuba mantiene el horario de verano hasta el 7 de noviembre de 2027: tras desplegar, comprueba con un examen de prueba que se abre a su hora.
-- El plan gratuito de Vercel Blob tiene cuotas mensuales; si se superan, el almacenamiento queda bloqueado un tiempo.
-- Para probarlo en tu ordenador, sin Vercel:
-  `PRESE_DIR=.prese PRESE_SECRET=una-cadena-larga-de-prueba PRESE_CODIGO=codigo-de-prueba npm run dev`
-  (no subas la carpeta `.prese`).
+Para probarlo en tu ordenador (los correos salen en la consola):
+`PRESE_DIR=.prese PRESE_SECRET=una-cadena-larga-de-prueba PRESE_CORREOS=prueba@ejemplo.com npm run dev` (no subas `.prese`).
 
 ---
 

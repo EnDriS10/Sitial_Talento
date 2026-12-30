@@ -111,6 +111,7 @@ for (const p of honor) {
 
 // Enlaces y Contacto
 add('/Contacto', dSPA, 'yearly', '0.4');
+add('/Preseleccion', dSPA, 'weekly', '0.7');
 
 // Páginas independientes
 add('/Banco_Problemas', dBanco, 'monthly', '0.8');

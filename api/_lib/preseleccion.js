@@ -1,18 +1,16 @@
 // ════════════════════════════════════════════════════════════════════
-// Preselección Nacional: cuentas, borradores, publicación y archivos.
+// Preselección Nacional: contraseñas anuales, datos, archivos y permisos.
 // TODOS los permisos se comprueban aquí; el navegador no decide nada.
-// El almacén se inyecta (Vercel Blob, carpeta local o memoria en los tests).
+// Almacén y correo se inyectan (Vercel Blob y Gmail, o memoria en los tests).
 // ════════════════════════════════════════════════════════════════════
 import crypto from 'node:crypto';
-import { promisify } from 'node:util';
-import { tablaEtapa, cubaAUtc, claveNota } from '../../Assets/js/preseleccion/promedios.js';
-import { ID_VALIDO } from '../../Assets/js/preseleccion/excel.js';
+import { rankingSelectiva, rankingGeneral } from '../../Assets/js/preseleccion/promedios.js';
 
-const scrypt = promisify(crypto.scrypt);
-export const MAX_MODERADORES = 3;
-export const MAX_PDF = 4 * 1024 * 1024;
+export const MAX_PDF = 25 * 1024 * 1024;
+export const MAX_PARTE = 2 * 1024 * 1024;
 export const HORAS_SESION = 12;
-const MAX_VERSIONES = 30;
+export const TIPOS = ['selectiva', 'libro', 'folleto', 'material'];
+const MAX_VERSIONES = 20;
 const CLAVE_PDF = /^prese\/pdf\/[a-f0-9]{32}\.pdf$/;
 
 export class Fallo extends Error {
@@ -28,133 +26,85 @@ const igual = (a, b) => {
   const h = (x) => crypto.createHash('sha256').update(String(x)).digest();
   return crypto.timingSafeEqual(h(a), h(b));
 };
+export const anioCuba = (t) => Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Havana', year: 'numeric' }).format(t));
+export const listaCorreos = (s) => [...new Set(String(s || '').split(/[,;\s]+/).map((c) => c.trim().toLowerCase()).filter((c) => /^[^@]+@[^@]+\.[^@]+$/.test(c)))];
 
 // ── Saneado de datos: solo entran los campos conocidos ──────────────
 const texto = (v, max = 200) => String(v ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, max);
 const fecha = (v) => (/^\d{4}-\d\d-\d\d$/.test(v) ? v : '');
+const idDe = (x) => (/^[\w-]{1,30}$/.test(x.id) ? String(x.id) : azar(5));
 const lista = (v, max, f) => {
   if (v !== undefined && !Array.isArray(v)) throw new Fallo(400, 'Formato de datos no válido.');
   if ((v || []).length > max) throw new Fallo(400, `Demasiadas filas (máximo ${max}).`);
-  return (v || []).map((x) => f(x || {}));
+  const r = (v || []).map((x) => f(x || {}));
+  if (new Set(r.map((x) => x.id)).size !== r.length) throw new Fallo(400, 'Hay identificadores repetidos.');
+  return r;
 };
-const idDe = (x) => (ID_VALIDO.test(x.id) ? String(x.id) : azar(4));
-function sinRepetidos(items, que) {
-  const vistos = new Set();
-  for (const i of items) {
-    if (vistos.has(i.id)) throw new Fallo(400, `Hay ${que} con el id «${i.id}» repetido.`);
-    vistos.add(i.id);
-  }
-  return items;
-}
 
-export function vacio() {
-  return { avisos: [], etapas: [], documentos: [], profesores: [], participantes: [], evaluaciones: [], notas: {}, acuerdo: { texto: '', firmantes: '', fecha: '' } };
-}
+export const vacio = () => ({ minimo: 3, participantes: [], selectivas: [], materiales: [], avisos: [], calendario: [], profesores: [], acuerdo: { texto: '', firmantes: '', fecha: '' } });
 
-export function sanear(d, anterior, quien, ahora) {
+export function sanear(d) {
   if (!d || typeof d !== 'object') throw new Fallo(400, 'Faltan los datos.');
-  const antes = new Map((anterior.participantes || []).map((p) => [p.id, p]));
-  const codigos = new Set((anterior.participantes || []).map((p) => p.codigo));
-  const nuevoCodigo = () => {
-    let c;
-    do { c = 'P-' + String(crypto.randomInt(1000, 10000)); } while (codigos.has(c));
-    codigos.add(c);
-    return c;
-  };
-  const avisos = lista(d.avisos, 100, (a) => ({ id: idDe(a), fecha: fecha(a.fecha), texto_es: texto(a.texto_es, 2000), texto_en: texto(a.texto_en, 2000) }));
-  const etapas = sinRepetidos(lista(d.etapas, 30, (e) => ({
-    id: idDe(e), nombre_es: texto(e.nombre_es), nombre_en: texto(e.nombre_en), fecha: fecha(e.fecha),
-    hora: /^\d\d:\d\d$/.test(e.hora) ? e.hora : '',
-    estado: ['pendiente', 'en_curso', 'terminada'].includes(e.estado) ? e.estado : 'pendiente',
-    resultados: e.resultados === true,
-  })), 'etapas');
-  const hayEtapa = (id) => (etapas.some((e) => e.id === id) ? id : '');
-  const documentos = sinRepetidos(lista(d.documentos, 200, (x) => ({
-    id: idDe(x), tipo: x.tipo === 'examen' ? 'examen' : 'material', titulo: texto(x.titulo), etapa: hayEtapa(x.etapa),
-    publicar: isNaN(cubaAUtc(x.publicar)) ? '' : x.publicar,
-    archivo: CLAVE_PDF.test(x.archivo) ? x.archivo : '',
-    bytes: Number(x.bytes) > 0 ? Math.round(Number(x.bytes)) : 0,
-  })), 'documentos');
-  const profesores = lista(d.profesores, 60, (p) => ({
-    id: idDe(p), nombre: texto(p.nombre), tema: texto(p.tema),
-    foto: /^(https:\/\/|Assets\/)[^\s"'<>]+$/.test(p.foto) ? texto(p.foto, 400) : '',
+  const participantes = lista(d.participantes, 300, (p) => ({ id: idDe(p), nombre: texto(p.nombre, 100), provincia: texto(p.provincia, 60) }));
+  const nombres = participantes.map((p) => p.nombre.toLowerCase());
+  if (nombres.some((n) => !n)) throw new Fallo(400, 'Hay un estudiante sin nombre.');
+  if (new Set(nombres).size !== nombres.length) throw new Fallo(400, 'Hay dos estudiantes con el mismo nombre.');
+  const selectivas = lista(d.selectivas, 40, (s) => {
+    const nombre = texto(s.nombre, 100) || 'Selectiva';
+    const preguntas = (Array.isArray(s.preguntas) ? s.preguntas : []).slice(0, 40).map((q) => ({ max: Number(q?.max) }));
+    if (preguntas.some((q) => !(q.max > 0))) throw new Fallo(400, `«${nombre}»: cada pregunta necesita un máximo mayor que 0.`);
+    const puntos = {};
+    for (const p of participantes) {
+      const fila = s.puntos?.[p.id];
+      if (!Array.isArray(fila)) continue;
+      const limpia = preguntas.map((q, i) => {
+        const n = fila[i];
+        if (n === null || n === undefined || n === '') return null;
+        if (typeof n !== 'number' || !(n >= 0) || n > q.max) throw new Fallo(400, `«${nombre}»: nota fuera de rango de ${p.nombre} en la pregunta ${i + 1}.`);
+        return n;
+      });
+      if (limpia.some((n) => n !== null)) puntos[p.id] = limpia;
+    }
+    return { id: idDe(s), nombre, fecha: fecha(s.fecha), visible: s.visible === true, preguntas, puntos };
+  });
+  const materiales = lista(d.materiales, 200, (m) => ({
+    id: idDe(m), tipo: TIPOS.includes(m.tipo) ? m.tipo : 'material', titulo: texto(m.titulo), visible: m.visible === true,
+    archivo: CLAVE_PDF.test(m.archivo) ? m.archivo : '', bytes: Number(m.bytes) > 0 ? Math.round(Number(m.bytes)) : 0,
   }));
-  const participantes = sinRepetidos(lista(d.participantes, 300, (p) => {
-    const id = idDe(p), previo = antes.get(id), nombre = texto(p.nombre);
-    // El permiso es para un nombre concreto: si cambia el nombre, hay que volver a marcarlo
-    const consentimiento = p.consentimiento === true && (!previo || previo.nombre === nombre);
-    const mismo = consentimiento && previo?.consentimiento;
-    return {
-      id, nombre, provincia: texto(p.provincia, 60), grado: texto(p.grado, 30),
-      consentimiento,
-      consentimientoPor: consentimiento ? (mismo ? previo.consentimientoPor : quien) : '',
-      consentimientoFecha: consentimiento ? (mismo ? previo.consentimientoFecha : new Date(ahora).toISOString().slice(0, 10)) : '',
-      codigo: previo?.codigo || nuevoCodigo(),
-    };
-  }), 'participantes');
-  const evaluaciones = sinRepetidos(lista(d.evaluaciones, 60, (e) => {
-    const nota_maxima = Number(e.nota_maxima), peso = Number(e.peso);
-    if (!(nota_maxima > 0) || !(peso > 0)) throw new Fallo(400, `La evaluación «${texto(e.nombre) || e.id}» necesita nota máxima y peso mayores que 0.`);
-    if (!hayEtapa(e.etapa)) throw new Fallo(400, `La evaluación «${texto(e.nombre) || e.id}» no tiene etapa.`);
-    return { id: idDe(e), etapa: e.etapa, nombre: texto(e.nombre), fecha: fecha(e.fecha), nota_maxima, peso };
-  }), 'evaluaciones');
-  const notas = {};
-  const hayP = new Set(participantes.map((p) => p.id)), evs = new Map(evaluaciones.map((e) => [e.id, e]));
-  for (const [k, n] of Object.entries(d.notas || {})) {
-    const [p, e, sobra] = k.split('|');
-    if (sobra !== undefined || !hayP.has(p) || !evs.has(e)) continue;   // nota de algo que se borró
-    if (n === 'NP' || n === 'PEND') notas[claveNota(p, e)] = n;
-    else if (typeof n === 'number' && n >= 0 && n <= evs.get(e).nota_maxima) notas[claveNota(p, e)] = n;
-    else if (n !== '' && n !== null) throw new Fallo(400, `Nota fuera de rango: ${p} en ${e}.`);
-  }
+  const avisos = lista(d.avisos, 100, (a) => ({ id: idDe(a), fecha: fecha(a.fecha), visible: a.visible === true, texto_es: texto(a.texto_es, 2000), texto_en: texto(a.texto_en, 2000) }));
+  const calendario = lista(d.calendario, 60, (c) => ({ id: idDe(c), fecha: fecha(c.fecha), actividad: texto(c.actividad) }));
+  const profesores = lista(d.profesores, 60, (p) => ({ id: idDe(p), nombre: texto(p.nombre), tema: texto(p.tema), foto: /^(https:\/\/|Assets\/)[^\s"'<>]+$/.test(p.foto) ? texto(p.foto, 400) : '' }));
   const a = d.acuerdo || {};
-  return { avisos, etapas, documentos, profesores, participantes, evaluaciones, notas, acuerdo: { texto: texto(a.texto, 6000), firmantes: texto(a.firmantes, 1000), fecha: fecha(a.fecha) } };
+  const minimo = Math.min(40, Math.max(1, Math.round(Number(d.minimo)) || 1));
+  return { minimo, participantes, selectivas, materiales, avisos, calendario, profesores, acuerdo: { texto: texto(a.texto, 6000), firmantes: texto(a.firmantes, 1000), fecha: fecha(a.fecha) } };
 }
 
-// ── Lo que puede ver cualquiera ────────────────────────────────────
-// Sin permiso no sale ni el nombre, ni la provincia, ni el año escolar, ni el id interno.
-export function disponible(doc, ahora) {
-  if (!doc.archivo) return false;
-  if (!doc.publicar) return doc.tipo !== 'examen';      // un examen sin hora no se abre
-  return ahora >= cubaAUtc(doc.publicar);
-}
-
-export function vistaPublica(datos, borrador, ahora) {
-  const permitidos = new Set((borrador || datos).participantes.filter((p) => p.consentimiento).map((p) => p.id + '\n' + p.nombre));
-  const persona = new Map(datos.participantes.map((p) => [p.id,
-    p.consentimiento && permitidos.has(p.id + '\n' + p.nombre)
-      ? { codigo: p.codigo, nombre: p.nombre, provincia: p.provincia, grado: p.grado }
-      : { codigo: p.codigo }]));
-  const tablas = datos.etapas.map((et) => ({ et, filas: tablaEtapa(datos, et.id) }));
+// ── Lo que puede ver cualquiera: solo lo marcado como publicado ────
+export function vistaPublica(d) {
+  const publicadas = d.selectivas.filter((s) => s.visible);
   return {
-    avisos: datos.avisos,
-    etapas: datos.etapas.map(({ resultados, ...e }) => e),
-    documentos: datos.documentos.filter((d) => d.archivo).map((d) => ({
-      id: d.id, tipo: d.tipo, titulo: d.titulo, etapa: d.etapa, publicar: d.publicar,
-      abreUtc: d.publicar ? cubaAUtc(d.publicar) : null,
-      disponible: disponible(d, ahora),
-    })),
-    profesores: datos.profesores,
-    participantes: tablas.map(({ et, filas }) => ({ etapa: et.id, personas: filas.filter((f) => f.asistio).map((f) => persona.get(f.pid)).sort((a, b) => a.codigo.localeCompare(b.codigo)) })).filter((x) => x.personas.length),
-    resultados: tablas.filter(({ et, filas }) => et.resultados && filas.length).map(({ et, filas }) => ({
-      etapa: et.id,
-      evaluaciones: datos.evaluaciones.filter((e) => e.etapa === et.id).map((e) => ({ id: e.id, nombre: e.nombre, nota_maxima: e.nota_maxima, peso: e.peso })),
-      filas: filas.map((f) => ({ ...persona.get(f.pid), notas: f.notas, promedio: f.promedio, posicion: f.posicion, provisional: f.provisional })),
-    })),
-    acuerdo: datos.acuerdo.texto ? datos.acuerdo : null,
+    minimo: d.minimo,
+    selectivas: publicadas.map((s) => ({ id: s.id, nombre: s.nombre, fecha: s.fecha, preguntas: s.preguntas, filas: rankingSelectiva(s, d.participantes) })),
+    general: rankingGeneral(publicadas, d.participantes, d.minimo),
+    materiales: d.materiales.filter((m) => m.visible && m.archivo).map(({ archivo, visible, ...m }) => m),
+    avisos: d.avisos.filter((a) => a.visible),
+    calendario: d.calendario,
+    profesores: d.profesores,
+    acuerdo: d.acuerdo.texto ? d.acuerdo : null,
   };
 }
 
-const NOMBRES_SECCION = { avisos: 'avisos', etapas: 'calendario', documentos: 'documentos', profesores: 'profesores', participantes: 'participantes', evaluaciones: 'evaluaciones', notas: 'notas', acuerdo: 'acuerdo' };
-const cambiadas = (a, b) => Object.keys(NOMBRES_SECCION).filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k])).map((k) => NOMBRES_SECCION[k]);
+const SECCIONES = { minimo: 'mínimo de exámenes', participantes: 'estudiantes', selectivas: 'notas', materiales: 'archivos', avisos: 'avisos', calendario: 'calendario', profesores: 'profesores', acuerdo: 'acuerdo' };
+const cambiadas = (a, b) => Object.keys(SECCIONES).filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k])).map((k) => SECCIONES[k]);
 
 // ── Servicio ───────────────────────────────────────────────────────
-export function crearServicio({ almacen, secreto, codigo, ahora = Date.now }) {
+export function crearServicio({ almacen, secreto, correos = [], enviar, web = 'https://sitialtalento.vercel.app', ahora = Date.now }) {
   const intentos = new Map();          // fallos de acceso recientes (por instancia)
-  const memoria = new Map();           // lecturas públicas recientes, para gastar menos cuota
+  const memoria = new Map();           // lecturas recientes, para gastar menos cuota
 
-  const listo = () => { if (!almacen || !secreto || secreto.length < 16) throw new Fallo(503, 'La Preselección todavía no está configurada en el servidor.'); };
-
+  const listo = () => {
+    if (!almacen || !secreto || secreto.length < 16) throw new Fallo(503, 'Falta configurar el almacenamiento o PRESE_SECRET en el servidor.');
+  };
   async function leer(clave, porDefecto) {
     const r = await almacen.leer(clave);
     return r ? { datos: JSON.parse(r.datos.toString('utf8')), etag: r.etag } : { datos: porDefecto, etag: null };
@@ -170,70 +120,79 @@ export function crearServicio({ almacen, secreto, codigo, ahora = Date.now }) {
     await almacen.escribir(clave, json(datos), { etag, tipo: 'application/json' });
     memoria.delete(clave);
   }
+  const indice = () => leer('prese/v2/indice.json', { anios: [] });
+  const acceso = () => leer('prese/v2/acceso.json', { version: 1, enviados: {} });
+  const rutaAnio = (a) => `prese/v2/anio/${a}.json`;
 
-  const cuentas = () => leer('prese/cuentas.json', { usuarios: [] });
-  const indice = () => leer('prese/indice.json', { anios: [] });
-  const rutaAnio = (a) => `prese/anio/${a}.json`;
+  // ── Contraseña: se calcula a partir del secreto, el correo, el año y la versión.
+  // No se guarda en ningún sitio y cambia sola cada 1 de enero (hora de Cuba).
+  const LETRAS = 'abcdefghjkmnpqrstuvwxyz23456789';
+  function claveDe(correo, anio, version) {
+    const h = crypto.createHmac('sha256', secreto).update(`clave|${correo}|${anio}|${version}`).digest();
+    return Array.from({ length: 16 }, (_, i) => LETRAS[h[i] % LETRAS.length]).join('').replace(/(.{4})(?=.)/g, '$1-');
+  }
+  const sinGuiones = (c) => String(c || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+  async function mandarClave(correo, anio, version) {
+    if (!enviar) throw new Fallo(503, 'El correo no está configurado en el servidor (PRESE_GMAIL y PRESE_GMAIL_CLAVE).');
+    await enviar(correo, `Sitial de Talentos Cubanos — contraseña de moderador ${anio}`, [
+      'SITIAL DE TALENTOS CUBANOS', 'Preselección Nacional · Acceso de moderador', '',
+      `Esta es tu contraseña para ${anio}:`, '', '    ' + claveDe(correo, anio, version), '',
+      `Correo de acceso: ${correo}`, `Entrar como moderador: ${web}/Preseleccion?moderador`, `El Sitial: ${web}`, '',
+      `Vale hasta el 31 de diciembre de ${anio}. Ese día cambia sola y te llegará la nueva.`,
+      'No la reenvíes: cada correo autorizado tiene la suya.',
+    ].join('\n'));
+  }
+  // Envía la contraseña vigente a quien aún no la tenga (lo llama la tarea diaria)
+  async function repartir() {
+    listo();
+    const anio = anioCuba(ahora());
+    const resultado = { anio, enviados: 0, fallos: 0 };
+    for (const correo of correos) {
+      const { datos, etag } = await acceso();
+      const e = datos.enviados[correo];
+      if (e && e.anio === anio && e.version === datos.version) continue;
+      try {
+        await mandarClave(correo, anio, datos.version);
+        datos.enviados[correo] = { anio, version: datos.version, t: ahora() };
+        await escribir('prese/v2/acceso.json', datos, etag);
+        resultado.enviados++;
+      } catch (err) { console.error('preseleccion correo:', err.message); resultado.fallos++; }
+    }
+    return resultado;
+  }
 
   const firma = (s) => crypto.createHmac('sha256', secreto).update(s).digest('base64url');
-  function crearSesion(u) {
-    const carga = Buffer.from(JSON.stringify({ u: u.id, sv: u.sv, exp: ahora() + HORAS_SESION * 3600000 })).toString('base64url');
+  function crearSesion(correo, version) {
+    const carga = Buffer.from(JSON.stringify({ c: correo, a: anioCuba(ahora()), v: version, exp: ahora() + HORAS_SESION * 3600000 })).toString('base64url');
     return carga + '.' + firma(carga);
   }
-  // Devuelve el moderador de la sesión, comprobando que la cuenta siga existiendo
   async function moderador(token) {
     listo();
     const [carga, f] = String(token || '').split('.');
     if (!carga || !f || !igual(f, firma(carga))) throw new Fallo(401, 'Inicia sesión como moderador.');
     const s = JSON.parse(Buffer.from(carga, 'base64url').toString('utf8'));
-    const u = (await cuentas()).datos.usuarios.find((x) => x.id === s.u);
-    if (!u || u.sv !== s.sv || s.exp < ahora()) throw new Fallo(401, 'La sesión terminó. Vuelve a entrar.');
-    return u;
-  }
-  const publicoDe = (u) => ({ id: u.id, usuario: u.usuario, nombre: u.nombre, titular: !!u.titular });
-
-  function frenar(claves, max) {
-    const t = ahora();
-    for (const k of claves) {
-      const v = (intentos.get(k) || []).filter((x) => t - x < 900000);
-      intentos.set(k, v);
-      if (v.length >= max) throw new Fallo(429, 'Demasiados intentos. Espera 15 minutos.');
-    }
-  }
-  const anotarFallo = (claves) => claves.forEach((k) => intentos.get(k).push(ahora()));
-
-  async function nuevaCuenta({ usuario, nombre, clave }) {
-    usuario = texto(usuario, 30).toLowerCase();
-    if (!/^[a-z0-9_.-]{3,30}$/.test(usuario)) throw new Fallo(400, 'El usuario debe tener de 3 a 30 letras, números, punto o guion, sin espacios.');
-    validarClave(clave);
-    const sal = azar(16);
-    return { id: azar(8), usuario, nombre: texto(nombre, 80) || usuario, sal, hash: (await scrypt(clave, sal, 64)).toString('hex'), sv: 1, creado: new Date(ahora()).toISOString() };
-  }
-  function validarClave(c) {
-    if (typeof c !== 'string' || c.length < 10 || c.length > 200) throw new Fallo(400, 'La contraseña debe tener al menos 10 caracteres.');
+    if (!correos.includes(s.c) || s.a !== anioCuba(ahora()) || s.exp < ahora() || s.v !== (await acceso()).datos.version) throw new Fallo(401, 'La sesión terminó. Vuelve a entrar.');
+    return { correo: s.c };
   }
 
   async function anioExistente(anio) {
     const n = Number(anio);
-    if (!(await leerPublico('prese/indice.json', { anios: [] })).anios.includes(n)) {
+    if (!(await leerPublico('prese/v2/indice.json', { anios: [] })).anios.includes(n)) {
       if (!(await indice()).datos.anios.includes(n)) throw new Fallo(404, 'Ese año no existe.');
-      memoria.delete('prese/indice.json');
+      memoria.delete('prese/v2/indice.json');
     }
     return n;
   }
-
-  // Guarda una copia del borrador que se va a sustituir (para poder restaurarlo)
   async function archivar(anio, estado, quien) {
     const id = ahora().toString(36) + azar(3);
-    await almacen.escribir(`prese/versiones/${anio}/${id}.json`, json(estado.borrador), { etag: null, tipo: 'application/json' });
-    estado.versiones = [{ id, cuando: new Date(ahora()).toISOString(), quien }, ...(estado.versiones || [])];
-    const sobran = estado.versiones.splice(MAX_VERSIONES);
-    for (const v of sobran) await almacen.borrar(`prese/versiones/${anio}/${v.id}.json`).catch(() => {});
+    await almacen.escribir(`prese/v2/versiones/${anio}/${id}.json`, json(estado.datos), { etag: null, tipo: 'application/json' });
+    estado.versiones = [{ id, cuando: new Date(ahora()).toISOString(), quien }, ...estado.versiones];
+    for (const v of estado.versiones.splice(MAX_VERSIONES)) await almacen.borrar(`prese/v2/versiones/${anio}/${v.id}.json`).catch(() => {});
   }
-  function anotar(estado, quien, accion) {
-    estado.cambios = [{ cuando: new Date(ahora()).toISOString(), quien, accion }, ...(estado.cambios || [])].slice(0, 200);
-  }
-  async function editar(anio, rev, u, accion) {
+  const anotar = (estado, quien, accion) => { estado.cambios = [{ cuando: new Date(ahora()).toISOString(), quien, accion }, ...estado.cambios].slice(0, 200); };
+  const vista = (e, anio) => ({ anio, rev: e.rev, datos: e.datos, cambios: e.cambios, versiones: e.versiones });
+  async function editar(anio, rev, accion) {
     const n = await anioExistente(anio);
     const { datos: estado, etag } = await leer(rutaAnio(n), null);
     if (!estado) throw new Fallo(404, 'Ese año no existe.');
@@ -241,111 +200,78 @@ export function crearServicio({ almacen, secreto, codigo, ahora = Date.now }) {
     await accion(estado, n);
     estado.rev++;
     await escribir(rutaAnio(n), estado, etag);
-    return vistaModerador(estado, n);
+    return vista(estado, n);
   }
-  const vistaModerador = (e, anio) => ({
-    anio, rev: e.rev, borrador: e.borrador, publicadoEn: e.publicadoEn || null,
-    sinPublicar: !e.publicado || cambiadas(e.publicado, e.borrador).length > 0,
-    cambios: e.cambios || [], versiones: e.versiones || [],
-    vistaPrevia: vistaPublica(e.borrador, e.borrador, ahora()),
-  });
 
   return {
+    repartir,
+
     async publico(anio) {
       if (!almacen) return { configurado: false, anios: [], anio: null, datos: null };
-      const todos = (await leerPublico('prese/indice.json', { anios: [] })).anios;
-      let pedido = todos.includes(Number(anio)) ? Number(anio) : null;
-      if (pedido === null && !anio) pedido = todos.length ? Math.max(...todos) : null;
+      const anios = [...(await leerPublico('prese/v2/indice.json', { anios: [] })).anios].sort((a, b) => b - a);
+      const pedido = anios.includes(Number(anio)) ? Number(anio) : null;
       const e = pedido === null ? null : await leerPublico(rutaAnio(pedido), null);
-      return {
-        configurado: true, anios: [...todos].sort((a, b) => b - a), anio: pedido, ahora: ahora(),
-        datos: e?.publicado ? vistaPublica(e.publicado, e.borrador, ahora()) : null,
-      };
+      return { configurado: true, anios, anio: pedido, datos: e ? vistaPublica(e.datos) : null };
     },
 
-    async archivo(anio, docId, token, borrador) {
+    async archivo(anio, id, token) {
       if (!almacen) throw new Fallo(404, 'No encontrado.');
-      if (borrador) await moderador(token);
+      let esModerador = false;
+      if (token) esModerador = await moderador(token).then(() => true, () => false);
       const n = await anioExistente(anio);
-      const e = borrador ? (await leer(rutaAnio(n), null)).datos : await leerPublico(rutaAnio(n), null);
-      const doc = (borrador ? e?.borrador : e?.publicado)?.documentos.find((d) => d.id === docId);
-      // Mismo mensaje si no existe o si todavía no toca: no se revela nada
-      if (!doc || !doc.archivo || (!borrador && !disponible(doc, ahora()))) throw new Fallo(404, 'Este documento no está disponible.');
-      const r = await almacen.leer(doc.archivo, { cache: true });
+      const e = esModerador ? (await leer(rutaAnio(n), null)).datos : await leerPublico(rutaAnio(n), null);
+      const m = e?.datos.materiales.find((x) => x.id === id);
+      // Mismo mensaje si no existe o si está oculto: no se revela nada
+      if (!m || !m.archivo || (!m.visible && !esModerador)) throw new Fallo(404, 'Este documento no está disponible.');
+      const r = await almacen.leer(m.archivo, { cache: true });
       if (!r) throw new Fallo(404, 'Falta el archivo.');
-      return { datos: r.datos, titulo: doc.titulo || 'documento' };
+      return { datos: r.datos, titulo: m.titulo || 'documento' };
     },
 
     async yo(token) {
-      if (!almacen || !secreto) return { configurado: false, hayTitular: false, sesion: null };
+      if (!almacen || !secreto || !correos.length) return { configurado: false, sesion: null };
       let sesion = null;
-      try { sesion = publicoDe(await moderador(token)); } catch (e) { if (e.estado !== 401) throw e; }
-      return { configurado: true, hayTitular: sesion ? true : (await cuentas()).datos.usuarios.some((u) => u.titular), sesion };
-    },
-
-    // Con el código de PRESE_CODIGO: crea la cuenta titular o le cambia la contraseña si se perdió
-    async titular(b, ip) {
-      listo();
-      frenar(['codigo:' + ip], 5);
-      if (!codigo || codigo.length < 8 || !igual(b.codigo, codigo)) { anotarFallo(['codigo:' + ip]); throw new Fallo(403, 'Código de instalación incorrecto.'); }
-      const { datos, etag } = await cuentas();
-      const u = await nuevaCuenta(b);
-      const viejo = datos.usuarios.find((x) => x.titular);
-      const otros = datos.usuarios.filter((x) => !x.titular);
-      if (otros.some((x) => x.usuario === u.usuario)) throw new Fallo(400, 'Ese usuario ya existe.');
-      u.titular = true;
-      if (viejo) { u.id = viejo.id; u.sv = viejo.sv + 1; }
-      datos.usuarios = [u, ...otros];
-      await escribir('prese/cuentas.json', datos, etag);
-      return { sesion: publicoDe(u), token: crearSesion(u) };
+      try { sesion = await moderador(token); } catch (e) { if (e.estado !== 401) throw e; }
+      return { configurado: true, sesion };
     },
 
     async entrar(b, ip) {
       listo();
-      const usuario = texto(b.usuario, 30).toLowerCase();
-      const claves = ['ip:' + ip, 'u:' + usuario];
-      frenar([claves[0]], 8);
-      frenar([claves[1]], 20);
-      const u = (await cuentas()).datos.usuarios.find((x) => x.usuario === usuario);
-      const hash = (await scrypt(String(b.clave || '').slice(0, 200), u?.sal || 'x', 64)).toString('hex');
-      if (!u || !igual(hash, u.hash)) { anotarFallo(claves); throw new Fallo(401, 'Usuario o contraseña incorrectos.'); }
-      return { sesion: publicoDe(u), token: crearSesion(u) };
+      const correo = texto(b.correo, 100).toLowerCase();
+      const clave = 'ip:' + ip;
+      const recientes = (intentos.get(clave) || []).filter((t) => ahora() - t < 900000);
+      intentos.set(clave, recientes);
+      if (recientes.length >= 8) throw new Fallo(429, 'Demasiados intentos. Espera 15 minutos.');
+      const { version } = (await acceso()).datos;
+      const bien = igual(sinGuiones(b.clave), sinGuiones(claveDe(correo, anioCuba(ahora()), version)));
+      if (!bien || !correos.includes(correo)) { recientes.push(ahora()); throw new Fallo(401, 'Correo o contraseña incorrectos.'); }
+      return { sesion: { correo }, token: crearSesion(correo, version) };
     },
 
-    async cambiarClave(token, b) {
-      const yo = await moderador(token);
-      validarClave(b.nueva);
-      const { datos, etag } = await cuentas();
-      const u = datos.usuarios.find((x) => x.id === yo.id);
-      if (!igual((await scrypt(String(b.actual || '').slice(0, 200), u.sal, 64)).toString('hex'), u.hash)) throw new Fallo(403, 'La contraseña actual no es esa.');
-      u.sal = azar(16);
-      u.hash = (await scrypt(b.nueva, u.sal, 64)).toString('hex');
-      u.sv++;                                     // cierra las demás sesiones
-      await escribir('prese/cuentas.json', datos, etag);
-      return { token: crearSesion(u) };
+    // «No me ha llegado»: reenvía la contraseña vigente, solo a un correo autorizado
+    async reenviar(b) {
+      listo();
+      const correo = texto(b.correo, 100).toLowerCase();
+      if (correos.includes(correo)) {
+        const { datos, etag } = await acceso();
+        const e = datos.enviados[correo];
+        const anio = anioCuba(ahora());
+        if (!e || e.anio !== anio || e.version !== datos.version || ahora() - e.t > 600000) {
+          await mandarClave(correo, anio, datos.version);
+          datos.enviados[correo] = { anio, version: datos.version, t: ahora() };
+          await escribir('prese/v2/acceso.json', datos, etag);
+        }
+      }
+      return { mensaje: 'Si ese correo está autorizado, la contraseña está en camino (mira también en spam). Se puede pedir una vez cada 10 minutos.' };
     },
 
-    async moderadores(token) {
+    // Por si una contraseña se filtra: invalida todas, cierra sesiones y manda las nuevas
+    async cambiarClaves(token) {
       await moderador(token);
-      return { moderadores: (await cuentas()).datos.usuarios.map(publicoDe), max: MAX_MODERADORES };
-    },
-
-    async gestionar(token, b) {
-      const yo = await moderador(token);
-      if (!yo.titular) throw new Fallo(403, 'Solo la cuenta titular puede añadir o quitar moderadores.');
-      const { datos, etag } = await cuentas();
-      if (b.op === 'crear') {
-        if (datos.usuarios.length >= MAX_MODERADORES) throw new Fallo(400, `Ya hay ${MAX_MODERADORES} moderadores. Quita uno antes.`);
-        const u = await nuevaCuenta(b);
-        if (datos.usuarios.some((x) => x.usuario === u.usuario)) throw new Fallo(400, 'Ese usuario ya existe.');
-        datos.usuarios.push(u);
-      } else if (b.op === 'quitar') {
-        const u = datos.usuarios.find((x) => x.id === b.id);
-        if (!u || u.titular) throw new Fallo(400, 'No se puede quitar esa cuenta.');
-        datos.usuarios = datos.usuarios.filter((x) => x !== u);
-      } else throw new Fallo(400, 'Operación desconocida.');
-      await escribir('prese/cuentas.json', datos, etag);
-      return { moderadores: datos.usuarios.map(publicoDe), max: MAX_MODERADORES };
+      const { datos, etag } = await acceso();
+      datos.version++;
+      await escribir('prese/v2/acceso.json', datos, etag);
+      return repartir();
     },
 
     async crearAnio(token, b) {
@@ -354,65 +280,68 @@ export function crearServicio({ almacen, secreto, codigo, ahora = Date.now }) {
       if (!Number.isInteger(n) || n < 2027 || n > 2100) throw new Fallo(400, 'El año debe ser 2027 o posterior.');
       const { datos, etag } = await indice();
       if (datos.anios.includes(n)) throw new Fallo(400, 'Ese año ya existe.');
-      const estado = { rev: 1, borrador: vacio(), publicado: null, versiones: [], cambios: [] };
-      anotar(estado, u.nombre, 'creó el año');
-      const previo = await leer(rutaAnio(n), null);
-      if (!previo.datos) await escribir(rutaAnio(n), estado, null);
+      const estado = { rev: 1, datos: vacio(), versiones: [], cambios: [] };
+      anotar(estado, u.correo, 'creó el año');
+      const previo = (await leer(rutaAnio(n), null)).datos;
+      if (!previo) await escribir(rutaAnio(n), estado, null);
       datos.anios.push(n);
-      await escribir('prese/indice.json', datos, etag);
-      return vistaModerador(previo.datos || estado, n);
+      await escribir('prese/v2/indice.json', datos, etag);
+      return vista(previo || estado, n);
     },
 
-    async borrador(token, anio) {
+    async datos(token, anio) {
       await moderador(token);
       const n = await anioExistente(anio);
-      return vistaModerador((await leer(rutaAnio(n), null)).datos, n);
+      return vista((await leer(rutaAnio(n), null)).datos, n);
     },
 
     async guardar(token, b) {
       const u = await moderador(token);
-      return editar(b.anio, b.rev, u, async (estado, n) => {
-        const nuevo = sanear(b.datos, estado.borrador, u.nombre, ahora());
-        const partes = cambiadas(estado.borrador, nuevo);
+      return editar(b.anio, b.rev, async (estado, n) => {
+        const nuevo = sanear(b.datos);
+        const partes = cambiadas(estado.datos, nuevo);
         if (!partes.length) return;
-        await archivar(n, estado, u.nombre);
-        estado.borrador = nuevo;
-        anotar(estado, u.nombre, 'guardó: ' + partes.join(', '));
-      });
-    },
-
-    async publicar(token, b) {
-      const u = await moderador(token);
-      return editar(b.anio, b.rev, u, async (estado) => {
-        const partes = estado.publicado ? cambiadas(estado.publicado, estado.borrador) : ['todo'];
-        estado.publicado = estado.borrador;
-        estado.publicadoEn = new Date(ahora()).toISOString();
-        anotar(estado, u.nombre, 'publicó: ' + (partes.join(', ') || 'sin cambios'));
+        await archivar(n, estado, u.correo);
+        estado.datos = nuevo;
+        anotar(estado, u.correo, 'guardó: ' + partes.join(', '));
       });
     },
 
     async restaurar(token, b) {
       const u = await moderador(token);
-      return editar(b.anio, b.rev, u, async (estado, n) => {
-        const v = (estado.versiones || []).find((x) => x.id === b.version);
-        const copia = v && (await almacen.leer(`prese/versiones/${n}/${v.id}.json`));
+      return editar(b.anio, b.rev, async (estado, n) => {
+        const v = estado.versiones.find((x) => x.id === b.version);
+        const copia = v && (await almacen.leer(`prese/v2/versiones/${n}/${v.id}.json`));
         if (!copia) throw new Fallo(404, 'Esa versión ya no existe.');
-        const datos = JSON.parse(copia.datos.toString('utf8'));
-        // Restaurar nunca devuelve un permiso de nombre que se había retirado
-        const hoy = new Map(estado.borrador.participantes.map((p) => [p.id, p]));
-        for (const p of datos.participantes) {
-          if (hoy.has(p.id) && !hoy.get(p.id).consentimiento) Object.assign(p, { consentimiento: false, consentimientoPor: '', consentimientoFecha: '' });
-        }
-        await archivar(n, estado, u.nombre);
-        estado.borrador = datos;
-        anotar(estado, u.nombre, 'restauró la versión del ' + v.cuando.slice(0, 16).replace('T', ' '));
+        await archivar(n, estado, u.correo);
+        estado.datos = JSON.parse(copia.datos.toString('utf8'));
+        anotar(estado, u.correo, 'restauró la versión del ' + v.cuando.slice(0, 16).replace('T', ' '));
       });
     },
 
-    async subir(token, bytes) {
+    // Los PDF suben en trozos: una conexión lenta solo repite el trozo que falle
+    async subirParte(token, subida, i, bytes) {
       await moderador(token);
-      if (!bytes?.length) throw new Fallo(400, 'El archivo está vacío.');
-      if (bytes.length > MAX_PDF) throw new Fallo(413, 'El PDF no puede pasar de 4 MB.');
+      if (!/^[a-f0-9]{32}$/.test(subida) || !(Number(i) >= 0 && Number(i) < 40) || !Number.isInteger(Number(i))) throw new Fallo(400, 'Subida no válida.');
+      if (!bytes?.length || bytes.length > MAX_PARTE) throw new Fallo(413, 'Trozo no válido.');
+      const k = `prese/partes/${subida}/${Number(i)}`;
+      const previo = await almacen.leer(k);
+      await almacen.escribir(k, bytes, { etag: previo?.etag ?? null, tipo: 'application/octet-stream' });
+      return {};
+    },
+    async subirFin(token, b) {
+      await moderador(token);
+      const n = Number(b.partes);
+      if (!/^[a-f0-9]{32}$/.test(b.subida) || !Number.isInteger(n) || n < 1 || n > 40) throw new Fallo(400, 'Subida no válida.');
+      const trozos = [];
+      for (let i = 0; i < n; i++) {
+        const r = await almacen.leer(`prese/partes/${b.subida}/${i}`);
+        if (!r) throw new Fallo(400, 'Falta un trozo del archivo. Vuelve a subirlo.');
+        trozos.push(r.datos);
+      }
+      const bytes = Buffer.concat(trozos);
+      for (let i = 0; i < n; i++) await almacen.borrar(`prese/partes/${b.subida}/${i}`).catch(() => {});
+      if (bytes.length > MAX_PDF) throw new Fallo(413, 'El PDF no puede pasar de 25 MB.');
       if (bytes.subarray(0, 5).toString('latin1') !== '%PDF-') throw new Fallo(400, 'El archivo no es un PDF.');
       const archivo = `prese/pdf/${azar(16)}.pdf`;
       await almacen.escribir(archivo, bytes, { etag: null, tipo: 'application/pdf' });

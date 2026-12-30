@@ -34,30 +34,19 @@
         return (navigator.language || 'es').toLowerCase().indexOf('en') === 0 ? 'en' : 'es';
     }
 
-    // ── INTERRUPTOR de la Preselección Nacional ──
-    // false: oculta en el menú y en el Inicio (la página /Preseleccion sigue funcionando
-    // para quien tenga el enlace). Para publicarla: pon true (ver README).
-    var VER_PRESELECCION = false;
-
     // Las secciones, en el mismo orden en todas las páginas. «ruta» es lo que se abre desde fuera del inicio.
     var ITEMS = [
         { id: 'inicio',   ico: '🏠', es: 'Inicio',                      en: 'Home',                     ruta: '' },
         { id: 'eventos',  ico: '🔍', es: 'Historial por Eventos',       en: 'Results by Event',         ruta: 'Historial_Eventos' },
         { id: 'sitial',   ico: '🏅', es: 'Historial por Medallas',      en: 'Hall of Medals',           ruta: 'Historial_Medallas' },
         { id: 'cnq',      ico: '🧪', es: 'Olimpiada Cubana de Química', en: 'Cuban Chemistry Olympiad', ruta: 'Olimpiada_Cubana' },
+        { id: 'preseleccion', ico: '🎯', es: 'Preselección Nacional', en: 'National Pre-selection', ruta: 'Preseleccion', pagina: 'Preseleccion' },
         { id: 'banco',    ico: '📝', es: 'Banco de Problemas',          en: 'Problem Bank',             ruta: 'Banco_Problemas', pagina: 'Banco_Problemas.html' },
         { id: 'honor',    ico: '🎓', es: 'Honor a quien Honor Merece',  en: 'Hall of Fame',             ruta: 'Honor_Merece' },
         { id: 'noticias', ico: '📰', es: 'Noticias y Entrevistas',      en: 'News & Interviews',        ruta: 'noticias', pagina: 'noticias.html' },
         { id: 'media',    ico: '📸', es: 'Media',                       en: 'Media',                    ruta: 'media', pagina: 'media.html' },
         { id: 'contacto', ico: '📌', es: 'Enlaces y Contacto',          en: 'Links & Contact',          ruta: 'Contacto' }
     ];
-    if (VER_PRESELECCION) {
-        ITEMS.splice(4, 0, { id: 'preseleccion', ico: '🎯', es: 'Preselección Nacional', en: 'National Pre-selection', ruta: 'Preseleccion', pagina: 'Preseleccion' });
-        document.addEventListener('DOMContentLoaded', function () {
-            var t = document.getElementById('hm-prese');
-            if (t) t.hidden = false;
-        });
-    }
     var ACTUAL = enInicio ? seccion : (pagina === 'banco' || pagina === 'media' || pagina === 'noticias' || pagina === 'preseleccion') ? pagina : '';
 
     var CSS = `
