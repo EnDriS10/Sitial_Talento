@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════
-// Preselección Nacional: contraseñas anuales, datos, archivos y permisos.
+// Preselección Nacional: cuentas de moderador, datos, archivos y permisos.
 // TODOS los permisos se comprueban aquí; el navegador no decide nada.
 // Almacén y correo se inyectan (Vercel Blob y correo, o memoria en los tests).
 // ════════════════════════════════════════════════════════════════════
@@ -124,26 +124,47 @@ export function crearServicio({ almacen, secreto, correos = [], enviar, web = 'h
   const acceso = () => leer('prese/v2/acceso.json', { version: 1, enviados: {} });
   const rutaAnio = (a) => `prese/v2/anio/${a}.json`;
 
-  // ── Contraseña: se calcula a partir del secreto, el correo, el año y la versión.
-  // No se guarda en ningún sitio y cambia sola cada 1 de enero (hora de Cuba).
+  // ── Cuentas de moderador ──
+  // Solo existen para los correos de PRESE_CORREOS. Cada una empieza con un usuario y una
+  // contraseña aleatorios (se calculan del secreto, no se guardan) que hay que cambiar al entrar.
+  // La contraseña propia se guarda cifrada (scrypt). Cada 1 de enero (hora de Cuba) se vuelve a empezar.
   const LETRAS = 'abcdefghjkmnpqrstuvwxyz23456789';
-  function claveDe(correo, anio, version) {
-    const h = crypto.createHmac('sha256', secreto).update(`clave|${correo}|${anio}|${version}`).digest();
-    return Array.from({ length: 16 }, (_, i) => LETRAS[h[i] % LETRAS.length]).join('').replace(/(.{4})(?=.)/g, '$1-');
-  }
+  const derivar = (texto_, n) => {
+    const h = crypto.createHmac('sha256', secreto).update(texto_).digest();
+    return Array.from({ length: n }, (_, i) => LETRAS[h[i] % LETRAS.length]).join('');
+  };
+  const claveTemporal = (correo, anio, version, r = 0) => derivar(`clave|${correo}|${anio}|${version}${r ? '|' + r : ''}`, 16).replace(/(.{4})(?=.)/g, '$1-');
   const sinGuiones = (c) => String(c || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const cifrar = (clave, sal) => crypto.scryptSync(String(clave), sal, 32).toString('hex');
 
-  async function mandarClave(correo, anio, version) {
+  // Estado de la cuenta de un correo en este año
+  function cuentaDe(datos, correo) {
+    const c = datos.cuentas?.[correo] || {};
+    const alDia = c.anio === anioCuba(ahora()) && c.version === datos.version;
+    return {
+      usuario: c.usuario || 'mod-' + derivar(`usuario|${correo}`, 6),
+      propia: alDia && !!c.hash, sal: c.sal, hash: c.hash,
+      r: alDia ? c.r || 0 : 0, n: c.n || 0, recupera: alDia ? c.recupera || 0 : 0,
+    };
+  }
+  const guardarCuenta = (datos, correo, c) => {
+    (datos.cuentas ||= {})[correo] = { anio: anioCuba(ahora()), version: datos.version, ...c };
+  };
+
+  async function mandarClave(datos, correo, r = null) {
     if (!enviar) throw new Fallo(503, 'El correo no está configurado en el servidor (PRESE_CORREO_ENVIO y PRESE_CORREO_CLAVE).');
-    await enviar(correo, `Sitial de Talentos Cubanos — contraseña de moderador ${anio}`, [
+    const anio = anioCuba(ahora()), c = cuentaDe(datos, correo);
+    await enviar(correo, `Sitial de Talentos Cubanos — acceso de moderador ${anio}`, [
       'SITIAL DE TALENTOS CUBANOS', 'Preselección Nacional · Acceso de moderador', '',
-      `Esta es tu contraseña para ${anio}:`, '', '    ' + claveDe(correo, anio, version), '',
-      `Correo de acceso: ${correo}`, `Entrar como moderador: ${web}/Preseleccion?moderador`, `El Sitial: ${web}`, '',
-      `Vale hasta el 31 de diciembre de ${anio}. Ese día cambia sola y te llegará la nueva.`,
-      'No la reenvíes: cada correo autorizado tiene la suya.',
+      r === null ? `Estos son tus datos para ${anio}:` : 'Pediste recuperar el acceso. Estos datos valen 24 horas:', '',
+      `  Usuario: ${c.usuario}`, '  Contraseña:', '', '    ' + claveTemporal(correo, anio, datos.version, r ?? c.r), '',
+      `Entrar como moderador: ${web}/Preseleccion?moderador`, `El Sitial: ${web}`, '',
+      'Al entrar tendrás que elegir tu propio usuario y contraseña.',
+      `Valen hasta el 31 de diciembre de ${anio}; ese día te llegarán datos nuevos.`,
+      'No reenvíes este correo.',
     ].join('\n'));
   }
-  // Envía la contraseña vigente a quien aún no la tenga (lo llama la tarea diaria)
+  // Envía los datos de acceso a quien aún no los tenga este año (lo llama la tarea diaria)
   async function repartir() {
     listo();
     const anio = anioCuba(ahora());
@@ -153,7 +174,7 @@ export function crearServicio({ almacen, secreto, correos = [], enviar, web = 'h
       const e = datos.enviados[correo];
       if (e && e.anio === anio && e.version === datos.version) continue;
       try {
-        await mandarClave(correo, anio, datos.version);
+        await mandarClave(datos, correo);
         datos.enviados[correo] = { anio, version: datos.version, t: ahora() };
         await escribir('prese/v2/acceso.json', datos, etag);
         resultado.enviados++;
@@ -163,18 +184,25 @@ export function crearServicio({ almacen, secreto, correos = [], enviar, web = 'h
   }
 
   const firma = (s) => crypto.createHmac('sha256', secreto).update(s).digest('base64url');
-  function crearSesion(correo, version) {
-    const carga = Buffer.from(JSON.stringify({ c: correo, a: anioCuba(ahora()), v: version, exp: ahora() + HORAS_SESION * 3600000 })).toString('base64url');
+  function crearSesion(correo, version, n) {
+    const carga = Buffer.from(JSON.stringify({ c: correo, a: anioCuba(ahora()), v: version, n, exp: ahora() + HORAS_SESION * 3600000 })).toString('base64url');
     return carga + '.' + firma(carga);
   }
-  async function moderador(token) {
+  const sesionDe = (correo, c) => ({ correo, usuario: c.usuario, cambiar: !c.propia });
+  // Con datos provisionales solo se puede elegir usuario y contraseña (pendiente: true)
+  async function moderador(token, { pendiente = false } = {}) {
     listo();
     const [carga, f] = String(token || '').split('.');
     if (!carga || !f || !igual(f, firma(carga))) throw new Fallo(401, 'Inicia sesión como moderador.');
     const s = JSON.parse(Buffer.from(carga, 'base64url').toString('utf8'));
-    if (!correos.includes(s.c) || s.a !== anioCuba(ahora()) || s.exp < ahora() || s.v !== (await acceso()).datos.version) throw new Fallo(401, 'La sesión terminó. Vuelve a entrar.');
-    return { correo: s.c };
+    const { datos } = await acceso();
+    const c = cuentaDe(datos, s.c);
+    if (!correos.includes(s.c) || s.a !== anioCuba(ahora()) || s.exp < ahora() || s.v !== datos.version || s.n !== c.n) throw new Fallo(401, 'La sesión terminó. Vuelve a entrar.');
+    if (!c.propia && !pendiente) throw new Fallo(403, 'Antes tienes que elegir tu usuario y contraseña.');
+    return sesionDe(s.c, c);
   }
+  // Se entra con el usuario o con el correo
+  const correoDe = (datos, quien) => correos.find((x) => x === quien || cuentaDe(datos, x).usuario === quien);
 
   async function anioExistente(anio) {
     const n = Number(anio);
@@ -231,41 +259,74 @@ export function crearServicio({ almacen, secreto, correos = [], enviar, web = 'h
     async yo(token) {
       if (!almacen || !secreto || !correos.length) return { configurado: false, sesion: null };
       let sesion = null;
-      try { sesion = await moderador(token); } catch (e) { if (e.estado !== 401) throw e; }
+      try { sesion = await moderador(token, { pendiente: true }); } catch (e) { if (e.estado !== 401) throw e; }
       return { configurado: true, sesion };
     },
 
     async entrar(b, ip) {
       listo();
-      const correo = texto(b.correo, 100).toLowerCase();
+      const quien = texto(b.usuario || b.correo, 100).toLowerCase();
       const clave = 'ip:' + ip;
       const recientes = (intentos.get(clave) || []).filter((t) => ahora() - t < 900000);
       intentos.set(clave, recientes);
       if (recientes.length >= 8) throw new Fallo(429, 'Demasiados intentos. Espera 15 minutos.');
-      const { version } = (await acceso()).datos;
-      const bien = igual(sinGuiones(b.clave), sinGuiones(claveDe(correo, anioCuba(ahora()), version)));
-      if (!bien || !correos.includes(correo)) { recientes.push(ahora()); throw new Fallo(401, 'Correo o contraseña incorrectos.'); }
-      return { sesion: { correo }, token: crearSesion(correo, version) };
+      const { datos, etag } = await acceso();
+      const correo = correoDe(datos, quien);
+      let c = correo && cuentaDe(datos, correo), bien = false;
+      const esTemporal = (r) => igual(sinGuiones(b.clave), sinGuiones(claveTemporal(correo, anioCuba(ahora()), datos.version, r)));
+      if (c?.propia) {
+        bien = igual(cifrar(b.clave, c.sal), c.hash);
+        if (!bien && c.recupera > ahora() && esTemporal(c.r + 1)) {
+          // Recuperación usada: se olvida la contraseña anterior y se cierran sus sesiones
+          guardarCuenta(datos, correo, { usuario: c.usuario, r: c.r + 1, n: c.n + 1 });
+          await escribir('prese/v2/acceso.json', datos, etag);
+          c = cuentaDe(datos, correo); bien = true;
+        }
+      } else if (c) bien = esTemporal(c.r);
+      if (!bien) { recientes.push(ahora()); throw new Fallo(401, 'Usuario o contraseña incorrectos.'); }
+      return { sesion: sesionDe(correo, c), token: crearSesion(correo, datos.version, c.n) };
     },
 
-    // «No me ha llegado»: reenvía la contraseña vigente, solo a un correo autorizado
+    // Elegir (la primera vez, obligatorio) o cambiar el usuario y la contraseña
+    async cambiarCuenta(token, b) {
+      const yo = await moderador(token, { pendiente: true });
+      const { datos, etag } = await acceso();
+      const c = cuentaDe(datos, yo.correo);
+      const usuario = String(b.usuario || '').trim().toLowerCase(), clave = String(b.clave || '');
+      if (c.propia && !igual(cifrar(b.actual, c.sal), c.hash)) throw new Fallo(400, 'La contraseña actual no es correcta.');
+      if (!/^[a-z0-9._-]{3,30}$/.test(usuario)) throw new Fallo(400, 'El usuario debe tener de 3 a 30 letras sin tilde, números, puntos o guiones.');
+      if (usuario.startsWith('mod-')) throw new Fallo(400, 'Elige un usuario tuyo, que no empiece por «mod-».');
+      if (correos.some((x) => x !== yo.correo && cuentaDe(datos, x).usuario === usuario)) throw new Fallo(400, 'Ese usuario ya está cogido.');
+      if (clave.length < 10 || clave.length > 100) throw new Fallo(400, 'La contraseña debe tener al menos 10 caracteres.');
+      if (sinGuiones(clave) === sinGuiones(claveTemporal(yo.correo, anioCuba(ahora()), datos.version, c.r))) throw new Fallo(400, 'Elige una contraseña distinta de la que te llegó.');
+      const sal = azar(16), n = c.n + 1;
+      guardarCuenta(datos, yo.correo, { usuario, sal, hash: cifrar(clave, sal), r: c.r, n });
+      await escribir('prese/v2/acceso.json', datos, etag);
+      return { sesion: { correo: yo.correo, usuario, cambiar: false }, token: crearSesion(yo.correo, datos.version, n) };
+    },
+
+    // «No me ha llegado» u «olvidé la contraseña»: solo escribe a un correo autorizado.
+    // La contraseña propia sigue valiendo hasta que se use la de recuperación.
     async reenviar(b) {
       listo();
-      const correo = texto(b.correo, 100).toLowerCase();
-      if (correos.includes(correo)) {
-        const { datos, etag } = await acceso();
+      const quien = texto(b.usuario || b.correo, 100).toLowerCase();
+      const { datos, etag } = await acceso();
+      const correo = correoDe(datos, quien);
+      if (correo) {
         const e = datos.enviados[correo];
         const anio = anioCuba(ahora());
         if (!e || e.anio !== anio || e.version !== datos.version || ahora() - e.t > 600000) {
-          await mandarClave(correo, anio, datos.version);
+          const c = cuentaDe(datos, correo);
+          await mandarClave(datos, correo, c.propia ? c.r + 1 : null);
+          if (c.propia) guardarCuenta(datos, correo, { usuario: c.usuario, sal: c.sal, hash: c.hash, r: c.r, n: c.n, recupera: ahora() + 86400000 });
           datos.enviados[correo] = { anio, version: datos.version, t: ahora() };
           await escribir('prese/v2/acceso.json', datos, etag);
         }
       }
-      return { mensaje: 'Si ese correo está autorizado, la contraseña está en camino (mira también en spam). Se puede pedir una vez cada 10 minutos.' };
+      return { mensaje: 'Si está autorizado, los datos van de camino a tu correo (mira también en spam). Se pueden pedir una vez cada 10 minutos.' };
     },
 
-    // Por si una contraseña se filtra: invalida todas, cierra sesiones y manda las nuevas
+    // Por si algo se filtra: anula todas las contraseñas, cierra sesiones y manda datos nuevos
     async cambiarClaves(token) {
       await moderador(token);
       const { datos, etag } = await acceso();
@@ -388,7 +449,9 @@ export function almacenCarpeta(fs, path, raiz) {
 export function almacenS3({ firmar, base }) {
   async function pedir(k, opciones) {
     const r = await firmar(`${base}/${k}`, opciones);
-    if (!r.ok && r.status !== 404) throw new Error('Almacén de archivos: error ' + r.status);
+    const metodo = opciones?.method || 'GET';
+    // 404 solo es normal al leer o borrar; al subir significa que el depósito no existe
+    if (!r.ok && !(r.status === 404 && metodo !== 'PUT')) throw new Error('Almacén de archivos: error ' + r.status);
     return r;
   }
   return {

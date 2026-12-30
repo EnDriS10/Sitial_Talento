@@ -1,7 +1,7 @@
 // /api/preseleccion — ver README («Preselección Nacional»).
 import { Readable } from 'node:stream';
 import { Fallo, MAX_PARTE, HORAS_SESION } from './_lib/preseleccion.js';
-import { obtener } from './_lib/preseleccion-entorno.js';
+import { obtener, estado } from './_lib/preseleccion-entorno.js';
 import { origenPermitido, ipDe } from './_lib/guard.js';
 
 const galleta = (req) => (/(?:^|;\s*)prese_ses=([^;]+)/.exec(req.headers.cookie || '') || [])[1] || '';
@@ -37,6 +37,7 @@ export default async function handler(req, res) {
     const token = galleta(req);
 
     if (req.method === 'GET') {
+      if (a === 'estado') return responder(res, 200, await estado());
       if (a === 'publico') return responder(res, 200, await s.publico(q.get('anio')), 'public, max-age=0, s-maxage=20, stale-while-revalidate=20');
       if (a === 'pdf') {
         const { datos, titulo } = await s.archivo(q.get('anio'), q.get('doc'), token);
@@ -67,6 +68,11 @@ export default async function handler(req, res) {
     if (a === 'salir') { ponerGalleta(req, res, ''); return responder(res, 200, {}); }
     if (a === 'entrar') {
       const r = await s.entrar(b, ipDe(req));
+      ponerGalleta(req, res, r.token);
+      return responder(res, 200, { sesion: r.sesion });
+    }
+    if (a === 'cuenta') {
+      const r = await s.cambiarCuenta(token, b);
       ponerGalleta(req, res, r.token);
       return responder(res, 200, { sesion: r.sesion });
     }

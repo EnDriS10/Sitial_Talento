@@ -56,55 +56,87 @@ test('Excel: la plantilla se escribe y se vuelve a leer igual (librería del rep
 // ── Contraseñas, permisos y publicación ──────────────────────────
 const PDF = Buffer.from('%PDF-1.4 ejemplo');
 const CORREOS = ['uno@ejemplo.com', 'dos@ejemplo.com'];
+const CLAVE = 'mi-clave-larga-1';
 async function montar() {
   const reloj = { t: Date.UTC(2027, 1, 1) }, buzon = [];
   const s = crearServicio({ almacen: almacenMemoria(), secreto: 's'.repeat(32), correos: CORREOS, ahora: () => reloj.t,
     enviar: async (para, asunto, texto) => buzon.push({ para, asunto, texto }) });
   await s.repartir();
-  const claveDe = (c) => /^ {4}(\S+)$/m.exec(buzon.findLast((m) => m.para === c).texto)[1];
-  const entrar = (c = CORREOS[0]) => s.entrar({ correo: c, clave: claveDe(c) }, 'ip-' + c);
-  const { token } = await entrar();
+  const ultimo = (c) => buzon.findLast((m) => m.para === c).texto;
+  const claveDe = (c) => /^ {4}(\S+)$/m.exec(ultimo(c))[1];
+  const usuarioDe = (c) => /Usuario: (\S+)/.exec(ultimo(c))[1];
+  const entrar = (usuario, clave, ip = 'ip') => s.entrar({ usuario, clave }, ip);
+  const primera = await entrar(usuarioDe(CORREOS[0]), claveDe(CORREOS[0]));
+  const { token } = await s.cambiarCuenta(primera.token, { usuario: 'cesar', clave: CLAVE });
   const v = await s.crearAnio(token, { anio: 2027 });
-  return { s, token, reloj, buzon, claveDe, entrar, v };
+  return { s, token, reloj, buzon, claveDe, usuarioDe, entrar, v };
 }
 const estado = (codigo) => (e) => e.estado === codigo;
 
-test('cada correo recibe su contraseña una sola vez al año, con el enlace de moderador', async () => {
-  const { s, buzon, claveDe, entrar, reloj } = await montar();
+test('cada correo recibe usuario y contraseña aleatorios y tiene que cambiarlos al entrar', async () => {
+  const { s, buzon, claveDe, usuarioDe, entrar } = await montar();
   assert.equal(buzon.length, 2);
-  assert.notEqual(claveDe(CORREOS[0]), claveDe(CORREOS[1]));
+  assert.notEqual(claveDe(CORREOS[1]), claveDe(CORREOS[0]));
+  assert.match(usuarioDe(CORREOS[1]), /^mod-[a-z0-9]{6}$/);
   assert.match(buzon[0].texto, /SITIAL DE TALENTOS CUBANOS[\s\S]*\/Preseleccion\?moderador/);
   await s.repartir();
-  await s.reenviar({ correo: CORREOS[0] });          // hace menos de 10 minutos: no se repite
-  await s.reenviar({ correo: 'intruso@ejemplo.com' });
+  await s.reenviar({ usuario: CORREOS[1] });          // hace menos de 10 minutos: no se repite
+  await s.reenviar({ usuario: 'intruso@ejemplo.com' });
   assert.equal(buzon.length, 2);
-  await entrar(CORREOS[1]);
-  const vieja = claveDe(CORREOS[0]), { token } = await entrar();
 
-  reloj.t = Date.UTC(2028, 0, 2);                    // año nuevo
-  await assert.rejects(s.datos(token, 2027), estado(401));
-  await assert.rejects(s.entrar({ correo: CORREOS[0], clave: vieja }, 'ip'), estado(401));
-  await s.repartir();
-  assert.equal(buzon.length, 4);
-  assert.match(buzon[3].asunto, /2028/);
-  assert.notEqual(claveDe(CORREOS[0]), vieja);
-  await entrar();
+  const r = await entrar(CORREOS[1], claveDe(CORREOS[1]));
+  assert.equal(r.sesion.cambiar, true);
+  for (const f of [() => s.datos(r.token, 2027), () => s.crearAnio(r.token, { anio: 2028 }), () => s.cambiarClaves(r.token)]) await assert.rejects(f, estado(403));
+  for (const mal of [{ usuario: 'cesar', clave: CLAVE }, { usuario: usuarioDe(CORREOS[1]), clave: CLAVE }, { usuario: 'gmo', clave: 'corta' }, { usuario: 'gmo', clave: claveDe(CORREOS[1]) }]) {
+    await assert.rejects(s.cambiarCuenta(r.token, mal), estado(400));
+  }
+  const n = await s.cambiarCuenta(r.token, { usuario: 'Gmo', clave: CLAVE });
+  assert.deepEqual(n.sesion, { correo: CORREOS[1], usuario: 'gmo', cambiar: false });
+  await s.datos(n.token, 2027);
+  await assert.rejects(s.datos(r.token, 2027), estado(401));             // la sesión provisional ya no vale
+  await assert.rejects(entrar(CORREOS[1], claveDe(CORREOS[1])), estado(401));
+  await entrar('gmo', CLAVE);
+  await assert.rejects(s.cambiarCuenta(n.token, { usuario: 'gmo', clave: 'otra-clave-larga', actual: 'no' }), estado(400));
 });
 
-test('cambiar las contraseñas anula las anteriores y las sesiones', async () => {
+test('recuperar el acceso no anula la contraseña hasta que se usa la nueva', async () => {
+  const { s, token, reloj, buzon, claveDe, entrar } = await montar();
+  reloj.t += 700000;
+  await s.reenviar({ usuario: 'cesar' });
+  assert.equal(buzon.length, 3);
+  await entrar('cesar', CLAVE);
+  await s.datos(token, 2027);
+  const r = await entrar('cesar', claveDe(CORREOS[0]));
+  assert.equal(r.sesion.cambiar, true);
+  await assert.rejects(s.datos(token, 2027), estado(401));
+  await assert.rejects(entrar('cesar', CLAVE), estado(401));
+});
+
+test('año nuevo: llegan datos nuevos, se conserva el usuario y hay que elegir contraseña', async () => {
+  const { s, token, reloj, buzon, claveDe, usuarioDe, entrar } = await montar();
+  reloj.t = Date.UTC(2028, 0, 2);
+  await assert.rejects(s.datos(token, 2027), estado(401));
+  await assert.rejects(entrar('cesar', CLAVE), estado(401));
+  await s.repartir();
+  assert.equal(buzon.length, 4);
+  assert.match(buzon.at(-1).asunto, /2028/);
+  assert.equal(usuarioDe(CORREOS[0]), 'cesar');
+  assert.equal((await entrar('cesar', claveDe(CORREOS[0]))).sesion.cambiar, true);
+});
+
+test('anular las contraseñas cierra las sesiones', async () => {
   const { s, token, claveDe, entrar } = await montar();
-  const vieja = claveDe(CORREOS[0]);
   await s.cambiarClaves(token);
   await assert.rejects(s.datos(token, 2027), estado(401));
-  await assert.rejects(s.entrar({ correo: CORREOS[0], clave: vieja }, 'ip'), estado(401));
-  await entrar();
+  await assert.rejects(entrar('cesar', CLAVE), estado(401));
+  await entrar('cesar', claveDe(CORREOS[0]));
 });
 
 test('un visitante no puede escribir ni ver lo oculto, y los intentos se frenan', async () => {
   const { s, v } = await montar();
   for (const token of ['', 'abc.def', Buffer.from('{"c":"uno@ejemplo.com","a":2027,"v":1,"exp":9e15}').toString('base64url') + '.firma']) {
     for (const f of [() => s.guardar(token, { anio: 2027, rev: v.rev, datos: vacio() }), () => s.datos(token, 2027), () => s.crearAnio(token, { anio: 2028 }),
-      () => s.restaurar(token, {}), () => s.cambiarClaves(token), () => s.subirParte(token, 'a'.repeat(32), 0, PDF), () => s.subirFin(token, {})]) {
+      () => s.restaurar(token, {}), () => s.cambiarClaves(token), () => s.cambiarCuenta(token, {}), () => s.subirParte(token, 'a'.repeat(32), 0, PDF), () => s.subirFin(token, {})]) {
       await assert.rejects(f, estado(401));
     }
   }
@@ -172,6 +204,12 @@ test('con un almacén S3 los PDF van allí y lo demás no; lo antiguo se sigue l
   assert.deepEqual([...s3.keys()], ['https://ejemplo/deposito/prese/pdf/x.pdf']);
   assert.deepEqual((await mixto.leer('prese/pdf/x.pdf')).datos, PDF);
   assert.deepEqual((await mixto.leer('prese/pdf/viejo.pdf')).datos, PDF);
+});
+
+test('S3: subir a un depósito que no existe da error', async () => {
+  const a = almacenS3({ base: 'https://ejemplo/mal', firmar: async () => new Response('', { status: 404 }) });
+  await assert.rejects(a.escribir('prese/pdf/x.pdf', PDF, { tipo: 'application/pdf' }), /404/);
+  assert.equal(await a.leer('prese/pdf/x.pdf'), null);
 });
 
 test('el servidor de correo sale de la cuenta que envía', () => {

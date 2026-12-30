@@ -295,11 +295,14 @@ Se cambia en `Data/temporadas/musica.json` (pistas, `peso`, `horas` y `dias` que
 `/Preseleccion?demo` enseña un año de ejemplo inventado.
 
 ### Moderadores
-No hay registro. Entran los correos de la variable `PRESE_CORREOS`, cada uno con **su contraseña**, que el servidor calcula y **envía por correo**. Cambia sola cada 1 de enero (hora de Cuba); la tarea diaria de Vercel la manda. Para añadir o quitar a alguien, se edita `PRESE_CORREOS` y se vuelve a desplegar.
+No hay registro. Solo tienen cuenta los correos de la variable `PRESE_CORREOS`. A cada uno le llega **un usuario y una contraseña aleatorios** y, la primera vez que entra, **tiene que cambiar los dos** (el servidor no le deja hacer nada antes). Para añadir o quitar a alguien, se edita `PRESE_CORREOS` y se vuelve a desplegar.
 
-- Botón **🔐 Moderadores** arriba en la página, o `/Preseleccion?moderador`.
-- «No me ha llegado: enviármela» la reenvía (una vez cada 10 minutos, solo a correos autorizados).
-- Pestaña *Contraseña*: anula todas y envía nuevas (por si alguna se filtra).
+- Botón **🔐 Moderadores** arriba en la página, o `/Preseleccion?moderador`. Se entra con el usuario o con el correo.
+- «No me ha llegado / olvidé la contraseña» escribe al correo de esa cuenta (una vez cada 10 minutos). La contraseña propia sigue valiendo hasta que se use la nueva.
+- Pestaña *Mi cuenta*: cambiar usuario o contraseña, o anular todas las contraseñas (por si algo se filtra).
+- Cada 1 de enero (hora de Cuba) llegan datos nuevos y hay que volver a elegir contraseña; el usuario se conserva.
+
+Las contraseñas propias se guardan cifradas (scrypt); nadie puede leerlas.
 
 ### Subir notas
 1. «+ Año» → pestaña *Notas* → «+ Nueva selectiva».
@@ -317,12 +320,13 @@ Los archivos (hasta 25 MB) y los avisos también tienen su interruptor público 
 
 | Variable | Qué es |
 |---|---|
-| `PRESE_SECRET` | Cadena larga al azar (32 o más). De ella salen las contraseñas: si se cambia, cambian todas. |
+| `PRESE_SECRET` | Cadena larga al azar (32 o más). De ella salen las contraseñas provisionales y las sesiones. |
 | `PRESE_CORREOS` | Correos de los moderadores, separados por comas. |
 | `PRESE_CORREO_ENVIO` | Cuenta que envía los correos (Yahoo o Gmail), p. ej. `tchoquimica@yahoo.com`. |
 | `PRESE_CORREO_CLAVE` | «Contraseña de aplicación» de esa cuenta, no la normal. Yahoo: *Seguridad de la cuenta → Conexiones externas → Crear contraseña de aplicación*. Gmail: <https://myaccount.google.com/apppasswords>. |
 
 3. *Redeploy*.
+4. Abre `/api/preseleccion?a=estado`: dice qué está bien y qué falta (sin mostrar ningún secreto).
 
 #### Más espacio para los PDF (opcional)
 Blob gratis da 1 GB. Con estas variables los PDF van a un almacén compatible con S3 (las notas siguen en Blob):

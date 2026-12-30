@@ -28,27 +28,27 @@ export async function abrirModeracion({ anio: pedido, alCerrar }) {
   const s = await api('yo');
   if (!s.configurado) throw new Error('El acceso de moderador todavía no está configurado en el servidor (ver README).');
   verPublico(false);
-  if (s.sesion) { yo = s.sesion; await elegirAnio(pedido); } else formularioEntrada();
+  if (s.sesion) { yo = s.sesion; if (yo.cambiar) formularioCuenta(pedido); else await elegirAnio(pedido); } else formularioEntrada();
 }
 
 // ── Entrar ──
 function formularioEntrada() {
   zona.innerHTML = `<form class="pr-card pr-form pr-entrar" id="pr-entrar">
     <h3>🔐 Acceso de moderadores</h3>
-    <p class="pr-suave">La contraseña llega a tu correo y cambia cada año.</p>
-    <label>Correo<input name="correo" type="email" required autocomplete="username" autocapitalize="none"></label>
+    <p class="pr-suave">Tu usuario y contraseña provisionales llegan a tu correo.</p>
+    <label>Usuario o correo<input name="usuario" required autocomplete="username" autocapitalize="none"></label>
     <label>Contraseña<input name="clave" type="password" required autocomplete="current-password"></label>
     <div class="pr-botones"><button class="pr-btn primario">Entrar</button>${boton('volver', 'Volver')}</div>
-    <div>${boton('reenviar', 'No me ha llegado: enviármela', 'enlace')}</div>
+    <div>${boton('reenviar', 'No me ha llegado / olvidé la contraseña', 'enlace')}</div>
     <p class="pr-msg" id="pr-msg" role="status"></p></form>`;
   zona.oninput = zona.onchange = zona.onpaste = null;
   zona.onclick = (e) => {
     const a = e.target.closest('[data-accion]')?.dataset.accion;
     if (a === 'volver') salirDelPanel();
     if (a === 'reenviar') {
-      const correo = $('[name=correo]').value.trim();
-      if (!correo) return mensaje('Escribe primero tu correo.', true);
-      intentar(async () => mensaje((await api('reenviar', { body: { correo } })).mensaje));
+      const usuario = $('[name=usuario]').value.trim();
+      if (!usuario) return mensaje('Escribe primero tu usuario o tu correo.', true);
+      intentar(async () => mensaje((await api('reenviar', { body: { usuario } })).mensaje));
     }
   };
   $('#pr-entrar').onsubmit = async (e) => {
@@ -56,8 +56,37 @@ function formularioEntrada() {
     try {
       yo = (await api('entrar', { body: Object.fromEntries(new FormData(e.target)) })).sesion;
       // Si la sesión caducó a mitad de edición, se vuelve sin perder lo escrito
-      if (datos) panel(); else await elegirAnio();
+      if (yo.cambiar) formularioCuenta(); else if (datos) panel(); else await elegirAnio();
     } catch (err) { mensaje(err.message, true); }
+  };
+}
+
+// ── Usuario y contraseña propios ──
+function camposCuenta(conActual) {
+  return `${conActual ? '<label>Contraseña actual<input name="actual" type="password" required autocomplete="current-password"></label>' : ''}
+    <label>Usuario<input name="usuario" required minlength="3" maxlength="30" autocomplete="username" autocapitalize="none" value="${yo.usuario.startsWith('mod-') ? '' : esc(yo.usuario)}"></label>
+    <label>Contraseña nueva (mínimo 10 caracteres)<input name="clave" type="password" required minlength="10" autocomplete="new-password"></label>
+    <label>Repite la contraseña<input name="repetida" type="password" required autocomplete="new-password"></label>`;
+}
+async function guardarCuenta(form, despues) {
+  const { repetida, ...body } = Object.fromEntries(new FormData(form));
+  if (body.clave !== repetida) return mensaje('Las dos contraseñas no coinciden.', true);
+  try { yo = (await api('cuenta', { body })).sesion; form.reset(); await despues(); }
+  catch (err) { if (err.estado === 401) formularioEntrada(); mensaje(err.message, true); }
+}
+// La primera vez es obligatorio: hasta entonces el servidor no deja hacer nada más
+function formularioCuenta(pedido) {
+  zona.innerHTML = `<form class="pr-card pr-form pr-entrar" id="pr-cuenta">
+    <h3>👋 Elige tu usuario y contraseña</h3>
+    <p class="pr-suave">Es la primera vez que entras (${esc(yo.correo)}). Cámbialos por los tuyos para continuar.</p>
+    ${camposCuenta(false)}
+    <div class="pr-botones"><button class="pr-btn primario">Guardar y entrar</button>${boton('volver', 'Volver')}</div>
+    <p class="pr-msg" id="pr-msg" role="status"></p></form>`;
+  zona.oninput = zona.onchange = zona.onpaste = null;
+  zona.onclick = (e) => { if (e.target.closest('[data-accion=volver]')) salirDelPanel(); };
+  $('#pr-cuenta').onsubmit = (e) => {
+    e.preventDefault();
+    guardarCuenta(e.target, async () => { if (datos) panel(); else await elegirAnio(pedido); });
   };
 }
 
@@ -87,12 +116,12 @@ function cargarDatos(v) {
 }
 
 // ── Panel ──
-const PESTANAS = [['selectivas', '🏆 Notas'], ['materiales', '📚 Archivos'], ['avisos', '📣 Avisos'], ['calendario', '🗓️ Calendario'], ['profesores', '👩‍🏫 Profesores'], ['acuerdo', '🤝 Acuerdo'], ['historial', '🕘 Historial'], ['cuenta', '🔑 Contraseña']];
+const PESTANAS = [['selectivas', '🏆 Notas'], ['materiales', '📚 Archivos'], ['avisos', '📣 Avisos'], ['calendario', '🗓️ Calendario'], ['profesores', '👩‍🏫 Profesores'], ['acuerdo', '🤝 Acuerdo'], ['historial', '🕘 Historial'], ['cuenta', '🔑 Mi cuenta']];
 
 function panel() {
   zona.innerHTML = `
     <div class="pr-barra">
-      <span>👤 ${esc(yo.correo)}</span>
+      <span>👤 ${esc(yo.usuario)}</span>
       ${anios.length ? `<select id="pr-manio" aria-label="Año">${anios.map((a) => `<option${a === anio ? ' selected' : ''}>${a}</option>`).join('')}</select>` : ''}
       ${boton('nuevo-anio', '+ Año')}${boton('volver', 'Ver página')}${boton('salir', 'Cerrar sesión')}
     </div>
@@ -167,12 +196,15 @@ async function cuerpo() {
     c.innerHTML = `<div class="pr-card"><b>Versiones anteriores</b>${servidor.versiones.map((v) => `<div class="pr-fila"><span>Antes del cambio de ${esc(v.quien)} · ${cuando(v.cuando)}</span>${boton('restaurar:' + v.id, 'Restaurar')}</div>`).join('') || '<p>Ninguna todavía.</p>'}</div>
       <div class="pr-card"><b>Quién cambió qué</b><ul>${servidor.cambios.map((h) => `<li>${cuando(h.cuando)} · ${esc(h.quien)} ${esc(h.accion)}</li>`).join('')}</ul></div>`;
   } else if (pestana === 'cuenta') {
-    c.innerHTML = `<div class="pr-card pr-form"><p>La contraseña cambia sola el 1 de enero y llega por correo. Si crees que alguien más la conoce, cámbiala ya: se anulan las de todos los moderadores, se cierran las sesiones y cada uno recibe la suya nueva.</p><div>${boton('cambiar-claves', 'Cambiar las contraseñas ahora')}</div></div>`;
+    c.innerHTML = `<form class="pr-card pr-form" id="pr-micuenta"><b>Cambiar mi usuario o contraseña</b><p class="pr-suave">${esc(yo.correo)}</p>${camposCuenta(true)}<div><button class="pr-btn primario">Guardar</button></div></form>
+      <div class="pr-card pr-form"><p>El 1 de enero llegan datos nuevos el 1 de enero por correo y hay que volver a elegir contraseña. Si crees que alguien más conoce una, anúlalas todas: se cierran las sesiones y cada moderador recibe datos nuevos.</p><div>${boton('cambiar-claves', 'Anular todas las contraseñas ahora')}</div></div>`;
+    $('#pr-micuenta').onsubmit = (e) => { e.preventDefault(); guardarCuenta(e.target, async () => { panel(); mensaje('Usuario y contraseña guardados.'); }); };
   }
 }
 
 function alEscribir(e) {
   const t = e.target;
+  if (t.closest('#pr-micuenta')) return;
   const s = datos?.selectivas.find((x) => x.id === abierta);
   if (t.dataset.punto !== undefined) {
     const pid = t.closest('tr').dataset.pid, i = Number(t.dataset.punto), v = t.value.trim(), n = numero(v);
@@ -250,6 +282,7 @@ function cargarXlsx() {
 
 async function alCambiar(e) {
   const t = e.target;
+  if (t.closest('#pr-micuenta')) return;
   if (t.id === 'pr-manio') {
     if (sucio && !confirm('Hay cambios sin guardar. ¿Cambiar de año y perderlos?')) { t.value = anio; return; }
     await intentar(async () => { cargarDatos(await api('datos', { params: { anio: t.value } })); abierta = null; panel(); });
