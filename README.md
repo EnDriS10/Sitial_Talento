@@ -319,8 +319,8 @@ Los archivos (hasta 25 MB) y los avisos también tienen su interruptor público 
 |---|---|
 | `PRESE_SECRET` | Cadena larga al azar (32 o más). De ella salen las contraseñas: si se cambia, cambian todas. |
 | `PRESE_CORREOS` | Correos de los moderadores, separados por comas. |
-| `PRESE_GMAIL` | Cuenta de Gmail que envía los correos. |
-| `PRESE_GMAIL_CLAVE` | «Contraseña de aplicación» de esa cuenta (necesita verificación en dos pasos): <https://myaccount.google.com/apppasswords>. |
+| `PRESE_CORREO_ENVIO` | Cuenta que envía los correos (Yahoo o Gmail), p. ej. `tchoquimica@yahoo.com`. |
+| `PRESE_CORREO_CLAVE` | «Contraseña de aplicación» de esa cuenta, no la normal. Yahoo: *Seguridad de la cuenta → Conexiones externas → Crear contraseña de aplicación*. Gmail: <https://myaccount.google.com/apppasswords>. |
 
 3. *Redeploy*.
 

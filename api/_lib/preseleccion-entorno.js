@@ -1,4 +1,4 @@
-// Une el servicio de la Preselección con Vercel: almacén, correo (Gmail) y variables.
+// Une el servicio de la Preselección con Vercel: almacén, correo (Yahoo o Gmail) y variables.
 import { crearServicio, almacenBlob, almacenCarpeta, listaCorreos } from './preseleccion.js';
 
 async function crearAlmacen() {
@@ -10,14 +10,22 @@ async function crearAlmacen() {
   return null;
 }
 
+// Servidor de salida según la cuenta que envía (Yahoo o Gmail)
+export function servidorDe(correo) {
+  const dominio = String(correo).split('@')[1]?.toLowerCase() || '';
+  if (/^(yahoo\.|ymail\.|rocketmail\.)/.test(dominio)) return 'smtp.mail.yahoo.com';
+  return /^(gmail|googlemail)\.com$/.test(dominio) ? 'smtp.gmail.com' : null;
+}
+
 async function crearEnvio() {
-  const usuario = process.env.PRESE_GMAIL, clave = (process.env.PRESE_GMAIL_CLAVE || '').replace(/\s/g, '');
-  if (usuario && clave) {
+  const usuario = (process.env.PRESE_CORREO_ENVIO || '').trim(), clave = (process.env.PRESE_CORREO_CLAVE || '').replace(/\s/g, '');
+  const host = servidorDe(usuario);
+  if (host && clave) {
     const { default: nodemailer } = await import('nodemailer');
-    const t = nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user: usuario, pass: clave } });
+    const t = nodemailer.createTransport({ host, port: 465, secure: true, auth: { user: usuario, pass: clave } });
     return (para, asunto, texto) => t.sendMail({ from: `"Sitial de Talentos Cubanos" <${usuario}>`, to: para, subject: asunto, text: texto });
   }
-  // En tu ordenador, sin Gmail, el correo se ve en la consola
+  // En tu ordenador, sin cuenta de envío, el correo se ve en la consola
   if (process.env.PRESE_DIR && !process.env.VERCEL) return async (para, asunto, texto) => console.log(`\n── correo para ${para}: ${asunto}\n${texto}\n──`);
   return null;
 }

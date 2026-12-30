@@ -8,6 +8,7 @@ import { RAIZ, leer } from './helpers.mjs';
 import { notaFila, rankingSelectiva, rankingGeneral } from '../Assets/js/preseleccion/promedios.js';
 import { validarHoja, leerLibro, crearPlantilla } from '../Assets/js/preseleccion/excel.js';
 import { crearServicio, almacenMemoria, sanear, vacio, listaCorreos } from '../api/_lib/preseleccion.js';
+import { servidorDe } from '../api/_lib/preseleccion-entorno.js';
 
 const Q = [{ max: 20 }, { max: 30 }];
 const P = ['a', 'b', 'c', 'd'].map((id) => ({ id, nombre: id.toUpperCase(), provincia: '' }));
@@ -154,6 +155,12 @@ test('el servidor rechaza notas fuera de rango, nombres repetidos y archivos que
   await s.subirParte(token, 'c'.repeat(32), 0, Buffer.from('<html>'));
   await assert.rejects(s.subirFin(token, { subida: 'c'.repeat(32), partes: 1 }), /no es un PDF/);
   assert.deepEqual(listaCorreos(' Uno@Ejemplo.com; dos@ejemplo.com,basura '), CORREOS);
+});
+
+test('el servidor de correo sale de la cuenta que envía', () => {
+  assert.equal(servidorDe('tchoquimica@yahoo.com'), 'smtp.mail.yahoo.com');
+  assert.equal(servidorDe('a@gmail.com'), 'smtp.gmail.com');
+  assert.equal(servidorDe(''), null);
 });
 
 test('la sección está visible en el Inicio, el menú y el sitemap', () => {

@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════
 // Preselección Nacional: contraseñas anuales, datos, archivos y permisos.
 // TODOS los permisos se comprueban aquí; el navegador no decide nada.
-// Almacén y correo se inyectan (Vercel Blob y Gmail, o memoria en los tests).
+// Almacén y correo se inyectan (Vercel Blob y correo, o memoria en los tests).
 // ════════════════════════════════════════════════════════════════════
 import crypto from 'node:crypto';
 import { rankingSelectiva, rankingGeneral } from '../../Assets/js/preseleccion/promedios.js';
@@ -134,7 +134,7 @@ export function crearServicio({ almacen, secreto, correos = [], enviar, web = 'h
   const sinGuiones = (c) => String(c || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
   async function mandarClave(correo, anio, version) {
-    if (!enviar) throw new Fallo(503, 'El correo no está configurado en el servidor (PRESE_GMAIL y PRESE_GMAIL_CLAVE).');
+    if (!enviar) throw new Fallo(503, 'El correo no está configurado en el servidor (PRESE_CORREO_ENVIO y PRESE_CORREO_CLAVE).');
     await enviar(correo, `Sitial de Talentos Cubanos — contraseña de moderador ${anio}`, [
       'SITIAL DE TALENTOS CUBANOS', 'Preselección Nacional · Acceso de moderador', '',
       `Esta es tu contraseña para ${anio}:`, '', '    ' + claveDe(correo, anio, version), '',
