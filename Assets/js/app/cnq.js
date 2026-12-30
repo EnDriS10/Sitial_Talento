@@ -360,6 +360,7 @@ function _statsCambiarModo(modo) {
     if (olGrupo) olGrupo.style.display = modo === 'intl' ? '' : 'none';
     _statsPoblarAños();
     renderEstadisticasProvincias();
+    _sincronizarURL();
 }
 
 function _statsToggleVista() {
@@ -1561,6 +1562,7 @@ function cnqAbrirAnio(año) {
     const g = document.getElementById('cnq-selector-grado');
     if (g) g.value = 'todos';
     _cnqFiltroChanged();
+    _sincronizarURL();
     window.scrollTo({ top: 0 });
 }
 

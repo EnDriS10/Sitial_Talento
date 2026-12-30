@@ -109,6 +109,8 @@ function _sincronizarURL() {
             const sub = window._cnqSubActual;
             if (sub && _cnqSubPath[sub]) subPath = _cnqSubPath[sub];
             if (sub === 'equipos' && window._eqxUltimo) subPath += '/' + window._eqxUltimo;
+            if (sub === 'ranking' && window._cnqAnioRank) subPath += '/' + window._cnqAnioRank;
+            if (sub === 'estadisticas') subPath += window._statsModo === 'intl' ? '/Internacional' : '/Nacional';
         } else if (p === 'honor') {
             if (_honorCategoriaActual && _honorSubPath[_honorCategoriaActual]) {
                 subPath = _honorSubPath[_honorCategoriaActual];
@@ -215,7 +217,7 @@ function _actualizarSEO(p, path) {
         let entry = dict[p] || dict.inicio;
         // Si hay subsección activa (p.ej. eventos → IChO, cnq → Ranking,
         // honor → Entrenadores), usamos su título/descr. más específicos.
-        const ultimoSegmento = path.split('/').filter(Boolean).pop();
+        const ultimoSegmento = path.split('/').filter(Boolean).reverse().find(s => entry.sub && entry.sub[s]);
         if (entry.sub && ultimoSegmento && entry.sub[ultimoSegmento]) entry = entry.sub[ultimoSegmento];
 
         document.title = entry.t;

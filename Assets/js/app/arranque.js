@@ -116,9 +116,11 @@ const _origInit = () => {
         if (sel) { sel.value = _pathToEventosOl[resto[0]]; cargarTabla(); statsParaEvento(); }
     } else if (PAGINA === 'cnq' && resto[0] && _pathToCnqSub[resto[0]]) {
         const sub = _pathToCnqSub[resto[0]], año = /^\d{4}$/.test(resto[1] || '') ? resto[1] : null;
+        if (sub === 'estadisticas') window._statsModo = resto[1] === 'Internacional' ? 'intl' : 'cnq';
         Promise.resolve(window._datosSitialListos).then(() => mostrarSubseccionCNQ(sub)).then(() => {
             if (!año) return;
             if (sub === 'equipos') _eqxAbrir(año);
+            else if (sub === 'ranking') { if ((window.añosCNQ || []).includes(Number(año))) cnqAbrirAnio(Number(año)); }
             else if (sub === 'concurso') setTimeout(() => _cnqIrAlAño(Number(año)), 250);
         });
     } else if (PAGINA === 'honor' && resto[0] && _pathToHonorSub[resto[0]]) {
