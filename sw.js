@@ -25,7 +25,7 @@
    Para forzar que todos los usuarios renueven la caché de la "carcasa"
    tras un cambio grande, sube VERSION.
    ══════════════════════════════════════════════════════════════ */
-const VERSION   = 'v43';
+const VERSION   = 'v45';
 const SHELL     = 'sitial-shell-' + VERSION;
 // Datos e imágenes conservan nombre fijo: subir VERSION no obliga a volver a descargarlos.
 const DATA      = 'sitial-data-v33';
@@ -39,7 +39,8 @@ const PRECACHE_SHELL = [
   '', 'index.html', 'media.html', 'noticias.html', 'Banco_Problemas.html',
   'equipo.html', 'persona.html', 'offline.html', 'manifest.webmanifest',
   'Problem_Data/visor.html',
-  'Pages/Historial_Eventos.html', 'Pages/Historial_Medallas.html', 'Pages/Olimpiada_Cubana.html', 'Pages/Honor_Merece.html', 'Pages/Contacto.html',
+  'Pages/Historial_Eventos.html', 'Pages/Historial_Medallas.html', 'Pages/Olimpiada_Cubana.html', 'Pages/Honor_Merece.html', 'Pages/Contacto.html', 'Pages/Preseleccion.html',
+  'Assets/css/preseleccion.css', 'Assets/js/preseleccion/vista.js', 'Assets/js/preseleccion/moderador.js', 'Assets/js/preseleccion/datos.js', 'Assets/js/preseleccion/promedios.js', 'Assets/js/preseleccion/excel.js',
   'Assets/css/app.css', 'Assets/js/app/marco.js', 'Assets/js/app/i18n.js', 'Assets/js/app/interfaz.js', 'Assets/js/app/honor.js', 'Assets/js/app/comun.js', 'Assets/js/app/arranque.js', 'Assets/js/app/historial.js', 'Assets/js/app/fotos.js', 'Assets/js/app/navegacion.js', 'Assets/js/app/inicio.js', 'Assets/js/app/cnq.js', 'Assets/js/app/estadisticas.js',
   'Assets/css/modern-ui.css', 'Assets/js/comun/modern-ui.js', 'Assets/css/typography.css', 'Assets/js/funciones/equipos.js', 'Assets/js/funciones/personas.js',
   'Assets/js/comun/pwa.js', 'Assets/js/comun/a11y.js', 'Assets/js/comun/buscar.js', 'Assets/js/funciones/tools.js', 'Assets/js/comun/chatbot.js',
@@ -105,7 +106,10 @@ function conTimeout(promise, ms) {
 // La respuesta de red se guarda aunque llegue después del límite de espera: así
 // con conexión lenta se muestra la copia y queda actualizada para la próxima vez.
 function pedirYGuardar(event, req, cache) {
-  const net = fetch(req);
+  // Lo propio se pregunta siempre al servidor («no-cache»): si no, la caché del navegador
+  // devolvía el archivo viejo y se quedaba guardado (botones y menú sin actualizar).
+  const propio = req.mode !== 'navigate' && new URL(req.url).origin === self.location.origin;
+  const net = fetch(req, propio ? { cache: 'no-cache' } : undefined);
   event.waitUntil(net.then((r) => (r && r.ok ? cache.put(req, r.clone()) : null)).catch(() => {}));
   return net;
 }

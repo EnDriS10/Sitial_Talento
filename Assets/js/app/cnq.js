@@ -282,7 +282,7 @@ function _statsCalcularPonderadoPorTipo() {
 
 // Universo de registros para el modo/filtro actual, SIN filtrar aún por año.
 function _statsRecordsBase(modo) {
-    if (modo === 'cnq') return (window.datosCNQ || []).slice();
+    if (modo === 'cnq') return (window.datosCNQ || []).filter(r => !r.provisional);   // lo provisional no cuenta por provincias
     const otras = (typeof datosOtras !== 'undefined') ? datosOtras : [];
     const sel = document.getElementById('stats-selector-olimpiada');
     const ol  = sel ? sel.value : 'general';
@@ -296,7 +296,7 @@ function _statsRecordsBase(modo) {
 function _statsAñosDatos(modo) {
     const otras = (typeof datosOtras !== 'undefined') ? datosOtras : [];
     const recs = modo === 'cnq'
-        ? (window.datosCNQ || [])
+        ? (window.datosCNQ || []).filter(r => !r.provisional)
         : Object.values(todasLasOlimpiadas).flat().concat(otras);
     const años = recs.map(r => r.año).filter(a => typeof a === 'number' && !isNaN(a));
     if (!años.length) return { min: null, max: null };
@@ -878,6 +878,14 @@ function renderCNQRanking() {
 
     const prov = window.nombreProvincia || {};
     const lang = window._lang || 'es';
+
+    // Aviso grande mientras se vea alguna edición con resultados provisionales
+    const aviso = document.getElementById('cnq-provisional');
+    if (aviso) {
+        const años = [...new Set(filtrados.filter(r => r.provisional).map(r => r.año))];
+        aviso.hidden = !años.length;
+        aviso.textContent = (lang === 'en' ? 'Provisional results ' : 'Resultados provisionales ') + años.join(', ');
+    }
     const gradoLabel = {
         'décimo':    lang==='en' ? '10th' : 'Décimo',
         'onceno':    lang==='en' ? '11th' : 'Onceno',

@@ -151,6 +151,7 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
                 <label><strong id="cnq-lbl-grado" data-i18n="cnq.label.grade">Grado:</strong></label>
                 <select class="custom-select" id="cnq-selector-grado" onchange="_cnqFiltroChanged()">
                     <option value="todos" data-i18n-opt="cnq.grade.all">Todos</option>
+                    <option value="noveno" data-i18n-opt="cnq.grade.9">Noveno</option>
                     <option value="décimo" data-i18n-opt="cnq.grade.10">Décimo</option>
                     <option value="onceno" data-i18n-opt="cnq.grade.11">Onceno</option>
                     <option value="duodécimo" data-i18n-opt="cnq.grade.12">Duodécimo</option>
@@ -166,6 +167,8 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
                     <button class="sort-btn" id="cnq-sort-nombre" onclick="cnqOrdenar('nombre', this)"><span data-i18n="eventos.sort.name">Nombre</span> <span class="sort-icon">↕</span></button>
                 </div>
             </div>
+
+            <p id="cnq-provisional" role="status" hidden style="color:#d10000;font-size:clamp(26px,7vw,46px);font-weight:800;text-align:center;text-transform:uppercase;line-height:1.15;margin:0 0 18px;"></p>
 
             <div class="tabla-wrapper">
                 <table id="cnq-tabla">
