@@ -25,10 +25,28 @@ const verPublico = (v) => { document.getElementById('pr-publico').hidden = !v; z
 
 export async function abrirModeracion({ anio: pedido, alCerrar }) {
   cerrar = alCerrar;
-  const s = await api('yo');
-  if (!s.configurado) throw new Error('El acceso de moderador todavía no está configurado en el servidor (ver README).');
+  // Lo primero, abrir el panel: así siempre se ve algo, también si el servidor falla
   verPublico(false);
+  zona.onclick = zona.oninput = zona.onchange = zona.onpaste = null;
+  zona.innerHTML = '<p class="pr-vacio">⏳ Abriendo el acceso de moderadores…</p>';
+  zona.scrollIntoView({ block: 'start' });
+  let s;
+  try { s = await api('yo'); }
+  catch (e) { return avisoAcceso(e.message); }
+  if (!s.configurado) return avisoAcceso('El acceso de moderador todavía no está configurado en el servidor.');
   if (s.sesion) { yo = s.sesion; if (yo.cambiar) formularioCuenta(pedido); else await elegirAnio(pedido); } else formularioEntrada();
+}
+
+// Si no se puede entrar, se explica en la página qué falta (sin mostrar ninguna clave)
+async function avisoAcceso(motivo) {
+  zona.innerHTML = `<div class="pr-card pr-form pr-entrar"><h3>⚠️ No se puede entrar todavía</h3><p>${esc(motivo)}</p><ul id="pr-revision"><li>Revisando la configuración…</li></ul>
+    <div class="pr-botones">${boton('volver', 'Volver')}</div></div>`;
+  zona.onclick = (e) => { if (e.target.closest('[data-accion=volver]')) salirDelPanel(); };
+  let filas;
+  try { filas = Object.entries(await api('estado')).map(([k, v]) => `<li><b>${esc(k)}:</b> ${esc(v)}</li>`).join(''); }
+  catch (e) { filas = `<li>El servidor no responde (${esc(e.estado || 'sin conexión')}). Revisa en Vercel que el último despliegue esté en «Ready» y mira sus «Logs».</li>`; }
+  const lista = $('#pr-revision');
+  if (lista) lista.innerHTML = filas;
 }
 
 // ── Entrar ──

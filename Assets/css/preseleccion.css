@@ -8,8 +8,9 @@
 .pr-hero-top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:flex-start}
 .pr-hero h2{font-size:clamp(1.4rem,5vw,2rem);letter-spacing:-.02em;line-height:1.2}
 .pr-hero p{color:rgba(255,255,255,.65);font-size:14px;margin-top:4px}
-#pr-mod{background:rgba(240,200,74,.12);border:1px solid var(--gold);color:#f5d060;border-radius:999px;padding:9px 16px;font:700 13px var(--font-primary,'DM Sans',sans-serif);cursor:pointer;position:relative;z-index:1}
-#pr-mod:hover{background:rgba(240,200,74,.25)}
+.pr-mod-fila{display:flex;justify-content:flex-end;margin:0 0 12px}
+#pr-mod{background:#0c2150;border:1px solid var(--gold);color:#f5d060;border-radius:999px;padding:9px 16px;font:700 13px var(--font-primary,'DM Sans',sans-serif);cursor:pointer}
+#pr-mod:hover{background:#14306b}
 #pr-anios{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .pr-anio{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:8px 18px;font:700 15px var(--font-primary,'DM Sans',sans-serif);cursor:pointer}
 .pr-anio.activo{background:var(--gold);border-color:var(--gold);color:#04122b}

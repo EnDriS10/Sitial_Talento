@@ -139,7 +139,7 @@ async function moderar() {
     const { abrirModeracion } = await import('./moderador.js');
     await abrirModeracion({ anio: pedido, alCerrar: () => { $('pr-publico').hidden = false; cargar(); } });
   } catch (e) {
-    alert(e.message);
+    alert('No se pudo abrir el acceso. Recarga la página e inténtalo de nuevo. (' + e.message + ')');
   } finally {
     boton.disabled = false;
   }
