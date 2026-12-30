@@ -1854,3 +1854,36 @@
         .viz-mas .viz-lista { max-width: 420px; margin: 8px auto 0; text-align: left; }
         @media (max-width: 560px) { .viz { grid-template-columns: 1fr; } .viz-tarta svg { width: 180px; height: 180px; } .viz-lista { flex-basis: 100%; } }
 
+
+/* ── Ranking CNQ por años ── */
+#cnq-anios[hidden], #cnq-anio-detalle[hidden], .cnq-anio-card[hidden] { display: none; }
+.anio-buscar { position: sticky; top: 60px; z-index: 5; width: 100%; box-sizing: border-box; padding: 13px 16px; margin-bottom: 14px; font-size: 16px; border-radius: 12px; border: 2px solid var(--accent); background: var(--card-bg); color: var(--text); }
+.cnq-anios-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.cnq-anio-card { display: flex; flex-direction: column; gap: 6px; text-align: left; cursor: pointer; font-family: inherit; color: var(--text); background: var(--card-bg); border: 1px solid var(--border); border-left: 6px solid var(--gold); border-radius: 14px; padding: 16px 18px; }
+.cnq-anio-card:nth-child(4n+2) { border-left-color: var(--accent); }
+.cnq-anio-card:nth-child(4n+3) { border-left-color: var(--cu-red); }
+.cnq-anio-card:nth-child(4n) { border-left-color: #2e9e6b; }
+.cnq-anio-card b { font-size: 34px; color: var(--navy-text); }
+.cnq-anio-card em { font-style: normal; font-weight: 700; color: var(--accent); }
+@media (max-width: 640px) { .cnq-anios-grid { grid-template-columns: 1fr; } }
+#cnq-anio-titulo { margin: 12px 0; color: var(--navy-text); }
+#cnq-anio-detalle #cnq-selector-año, #cnq-anio-detalle #cnq-lbl-año, #cnq-anio-detalle #cnq-tabla tr > :first-child:not(.no-results) { display: none; }
+.cnq-resumen { margin-top: 20px; overflow-x: auto; }
+.cnq-resumen table { width: 100%; text-align: center; }
+.cnq-resumen th, .cnq-resumen td { padding: 9px 6px; text-align: center; }
+.cnq-stats { margin-top: 16px; }
+.cnq-stats summary { cursor: pointer; font-weight: 700; font-size: 16px; color: var(--navy-text); padding: 10px 0; }
+.cnq-nota { font-size: 13px; color: var(--text-muted); }
+.cnq-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; }
+.cnq-stat { background: var(--card-bg); border: 1px solid var(--border); border-top: 5px solid; border-radius: 14px; padding: 14px 12px; }
+.cnq-stat h4 { margin: 0 0 8px; color: var(--navy-text); }
+.cnq-stat-cifras { display: flex; gap: 18px; flex-wrap: wrap; font-size: 12px; color: var(--text-muted); }
+.cnq-stat-cifras b { display: block; font-size: 22px; color: var(--navy-text); }
+.cnq-stat svg { width: 100%; height: auto; color: var(--text); }
+.cnq-stat svg text { fill: currentColor; font-size: 10px; text-anchor: middle; }
+@media (max-width: 640px) {
+    .cnq-resumen table { min-width: 0 !important; table-layout: fixed; font-size: 12px; }
+    .cnq-resumen th, .cnq-resumen td { padding: 8px 1px; letter-spacing: 0; overflow-wrap: anywhere; }
+    .cnq-resumen th { font-size: 9px; text-transform: none; }
+}
+#cnq-anio-extra .cnq-resumen th, #cnq-anio-extra .cnq-resumen td { display: table-cell !important; }

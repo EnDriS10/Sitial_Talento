@@ -93,12 +93,13 @@ function pintar() {
   if (!estado) return;
   const cont = $('pr-contenido');
   // El 2027 se ofrece siempre, aunque el moderador aún no lo haya creado
-  const anios = estado.anios.length ? estado.anios : [2027];
+  const anios = (estado.anios.length ? [...estado.anios] : [2027]).sort((a, b) => b - a);
   $('pr-anios').innerHTML = anios.map((a) => `<button type="button" class="pr-anio${a === pedido ? ' activo' : ''}" data-anio="${a}">${a}</button>`).join('');
   $('pr-anios').hidden = !pedido;
   if (!pedido) {
     cont.onclick = null;
-    cont.innerHTML = `<p class="pr-suave">${tx('Elige un año', 'Choose a year')}</p><div class="pr-grid">${anios.map((a) => `<button type="button" class="pr-card pr-tarjeta-anio" data-anio="${a}"><b>${a}</b><span>${tx('Preselección Nacional', 'National Pre-selection')}</span><em>${tx('Ver', 'Open')} →</em></button>`).join('')}</div>`;
+    cont.innerHTML = `<p class="pr-suave">${tx('Elige un año', 'Choose a year')}</p><input type="search" id="pr-buscar-anio" class="anio-buscar" inputmode="numeric" maxlength="4" placeholder="🔎 ${tx('Buscar año…', 'Search year…')}" aria-label="${tx('Buscar año', 'Search year')}"><div class="pr-grid pr-grid-anios">${anios.map((a) => `<button type="button" class="pr-card pr-tarjeta-anio" data-anio="${a}"><b>${a}</b><span>${tx('Preselección Nacional', 'National Pre-selection')}</span><em>${tx('Ver', 'Open')} →</em></button>`).join('')}</div>`;
+    $('pr-buscar-anio').oninput = (e) => cont.querySelectorAll('.pr-tarjeta-anio').forEach((c) => { c.hidden = !c.dataset.anio.includes(e.target.value.trim()); });
   } else if (estado.anio === pedido && estado.datos) pintarAnio(cont, estado.datos, pedido);
   else { cont.onclick = null; cont.innerHTML = vacio(tx(`La preselección ${pedido} se publicará aquí.`, `The ${pedido} pre-selection will be published here.`)); }
 }

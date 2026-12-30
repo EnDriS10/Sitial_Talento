@@ -83,6 +83,7 @@ async function mostrarSubseccionCNQ(sub) {
     if (window._datosSitialListos) { try { await window._datosSitialListos; } catch(e) {} }
 
     if (sub === 'ranking') {
+        window._cnqAnioRank = null;
         document.getElementById('cnq-ranking-view').style.display = 'block';
         _inicializarSelectorAñosCNQ();
         renderCNQRanking();
@@ -282,7 +283,7 @@ function _statsCalcularPonderadoPorTipo() {
 
 // Universo de registros para el modo/filtro actual, SIN filtrar aún por año.
 function _statsRecordsBase(modo) {
-    if (modo === 'cnq') return (window.datosCNQ || []).filter(r => !r.provisional);   // lo provisional no cuenta por provincias
+    if (modo === 'cnq') return (window.datosCNQ || []).slice();
     const otras = (typeof datosOtras !== 'undefined') ? datosOtras : [];
     const sel = document.getElementById('stats-selector-olimpiada');
     const ol  = sel ? sel.value : 'general';
@@ -296,7 +297,7 @@ function _statsRecordsBase(modo) {
 function _statsAñosDatos(modo) {
     const otras = (typeof datosOtras !== 'undefined') ? datosOtras : [];
     const recs = modo === 'cnq'
-        ? (window.datosCNQ || []).filter(r => !r.provisional)
+        ? (window.datosCNQ || [])
         : Object.values(todasLasOlimpiadas).flat().concat(otras);
     const años = recs.map(r => r.año).filter(a => typeof a === 'number' && !isNaN(a));
     if (!años.length) return { min: null, max: null };
@@ -325,8 +326,9 @@ function _statsCalcular(modo) {
     const out = {};
     recs.forEach(r => {
         if (!r.prov) return;
-        if (!out[r.prov]) out[r.prov] = { total: 0, oro: 0, plata: 0, bronce: 0, mencion: 0, medallas: 0, puntos: 0 };
+        if (!out[r.prov]) out[r.prov] = { total: 0, oro: 0, plata: 0, bronce: 0, mencion: 0, medallas: 0, puntos: 0, psn: 0 };
         out[r.prov].total++;
+        if (r.psn) out[r.prov].psn++;
         if (r.medalla && r.medalla !== 'participante') {
             out[r.prov][r.medalla] = (out[r.prov][r.medalla] || 0) + 1;
             out[r.prov].medallas++;
@@ -561,7 +563,8 @@ function renderEstadisticasProvincias() {
     } else {
         const tbody = document.getElementById('stats-tabla-body');
         if (tbody) {
-            const sort = window._statsTablaSort || { campo: 'total', dir: 'desc' };
+            let sort = window._statsTablaSort || { campo: 'total', dir: 'desc' };
+            if (modo !== 'cnq' && sort.campo === 'psn') sort = { campo: 'total', dir: 'desc' };
             const filas = categoriesBase
                 .map(c => ({ c, s: stats[c.code] || { total:0, oro:0, plata:0, bronce:0, mencion:0, medallas:0, puntos:0 } }))
                 .sort((a, b) => {
@@ -580,7 +583,10 @@ function renderEstadisticasProvincias() {
                     <td style="text-align:center;">${s.bronce || 0}</td>
                     <td style="text-align:center;">${s.mencion || 0}</td>
                     <td style="text-align:center;font-weight:700;">${_statsFmtNum(s.puntos)}</td>
+                    ${modo === 'cnq' ? `<td style="text-align:center;">${s.psn || 0}</td>` : ''}
                 </tr>`).join('');
+            const thPsn = document.querySelector('#stats-tabla th[data-campo="psn"]');
+            if (thPsn) thPsn.hidden = modo !== 'cnq';
             _statsActualizarIconosOrden();
         }
     }
@@ -832,8 +838,9 @@ function renderCNQRanking() {
         return;
     }
 
+    if (!_cnqRankVista(datos)) return;
     const grado  = document.getElementById('cnq-selector-grado')?.value || 'todos';
-    const año    = document.getElementById('cnq-selector-año')?.value   || 'todos';
+    const año    = String(window._cnqAnioRank);
 
     let filtrados = datos.filter(r => {
         const okG = (grado === 'todos') || (r.grado === grado);
@@ -974,6 +981,7 @@ function renderCNQRanking() {
 
     const count = document.getElementById('cnq-tabla-count');
     if (count) count.textContent = filtrados.length + (filtrados.length === 1 ? T('tabla.results.one') : T('tabla.results.many'));
+    _cnqExtraAnio(datos.filter(r => r.año === window._cnqAnioRank));
 }
 
 // ─── Concurso Nacional ──────────────────────────────
@@ -1544,4 +1552,97 @@ function _refreshCNQ() {
     if (rv && rv.style.display !== 'none') renderCNQRanking();
     const ev = document.getElementById('cnq-estadisticas-view');
     if (ev && ev.style.display !== 'none') renderEstadisticasProvincias();
+}
+
+
+// ─── Ranking: tarjetas por año, resumen y estadísticas ──────────
+function cnqAbrirAnio(año) {
+    window._cnqAnioRank = año;
+    const g = document.getElementById('cnq-selector-grado');
+    if (g) g.value = 'todos';
+    _cnqFiltroChanged();
+    window.scrollTo({ top: 0 });
+}
+
+function cnqBuscarAnio(input) {
+    input.value = input.value.replace(/\D/g, '');
+    let n = 0;
+    document.querySelectorAll('#cnq-anios .cnq-anio-card').forEach(c => {
+        c.hidden = !c.dataset.anio.includes(input.value);
+        if (!c.hidden) n++;
+    });
+    document.getElementById('cnq-anios-vacio').hidden = n > 0;
+}
+
+// Pinta la lista de años (devuelve false) o prepara el detalle (true)
+function _cnqRankVista(datos) {
+    const lista = document.getElementById('cnq-anios'), det = document.getElementById('cnq-anio-detalle');
+    if (!lista || !det) return true;
+    const año = window._cnqAnioRank, es = _cnqEs();
+    lista.hidden = !!año;
+    det.hidden = !año;
+    if (año) {
+        document.getElementById('cnq-volver-anios').textContent = es ? '← Todos los años' : '← All years';
+        document.getElementById('cnq-anio-titulo').textContent = 'CNQ ' + año;
+        return true;
+    }
+    const años = [...new Set(datos.map(r => r.año))].sort((a, b) => b - a);
+    lista.innerHTML = `<input type="search" class="anio-buscar" inputmode="numeric" maxlength="4" oninput="cnqBuscarAnio(this)"
+            placeholder="🔎 ${es ? 'Buscar año…' : 'Search year…'}" aria-label="${es ? 'Buscar año' : 'Search year'}">
+        <div class="cnq-anios-grid">${años.map(a => {
+            const m = t => datos.filter(r => r.año === a && r.medalla === t).length;
+            return `<button type="button" class="cnq-anio-card" data-anio="${a}" onclick="cnqAbrirAnio(${a})">
+                <b>${a}</b><span>🥇 ${m('oro')}  🥈 ${m('plata')}  🥉 ${m('bronce')}</span><em>${es ? 'Ver resultados' : 'View results'} →</em></button>`;
+        }).join('')}</div>
+        <p id="cnq-anios-vacio" class="no-results" hidden>${es ? 'No hay ningún año así.' : 'No matching year.'}</p>`;
+    return false;
+}
+
+function _cnqExtraAnio(recs) {
+    const caja = document.getElementById('cnq-anio-extra');
+    if (!caja) return;
+    const abierto = !!caja.querySelector('details[open]') && caja.dataset.anio === String(window._cnqAnioRank);
+    caja.dataset.anio = window._cnqAnioRank;
+    const es = _cnqEs();
+    // En ediciones antiguas solo constan los premiados
+    const completo = recs.some(r => r.medalla === 'participante');
+    const grados = [['noveno', es ? '9no' : '9th', 'var(--cu-red)'], ['décimo', es ? '10mo' : '10th', 'var(--accent)'],
+        ['onceno', es ? '11no' : '11th', 'var(--gold)'], ['duodécimo', es ? '12mo' : '12th', '#2e9e6b']]
+        .map(([id, nombre, color]) => ({ nombre, color, r: recs.filter(x => x.grado === id) }))
+        .filter(g => g.r.length);
+    const fila = (nombre, r) => `<tr><td><b>${nombre}</b></td><td>${completo ? r.length : '—'}</td>${['oro', 'plata', 'bronce']
+        .map(m => `<td>${r.filter(x => x.medalla === m).length}</td>`).join('')}<td><b>${r.filter(x => x.psn).length}</b></td></tr>`;
+    const cab = es ? ['Grado', 'Participantes', 'Oro', 'Plata', 'Bronce', 'Preselección'] : ['Grade', 'Participants', 'Gold', 'Silver', 'Bronze', 'Pre-selection'];
+    caja.innerHTML = `<div class="tabla-wrapper cnq-resumen"><table><thead><tr>${cab.map(c => `<th>${c}</th>`).join('')}</tr></thead>
+        <tbody>${grados.map(g => fila(g.nombre, g.r)).join('')}${fila('Total', recs)}</tbody></table></div>
+        <details class="cnq-stats"${abierto ? ' open' : ''}><summary>📊 ${es ? 'Estadísticas del año' : 'Year statistics'}</summary>
+        ${completo ? '' : `<p class="cnq-nota">${es ? 'De esta edición solo constan los premiados: las cifras se calculan con ellos.' : 'Only awarded students are recorded for this edition.'}</p>`}
+        <div class="cnq-stats-grid">${grados.map(g => _cnqHistograma(g, es)).join('')}</div></details>`;
+}
+
+// Media, desviación típica (poblacional) e histograma de notas de un grado
+function _cnqHistograma(g, es) {
+    const v = g.r.map(x => x.pts).filter(x => typeof x === 'number' && !isNaN(x));
+    if (!v.length) return '';
+    const media = v.reduce((a, b) => a + b, 0) / v.length;
+    const sd = Math.sqrt(v.reduce((a, b) => a + (b - media) ** 2, 0) / v.length);
+    const max = Math.max(...v);
+    const ancho = [1, 2, 5, 10, 20].find(w => max / w < 12) || 50;
+    const bins = Array(Math.floor(max / ancho) + 1).fill(0);
+    v.forEach(n => bins[Math.floor(n / ancho)]++);
+    const tope = Math.max(...bins), W = 320, paso = W / bins.length;
+    const barras = bins.map((f, i) => {
+        const h = f / tope * 140, x = 30 + i * paso;
+        return `<rect x="${x + 1}" y="${170 - h}" width="${paso - 2}" height="${h}" rx="3" fill="${g.color}"><title>${i * ancho}–${(i + 1) * ancho}: ${f}</title></rect>
+            ${f ? `<text x="${x + paso / 2}" y="${165 - h}">${f}</text>` : ''}<text x="${x + paso / 2}" y="185">${i * ancho}</text>`;
+    }).join('');
+    const xm = 30 + media / ancho * paso;
+    const dec = n => n.toLocaleString(es ? 'es' : 'en', { maximumFractionDigits: 1 });
+    return `<div class="cnq-stat" style="border-top-color:${g.color}"><h4>${g.nombre}</h4>
+        <div class="cnq-stat-cifras"><span><b>${dec(media)}</b>${es ? 'nota media' : 'mean score'}</span><span><b>${dec(sd)}</b>${es ? 'desviación típica' : 'std. deviation'}</span><span><b>${v.length}</b>${es ? 'notas' : 'scores'}</span></div>
+        <svg viewBox="0 0 360 205" role="img" aria-label="${es ? 'Distribución de notas' : 'Score distribution'} ${g.nombre}">
+        <line x1="30" y1="170" x2="350" y2="170" stroke="currentColor" opacity=".3"/>${barras}
+        <line x1="${xm}" y1="18" x2="${xm}" y2="170" stroke="currentColor" stroke-dasharray="4 3"/>
+        <text x="12" y="95" transform="rotate(-90 12 95)">${es ? 'Frecuencia' : 'Frequency'}</text>
+        <text x="190" y="202">${es ? `Nota (tramos de ${ancho})` : `Score (bins of ${ancho})`}</text></svg></div>`;
 }

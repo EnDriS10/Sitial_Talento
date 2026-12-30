@@ -74,3 +74,6 @@
 .pr-msg{font-size:14px;margin:4px 0 10px;min-height:1em}
 .pr-msg.mal{color:var(--cu-red);font-weight:600}
 @media (max-width:560px){#pr-pagina .pr-nombre{width:132px}#pr-pagina .pr-prov{width:80px}#pr-pagina .pr-celda{width:48px}}
+
+.pr-tarjeta-anio[hidden]{display:none}
+@media (max-width:640px){.pr-grid-anios{grid-template-columns:1fr}}

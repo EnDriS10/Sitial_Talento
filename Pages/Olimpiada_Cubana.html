@@ -146,6 +146,10 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
                 <h3 id="cnq-ranking-view-title" data-i18n="cnq.ranking.title">Ranking — Concurso Nacional de Química</h3>
             </div>
 
+            <div id="cnq-anios" hidden></div>
+            <div id="cnq-anio-detalle">
+            <button type="button" class="honor-back-btn" id="cnq-volver-anios" onclick="cnqAbrirAnio(null)"></button>
+            <h3 id="cnq-anio-titulo"></h3>
             <!-- Filtros de grado y año -->
             <div class="controles-evento" style="margin-bottom:20px; flex-wrap:wrap; gap:10px;">
                 <label><strong id="cnq-lbl-grado" data-i18n="cnq.label.grade">Grado:</strong></label>
@@ -191,6 +195,8 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
                     <span id="cnq-tabla-count">— resultados</span>
                     <span style="font-size:11px;" id="cnq-tabla-fuente">Fuente: Comité Científico CNQ</span>
                 </div>
+            </div>
+        <div id="cnq-anio-extra"></div>
             </div>
         </div>
 
@@ -328,6 +334,7 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
                                 <th data-campo="bronce" onclick="_statsOrdenarTabla('bronce')" style="cursor:pointer;">🥉 <span class="sort-arrow">↕</span></th>
                                 <th data-campo="mencion" onclick="_statsOrdenarTabla('mencion')" style="cursor:pointer;"><span data-i18n="stats.th.mencion">Mención</span> <span class="sort-arrow">↕</span></th>
                                 <th data-campo="puntos" onclick="_statsOrdenarTabla('puntos')" style="cursor:pointer;"><span data-i18n="stats.th.puntos">Puntos</span> <span class="sort-arrow">↕</span></th>
+                                <th data-campo="psn" onclick="_statsOrdenarTabla('psn')" style="cursor:pointer;">PSN <span class="sort-arrow">↕</span></th>
                             </tr>
                         </thead>
                         <tbody id="stats-tabla-body"></tbody>
