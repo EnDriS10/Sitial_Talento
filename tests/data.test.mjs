@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { contextoDatos, valor } from './helpers.mjs';
+import { readFileSync } from 'node:fs';
 
 const ctx = contextoDatos();
 const OL = valor(ctx, 'todasLasOlimpiadas'), PR = valor(ctx, 'todasLosProfesores'), OTRAS = valor(ctx, 'datosOtras');
@@ -48,4 +49,18 @@ test('el número de edición crece con el año en cada olimpiada', () => {
 test('todo profesor pertenece a un equipo de ese año', () => {
   for (const k of ['icho', 'oiaq', 'ocacq', 'imcho']) for (const p of PR[k] || [])
     assert.ok(OL[k].some((r) => r.año === p.año), `${k} ${p.año}: profesor ${p.nombre} sin estudiantes`);
+});
+
+test('cada persona está escrita siempre igual (tildes y mayúsculas)', () => {
+  // Dos grafías de un mismo nombre parten a la persona en dos en el Sitial
+  const leer = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+  const formas = new Map();
+  for (const f of ['Data/olimpiadas/olympiad_data.html', 'Data/cnq/CNQ_data.html']) {
+    for (const [, n] of leer(f).matchAll(/nombre: *"([^"]+)"/g)) {
+      const clave = n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+      formas.set(clave, (formas.get(clave) || new Set()).add(n.trim()));
+    }
+  }
+  const dobles = [...formas.values()].filter((s) => s.size > 1).map((s) => [...s].join(' / '));
+  assert.deepEqual(dobles, []);
 });

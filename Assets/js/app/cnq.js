@@ -1589,14 +1589,14 @@ function _cnqRankVista(datos) {
         return true;
     }
     const años = [...new Set(datos.map(r => r.año))].sort((a, b) => b - a);
-    lista.innerHTML = `<input type="search" class="anio-buscar" inputmode="numeric" maxlength="4" oninput="cnqBuscarAnio(this)"
+    lista.innerHTML = `<div><input type="search" class="anio-buscar" inputmode="numeric" maxlength="4" oninput="cnqBuscarAnio(this)"
             placeholder="🔎 ${es ? 'Buscar año…' : 'Search year…'}" aria-label="${es ? 'Buscar año' : 'Search year'}">
         <div class="cnq-anios-grid">${años.map(a => {
             const m = t => datos.filter(r => r.año === a && r.medalla === t).length;
             return `<button type="button" class="cnq-anio-card" data-anio="${a}" onclick="cnqAbrirAnio(${a})">
                 <b>${a}</b><span>🥇 ${m('oro')}  🥈 ${m('plata')}  🥉 ${m('bronce')}</span><em>${es ? 'Ver resultados' : 'View results'} →</em></button>`;
         }).join('')}</div>
-        <p id="cnq-anios-vacio" class="no-results" hidden>${es ? 'No hay ningún año así.' : 'No matching year.'}</p>`;
+        <p id="cnq-anios-vacio" class="no-results" hidden>${es ? 'No hay ningún año así.' : 'No matching year.'}</p></div>`;
     if (window.SitialCortes) SitialCortes.pinta(lista, datos, es);
     return false;
 }
