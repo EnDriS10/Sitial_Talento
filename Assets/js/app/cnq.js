@@ -1528,7 +1528,7 @@ function _cnqCambiarVisor(a, visor) {
 function _refreshCNQ() {
     const gradeSel = document.getElementById('cnq-selector-grado');
     if (gradeSel) {
-        const map = { todos: T('cnq.grade.all'), 'décimo': T('cnq.grade.10'), 'onceno': T('cnq.grade.11'), 'duodécimo': T('cnq.grade.12') };
+        const map = { todos: T('cnq.grade.all'), noveno: T('cnq.grade.9'), 'décimo': T('cnq.grade.10'), 'onceno': T('cnq.grade.11'), 'duodécimo': T('cnq.grade.12') };
         Array.from(gradeSel.options).forEach(opt => { if (map[opt.value]) opt.textContent = map[opt.value]; });
     }
     const yearSel = document.getElementById('cnq-selector-año');

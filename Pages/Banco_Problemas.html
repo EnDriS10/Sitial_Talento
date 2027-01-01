@@ -275,6 +275,15 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
         .bp-reset-btn { padding: 9px 16px; }
         .bp-grid { grid-template-columns: 1fr; }
     }
+    .bp-progreso { background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; }
+    .bp-progreso p { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--text); }
+    .bp-barra { height: 8px; border-radius: 8px; background: var(--border); overflow: hidden; }
+    .bp-barra i { display: block; height: 100%; width: 0; background: #2e9e6b; transition: width .3s; }
+    .bp-progreso-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .bp-progreso-acciones .bp-reset-btn { padding: 9px 14px; }
+    .bp-reset-btn[aria-pressed="true"] { border-color: var(--gold); background: var(--gold); color: #04122b; }
+    .bp-hecho { align-self: flex-start; background: none; border: 1.5px solid var(--border); border-radius: 999px; padding: 6px 12px; font: 700 12px var(--font-primary,'DM Sans',sans-serif); color: var(--text-muted); cursor: pointer; }
+    .bp-hecho[aria-pressed="true"] { border-color: #2e9e6b; background: #2e9e6b; color: #fff; }
 </style>
 <link rel="stylesheet" href="Assets/css/typography.css">
 <link rel="stylesheet" href="Assets/css/modern-ui.css">
@@ -340,6 +349,15 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
 
     <div class="bp-resultados-meta">
         <span id="bp-contador">— problemas</span>
+    </div>
+
+    <div class="bp-progreso" id="bp-progreso" hidden>
+        <p id="bp-progreso-txt"></p>
+        <div class="bp-barra"><i id="bp-barra"></i></div>
+        <div class="bp-progreso-acciones">
+            <button type="button" class="bp-reset-btn" id="bp-azar" onclick="bpAlAzar()">🎲 Problema al azar</button>
+            <button type="button" class="bp-reset-btn" id="bp-pendientes" aria-pressed="false" onclick="bpSoloPendientes(this)">Solo pendientes</button>
+        </div>
     </div>
 
     <div class="bp-grid" id="bp-grid">
@@ -568,6 +586,36 @@ const _BP_DIF_META = {
     1: { color: '#1b7a43' }, 2: { color: '#b8860b' }, 3: { color: '#9a2020' }
 };
 
+// ── Progreso de quien entrena (se guarda solo en este dispositivo) ──
+let _bpResueltos = new Set(), _bpPendientes = false, _bpLista = [];
+try { _bpResueltos = new Set(JSON.parse(localStorage.getItem('bpResueltos')) || []); } catch (e) {}
+
+function bpMarcar(id) {
+    id = String(id);
+    if (!_bpResueltos.delete(id)) _bpResueltos.add(id);
+    try { localStorage.setItem('bpResueltos', JSON.stringify([..._bpResueltos])); } catch (e) {}
+    bpRenderizar();
+}
+function bpSoloPendientes(btn) {
+    _bpPendientes = !_bpPendientes;
+    btn.setAttribute('aria-pressed', String(_bpPendientes));
+    bpRenderizar();
+}
+// Elige entre los que se ven ahora, sin repetir los resueltos
+function bpAlAzar() {
+    const posibles = _bpLista.filter(p => p.enunciado && !_bpResueltos.has(String(p.id)));
+    if (!posibles.length) { alert(_bpLang() === 'es' ? 'No quedan problemas pendientes con estos filtros. ¡Bien!' : 'No pending problems with these filters. Well done!'); return; }
+    location.href = bpUrlProblema(posibles[Math.floor(Math.random() * posibles.length)].id, 'enunciado');
+}
+function bpProgreso() {
+    const caja = document.getElementById('bp-progreso');
+    if (!caja) return;
+    const total = _bpTodos.length, hechos = _bpTodos.filter(p => _bpResueltos.has(String(p.id))).length;
+    caja.hidden = !total;
+    document.getElementById('bp-progreso-txt').textContent = _bpLang() === 'es' ? `Has resuelto ${hechos} de ${total} problemas` : `You have solved ${hechos} of ${total} problems`;
+    document.getElementById('bp-barra').style.width = (total ? hechos / total * 100 : 0) + '%';
+}
+
 function bpRenderizar() {
     const grid = document.getElementById('bp-grid');
     const contador = document.getElementById('bp-contador');
@@ -585,6 +633,9 @@ function bpRenderizar() {
         }
         return true;
     });
+    if (_bpPendientes) lista = lista.filter(p => !_bpResueltos.has(String(p.id)));
+    _bpLista = lista;
+    bpProgreso();
 
     const n = lista.length;
     contador.textContent = n === 0 ? '' : `${n} ${n === 1 ? _bpT('contador1') : _bpT('contadorN')}`;
@@ -617,7 +668,7 @@ function bpRenderizar() {
             card.setAttribute('tabindex', '0');
             const abrir = () => window.open(bpUrlProblema(p.id, 'enunciado'), '_blank', 'noopener');
             card.addEventListener('click', abrir);
-            card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } });
+            card.addEventListener('keydown', e => { if (e.target !== card) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } });
         }
 
         card.innerHTML = `
@@ -637,6 +688,7 @@ function bpRenderizar() {
                 <button class="bp-btn bp-btn-respuesta" ${tieneRespuesta ? '' : 'aria-disabled="true"'} onclick="event.stopPropagation();${tieneRespuesta ? `window.open('${bpUrlProblema(p.id, 'respuesta')}','_blank','noopener')` : ''}">${tieneRespuesta ? _bpT('verRespuesta') : _bpT('proximamente')}</button>
                 <button class="bp-btn bp-btn-share" title="${_bpT('compartir')}" onclick="event.stopPropagation();bpCompartir('${p.id}','${(p.titulo||'').replace(/'/g,"\\'")}',this)">🔗</button>
             </div>
+            <button type="button" class="bp-hecho" aria-pressed="${_bpResueltos.has(String(p.id))}" onclick="event.stopPropagation();bpMarcar('${p.id}')">${_bpResueltos.has(String(p.id)) ? '✓ ' + (_bpLang() === 'es' ? 'Resuelto' : 'Solved') : (_bpLang() === 'es' ? 'Marcar como resuelto' : 'Mark as solved')}</button>
         `;
         grid.appendChild(card);
     });

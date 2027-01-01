@@ -52,6 +52,16 @@
         return el;
     }
 
+    // ── Avisos de publicaciones importantes ──
+    var av = document.createElement('script');
+    av.src = root + 'Assets/js/comun/avisos.js'; av.defer = true;
+    window._pwaRaiz = root;
+    window._pwaHash = location.hash;
+    document.head.appendChild(av);
+    var sim = document.createElement('script');
+    sim.src = root + 'Assets/js/funciones/simulacro.js'; sim.defer = true;
+    document.head.appendChild(sim);
+
     // ── Estado de conexión ──
     var offEl = null;
     function net() {

@@ -1,4 +1,5 @@
 // /api/preseleccion — ver README («Preselección Nacional»).
+import { avisos } from './_lib/avisos-entorno.js';
 import { Readable } from 'node:stream';
 import { Fallo, MAX_PARTE, HORAS_SESION } from './_lib/preseleccion.js';
 import { obtener, estado } from './_lib/preseleccion-entorno.js';
@@ -79,7 +80,15 @@ export default async function handler(req, res) {
     if (a === 'reenviar') return responder(res, 200, await s.reenviar(b));
     if (a === 'cambiar-claves') { const r = await s.cambiarClaves(token); ponerGalleta(req, res, ''); return responder(res, 200, r); }
     const acciones = { 'crear-anio': 'crearAnio', guardar: 'guardar', restaurar: 'restaurar', 'subir-fin': 'subirFin' };
-    if (acciones[a]) return responder(res, 200, await s[acciones[a]](token, b));
+    if (acciones[a]) {
+      const r = await s[acciones[a]](token, b);
+      // Al publicar notas salen las notificaciones; si fallan, lo guardado no se pierde
+      if (a === 'guardar' && b.datos?.selectivas?.some((x) => x.visible)) {
+        try { await (await avisos()).enviar(); }
+        catch (e) { console.error('avisos:', e.message); }
+      }
+      return responder(res, 200, r);
+    }
     throw new Fallo(404, 'No encontrado.');
   } catch (e) {
     if (!(e instanceof Fallo)) console.error('preseleccion:', e);

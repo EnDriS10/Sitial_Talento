@@ -13,6 +13,7 @@ import stats from '../api/stats.js';
 import estaciones from '../api/estaciones.js';
 import preseleccion from '../api/preseleccion.js';
 import preseCorreo from '../api/preseleccion-correo.js';
+import avisos from '../api/avisos.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT || 3000);
@@ -25,6 +26,7 @@ const REGLAS = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   if (url.pathname === '/api/stats') return stats(req, res);
+  if (url.pathname === '/api/avisos') return avisos(req, res);
   if (url.pathname === '/api/estaciones') return estaciones(req, res);
   if (url.pathname === '/api/preseleccion') return preseleccion(req, res);
   if (url.pathname === '/api/preseleccion-correo') return preseCorreo(req, res);

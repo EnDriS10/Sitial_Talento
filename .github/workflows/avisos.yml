@@ -1,0 +1,15 @@
+# Cuando se publican datos o documentos, pide al Sitial que envíe las notificaciones pendientes.
+# Espera unos minutos a que Vercel termine de publicar. Si falla, la tarea diaria lo repite.
+name: Avisos
+on:
+  push:
+    branches: [main]
+    paths: ['Data/**', 'Assets/docs/**']
+  workflow_dispatch:
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - run: sleep 300
+      - run: curl -fsS --retry 3 --retry-delay 30 "https://sitialtalento.vercel.app/api/avisos?enviar=1"

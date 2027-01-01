@@ -15,7 +15,7 @@ async function almacenDePdf() {
   return almacenS3({ base, firmar: (u, o) => cliente.fetch(u, o) });
 }
 
-async function crearAlmacen() {
+export async function crearAlmacen() {
   if (process.env.PRESE_DIR && !process.env.VERCEL) {
     const [fs, path] = await Promise.all([import('node:fs/promises'), import('node:path')]);
     return almacenCarpeta(fs, path.default, process.env.PRESE_DIR);

@@ -307,6 +307,7 @@ background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16); bord
             }).join('') + '</nav>' +
             '<div class="mn-res" id="mn-res" role="listbox" hidden></div>' +
           '</div>' +
+          '<button type="button" class="menu-item" id="menu-avisos">🔔 <span>Avisos</span></button>' +
           '<div class="menu-pie" data-i18n="footer.copy">© 2026 · Sitial de Talentos Cubanos en Olimpiadas de Química</div>' +
         '</div>');
 
@@ -353,6 +354,10 @@ background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16); bord
         } else location.href = ROOT + x.ruta;
     }
 
+    panel.querySelector('#menu-avisos').addEventListener('click', function () {
+        cerrarMenu();
+        if (window.SitialAvisos) window.SitialAvisos.abrir();
+    });
     // Tocar en cualquier parte de la barra abre o cierra; los botones hacen lo suyo.
     barra.addEventListener('click', function (e) {
         var b = e.target.closest('button');

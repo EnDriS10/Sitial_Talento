@@ -11,7 +11,7 @@
 | 📷 **Fotos** | https://imgur.com/a/98WvY48 |
 
 **Contenido**
-[Qué incluye](#-qué-incluye) · [En el teléfono](#-en-el-teléfono-pwa) · [Cómo está organizado](#️-cómo-está-organizado) · [Cómo actualizar](#️-cómo-actualizar-el-contenido) · [Noticias](#-noticias) · [Asistente y tutor](#-asistente-y-tutor-con-ia) · [Despliegue](#-despliegue-y-pruebas) · [Notas técnicas](#️-notas-técnicas) · [Pendiente](#-pendiente)
+[Qué incluye](#-qué-incluye) · [En el teléfono](#-en-el-teléfono-pwa) · [Cómo está organizado](#️-cómo-está-organizado) · [Cómo actualizar](#️-cómo-actualizar-el-contenido) · [Noticias](#-noticias) · [Asistente y tutor](#-asistente-y-tutor-con-ia) · [Despliegue](#-despliegue-y-pruebas) · [Notas técnicas](#️-notas-técnicas)
 
 ---
 
@@ -31,6 +31,23 @@
 | **Banco de Problemas** | Problemas de olimpiada con enunciado, tu respuesta, solución, moléculas dibujadas y tutor con IA. |
 
 **En todas partes:** menú común, buscador global (`Ctrl/⌘ + K` o `/`), español e inglés, modo claro y oscuro, navegación con teclado y lector de pantalla, tablas exportables a Excel/CSV e imprimibles, y vistas previas al compartir enlaces.
+
+---
+
+## 🔔 Avisos
+
+Solo se avisa de lo importante: **Problemas Preparatorios** nuevos, **Concurso Nacional** publicado, **resultados** del nacional (provisionales y definitivos), de eventos internacionales y de selectivas de la Preselección. No hay que escribir ningún aviso: salen solos de los datos publicados (`api/_lib/avisos.js`), sin contar lo de años antiguos.
+
+- Al entrar aparece una franja si hay algo que la persona no ha visto; en el menú está **🔔 Avisos**.
+- Desde ese panel cada persona puede **activar las notificaciones**, como las de una app. En iPhone hay que instalar antes el Sitial en la pantalla de inicio.
+- Se envían al subir cambios en `Data/` o `Assets/docs/` (`.github/workflows/avisos.yml`), al publicar notas en la Preselección y, por si algo falló, en la tarea diaria. Cada aviso sale una sola vez.
+- No hay variables nuevas: usa `PRESE_SECRET` y el almacén Blob de la Preselección. **Si cambias `PRESE_SECRET`, cada persona tendrá que volver a activar las notificaciones.**
+- La primera vez que alguien las activa, todo lo ya publicado se da por avisado.
+
+## ⏱️ Para entrenar
+
+- **Simulacro**: en Concurso Nacional, un cronómetro de 1 a 5 horas que sigue contando al cambiar de página o recargar.
+- **Banco de Problemas**: marcar problemas resueltos (se guarda en el dispositivo), ver el avance, filtrar los pendientes y abrir uno al azar.
 
 ---
 
@@ -448,22 +465,6 @@ Lecciones aprendidas, para no repetir errores:
 - Cabecera del móvil: selección al tocar y más separación entre «SiTiAl» y «TaLeNThOS».
 - Menú común a todas las páginas, exámenes sin conexión en la app, chat movible y cabecera compacta.
 - Noticias ordenadas por año y con resumen en cada tarjeta.
-
----
-
-## 📋 Pendiente
-
-- [ ] Biografías para Fidel Ernesto Morales Vicente y Sergio Modesto Reyes Díaz (hoy tienen reseña automática).
-- [ ] Página de perfil compartible para cada profesor.
-- [ ] Comparador de equipos entre años y países.
-- [ ] Más fotos por equipo y ficha del equipo como imagen para redes.
-- [ ] Copia propia de las imágenes (depender menos de Imgur).
-- [ ] Panel para editar datos mediante formularios.
-- [ ] Traducción completa al inglés.
-- [ ] Alojar la tipografía DM Sans en el sitio.
-- [ ] Colegio y grado de cada estudiante (para completar el Word «Anexo»).
-- [ ] Comprimir más `home.pdf` (≈ 9,4 MB) y usar fotos en WebP.
-- [ ] Aviso cuando se publique un nuevo Problema Preparatorio.
 
 ---
 

@@ -4,6 +4,18 @@
       "includeFiles": "{Data,Problem_Data}/**",
       "maxDuration": 60
     },
+    "api/avisos.js": {
+      "includeFiles": "Data/**",
+      "maxDuration": 60
+    },
+    "api/preseleccion.js": {
+      "includeFiles": "Data/**",
+      "maxDuration": 60
+    },
+    "api/preseleccion-correo.js": {
+      "includeFiles": "Data/**",
+      "maxDuration": 60
+    },
     "api/chat.js": {
       "includeFiles": "{Data,Problem_Data}/**",
       "maxDuration": 30
