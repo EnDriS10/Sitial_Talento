@@ -220,6 +220,10 @@ function _actualizarSEO(p, path) {
         const ultimoSegmento = path.split('/').filter(Boolean).reverse().find(s => entry.sub && entry.sub[s]);
         if (entry.sub && ultimoSegmento && entry.sub[ultimoSegmento]) entry = entry.sub[ultimoSegmento];
 
+        const anio = /\/Ranking\/((?:19|20)\d\d)$/.exec(path);
+        if (p === 'cnq' && anio) entry = window._lang === 'en'
+            ? { t: `Cuban National Chemistry Contest ${anio[1]} — Results`, d: `Medals, scores and ranking of the ${anio[1]} Cuban National Chemistry Contest, by grade.` }
+            : { t: `Resultados del Concurso Nacional de Química ${anio[1]} — Cuba`, d: `Medallas, notas y ranking del Concurso Nacional de Química de Cuba ${anio[1]}, por grado.` };
         document.title = entry.t;
         const setMeta = (sel, val) => { const el = document.querySelector(sel); if (el) el.setAttribute('content', val); };
         setMeta('meta[name="description"]', entry.d);

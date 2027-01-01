@@ -1,0 +1,2 @@
+# El mapa del sitio lo genera api/sitemap.js al momento; un archivo fijo lo taparía
+/sitemap.xml

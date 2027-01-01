@@ -50,3 +50,13 @@ html {
 :where(h2) { font-weight: var(--weight-bold);     line-height: 1.25;                 letter-spacing: -0.025em; }
 :where(h3) { font-weight: var(--weight-semibold); line-height: var(--leading-snug);  letter-spacing: -0.015em; }
 :where(h4) { font-weight: var(--weight-semibold); line-height: 1.4; }
+
+/* ── Pantallas táctiles ── */
+@media (pointer: coarse) {
+  /* Con menos de 16px el iPhone hace zoom al tocar un campo */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px !important; }
+  /* Zonas de toque cómodas */
+  .sort-btn, .tt-btn, .cnq-chip { min-height: 38px; }
+  #topbar-hamburger #topbar-home-btn { min-height: 40px; }
+  #stats-toggle-vista-btn, .stats-chart-zoom-btn { min-width: 40px; min-height: 40px; }
+}

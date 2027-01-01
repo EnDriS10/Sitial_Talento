@@ -64,6 +64,11 @@ export default async function handler(request) {
       add(`/Honor_Merece/${cat}/${encodeURIComponent(p.id)}`, 'monthly', '0.5');
     }
 
+    // Resultados de cada Concurso Nacional y estadísticas
+    const cnq = await fetch(`${origin}/Data/cnq/CNQ_data.html`).then((r) => (r.ok ? r.text() : ''));
+    for (const a of [...new Set([...cnq.matchAll(/año:\s*((?:19|20)\d\d)/g)].map((m) => m[1]))].sort().reverse()) add(`/Olimpiada_Cubana/Ranking/${a}`, 'yearly', '0.7');
+    for (const s of ['Nacional', 'Internacional']) add(`/Olimpiada_Cubana/Estadisticas/${s}`, 'monthly', '0.5');
+
     add('/Preseleccion', 'weekly', '0.7');
     add('/Contacto', 'yearly', '0.4');
 

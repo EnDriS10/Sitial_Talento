@@ -17,6 +17,7 @@
 // resolviendo la petición normalmente (archivo estático, rewrite, 404).
 // ════════════════════════════════════════════════════════════════════
 
+import { seoDeRuta } from './api/_lib/seo-rutas.js';
 import { datosEquipo, datosEquiposAño, datosPersona, perfilHonor, fotoMedia, describirFoto, recortar } from './api/_lib/sitial-data.js';
 
 export const config = {
@@ -30,6 +31,8 @@ export const config = {
     '/Persona/:path*',
     '/persona.html',
     '/Honor_Merece/:path*',
+    '/Historial_Eventos/:path*',
+    '/Olimpiada_Cubana/:path*',
   ],
 };
 
@@ -264,6 +267,12 @@ async function injectMeta(fetchHtmlPromise, og, pageUrl, extraHeadScript) {
   // "profundo" de lo que en verdad es, y un location.search vacío).
   // Este script se inserta AL FINAL del <head> — así corre DESPUÉS de
   // esos scripts originales y corrige lo que hizo falta.
+  // Las páginas que se comparten por su dirección bonita sí deben salir en Google
+  if (og.indexar) {
+    html = html.replace(/\s*<meta name="robots" content="noindex">/, '');
+    if (!html.includes('rel="canonical"')) html = html.replace('</head>', `<link rel="canonical" href="${escapeHtml(urlFinal)}">\n</head>`);
+  }
+
   if (extraHeadScript) {
     html = html.replace('</head>', `<script>${extraHeadScript}</script>\n</head>`);
   }
@@ -317,6 +326,8 @@ export default async function middleware(request) {
       const tab = problemaMatch[2] ? decodeURIComponent(problemaMatch[2]) : 'enunciado';
       const og = await buildProblemaOG(origin, id);
       if (og) {
+        og.indexar = true;
+        og.url = `${origin}/Banco_Problemas/${encodeURIComponent(id)}`;
         // visor.html asume que, si llegó por la ruta bonita, en algún
         // momento pasó por una navegación REAL a
         // /Problem_Data/visor.html?id=..&tab=.. (vía 404.html) — de ahí
@@ -336,6 +347,13 @@ export default async function middleware(request) {
         );
         if (out) return out;
       }
+    }
+
+    // 6) Subsecciones (/Olimpiada_Cubana/Ranking/2027, /Historial_Eventos/IChO…)
+    const sec = seoDeRuta(pathname);
+    if (sec) {
+      const out = await injectMeta(fetch(`${origin}/Pages/${sec.pagina}.html`), { title: sec.title, description: sec.description, image: `${origin}/api/og`, url: origin + sec.ruta }, request.url);
+      if (out) return out;
     }
 
     // 4b) Perfil de una persona (/Persona/<slug> o persona.html?n=<slug>)

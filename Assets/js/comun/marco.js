@@ -94,6 +94,13 @@ header.sitial-cab .stat-num{font-size: 22px;}
 header.sitial-cab .stat-label{font-size: 10px;}
 header.sitial-cab .stat-divider{display: none;}
 }
+@media (max-width: 380px){
+header.sitial-cab{padding-left: 8px; padding-right: 8px;}
+header.sitial-cab .el{width: 44px; height: 52px; padding: 3px;}
+header.sitial-cab .el-symbol{font-size: 20px;}
+header.sitial-cab .el-name,header.sitial-cab .el-mass{display: none;}
+header.sitial-cab .periodic-word,header.sitial-cab .periodic-word-group{gap: 4px;}
+}
 [data-theme="dark"] header.sitial-cab{background:#070c16}
 header.sitial-cab.sencilla{padding:30px 24px 26px}
 header.sitial-cab.sencilla .flag-stripe{margin-bottom:18px}
@@ -118,6 +125,7 @@ footer.sitial-pie .footer-social-icon{width:38px;height:38px;border-radius:50%;d
 footer.sitial-pie .footer-social-icon:hover{transform:translateY(-3px);background:rgba(255,255,255,.16)}
 footer.sitial-pie .footer-social-icon svg{width:20px;height:20px;display:block}
 footer.sitial-pie .pie-copy{font-size:12px;opacity:.5;margin-top:6px}
+@media (pointer:coarse){footer.sitial-pie .footer-links{gap:6px 18px}footer.sitial-pie .footer-links a{display:inline-block;padding:9px 4px}}
 `;
 
     var CABECERA = `<header class="sitial-cab">

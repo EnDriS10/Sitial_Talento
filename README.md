@@ -54,6 +54,14 @@ Solo se avisa de lo importante: **Problemas Preparatorios** nuevos, **Concurso N
 
 ---
 
+## 🔎 Google
+
+- El mapa del sitio (`/sitemap.xml`) se genera solo desde `Data/` (`api/sitemap.js`). `.vercelignore` impide que el `sitemap.xml` fijo del repositorio lo tape.
+- `middleware.js` pone título, descripción y dirección canónica en las direcciones bonitas (problemas, equipos, personas y subsecciones como `/Olimpiada_Cubana/Ranking/2027`).
+- Para aparecer antes en Google: en [Search Console](https://search.google.com/search-console) añadir la propiedad `https://sitialtalento.vercel.app/` (verificación por archivo HTML, que se sube a la raíz del repositorio), enviar `sitemap.xml` y pedir la indexación de la portada.
+
+---
+
 ## 📲 En el teléfono (PWA)
 
 El sitio se puede **instalar como aplicación** desde el navegador.
