@@ -290,7 +290,7 @@ function abrirTarjetaModal(nombre) {
     const foto = fotosPorNombre[nombre];
     const avEl = document.getElementById('tarjeta-modal-avatar-wrap');
     if (foto) {
-        avEl.innerHTML = `<img src="${foto}" alt="${nombre}" onerror="var c=this.parentElement;c.classList.remove('tiene-foto');c.innerHTML='<span class=\\'modal-avatar-initials-big\\'>${getIniciales(nombre)}</span>';">`;
+        avEl.innerHTML = `<img src="${foto}" alt="${nombre}" onerror="var c=this.parentElement;if(c){c.classList.remove('tiene-foto');c.innerHTML='<span class=\\'modal-avatar-initials-big\\'>${getIniciales(nombre)}</span>';}">`;
         avEl.classList.add('tiene-foto');
         avEl.title = 'Ampliar foto';
     } else {

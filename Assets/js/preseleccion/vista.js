@@ -55,7 +55,7 @@ function informacion(d, anio) {
   const en = idioma() === 'en', partes = [];
   const titulo = (i, t) => `<h3 class="subtitulo-seccion">${i} ${t}</h3>`;
   if (d.avisos.length) partes.push(titulo('📣', tx('Orientaciones', 'Guidelines')) + [...d.avisos].sort((a, b) => b.fecha.localeCompare(a.fecha)).map((a) => `<article class="pr-card"><p class="pr-suave">${fecha(a.fecha)}</p><p class="pr-texto">${esc((en && a.texto_en) || a.texto_es)}</p></article>`).join(''));
-  if (d.calendario.length) partes.push(titulo('🗓️', tx('Calendario', 'Calendar')) + '<div class="pr-card">' + [...d.calendario].sort((a, b) => a.fecha.localeCompare(b.fecha)).map((c) => `<div class="pr-fila"><b>${esc(c.actividad)}</b><span class="pr-suave">${fecha(c.fecha)}</span></div>`).join('') + '</div>');
+  if (d.calendario.length) partes.push(titulo('🗓️', tx('Calendario', 'Calendar')) + '<div class="pr-card">' + [...d.calendario].sort((a, b) => a.fecha.localeCompare(b.fecha)).map((c) => `<div class="pr-fila"><b>${esc(c.actividad)}</b><span class="pr-suave">${fecha(c.fecha)}</span></div>`).join('') + `<div class="pr-botones"><button type="button" class="pr-btn" data-calendario>📅 ${tx('Añadir a mi calendario', 'Add to my calendar')}</button></div></div>`);
   if (d.profesores.length) partes.push(titulo('👩‍🏫', tx('Profesores', 'Teachers') + ' ' + anio) + '<div class="pr-grid">' + d.profesores.map((p) => `<div class="pr-card pr-profe">${p.foto ? `<img src="${esc(p.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="pr-avatar">👤</span>'}<b>${esc(p.nombre)}</b><span class="pr-suave">${esc(p.tema)}</span></div>`).join('') + '</div>');
   if (d.acuerdo) partes.push(titulo('🤝', tx('Acuerdo de profesores', 'Teachers’ agreement')) + `<div class="pr-card"><p class="pr-texto">${esc(d.acuerdo.texto)}</p><p class="pr-suave">${esc(d.acuerdo.firmantes)} ${fecha(d.acuerdo.fecha)}</p></div>`);
   return partes.join('') || vacio(tx('Todavía no hay información.', 'Nothing here yet.'));
@@ -67,8 +67,9 @@ export function pintarAnio(cont, d, anio) {
   cont.innerHTML = `<div class="pr-tabs">${PESTANAS.map(([id, t]) => `<button type="button" data-ir="${id}" class="${id === pestana ? 'activa' : ''}">${t}</button>`).join('')}</div>` +
     (pestana === 'ranking' ? ranking(d) : pestana === 'archivos' ? archivos(d, anio) : informacion(d, anio));
   cont.onclick = (e) => {
-    const b = e.target.closest('[data-ir],[data-tabla],[data-ver]');
+    const b = e.target.closest('[data-ir],[data-tabla],[data-ver],[data-calendario]');
     if (!b) return;
+    if (b.hasAttribute('data-calendario')) return window.SitialCalendario.descargar('Preseleccion_' + anio, d.calendario.map((c) => ({ titulo: 'Preselección: ' + c.actividad, desde: c.fecha })));
     if (b.dataset.ir) { pestana = b.dataset.ir; return pintarAnio(cont, d, anio); }
     if (b.dataset.tabla) { tabla = b.dataset.tabla; return pintarAnio(cont, d, anio); }
     const area = b.closest('.pr-card').querySelector('.pr-visor');

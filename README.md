@@ -46,6 +46,9 @@ Solo se avisa de lo importante: **Problemas Preparatorios** nuevos, **Concurso N
 
 ## ⏱️ Para entrenar
 
+- **¿Qué medalla sacarías?**: en Ranking del Nacional, la nota más baja que obtuvo cada medalla (y la preselección) en cada año y grado; se escribe una nota y dice qué habría sacado.
+- **Problema del día**: botón en el Inicio; el mismo problema para todos cada día.
+- **Añadir a mi calendario**: la IChO (Inicio) y el calendario de la Preselección, como archivo `.ics`.
 - **Simulacro**: en Concurso Nacional, un cronómetro de 1 a 5 horas que sigue contando al cambiar de página o recargar.
 - **Banco de Problemas**: marcar problemas resueltos (se guarda en el dispositivo), ver el avance, filtrar los pendientes y abrir uno al azar.
 

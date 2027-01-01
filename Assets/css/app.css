@@ -1819,6 +1819,8 @@
         .icho-countdown-outer { flex-direction: column; align-items: center; gap: 12px; }
         .icho-web { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--card-bg); color: var(--text); font-size: 13px; font-weight: 600; text-decoration: none; }
         .icho-web:hover { border-color: var(--accent); color: var(--accent); }
+        button.icho-web { cursor: pointer; font-family: inherit; margin: 8px 0 0 8px; }
+        button.icho-web[hidden] { display: none; }
         .viz { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 760px; margin: 0 auto 24px; }
         .viz[hidden], .viz-card[hidden] { display: none; }
         .viz-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 18px; min-width: 0; }
@@ -1887,3 +1889,13 @@
     .cnq-resumen th { font-size: 9px; text-transform: none; }
 }
 #cnq-anio-extra .cnq-resumen th, #cnq-anio-extra .cnq-resumen td { display: table-cell !important; }
+
+/* «¿Qué medalla sacarías?» */
+.cnq-cortes { margin-top: 18px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; }
+.cnq-cortes summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
+.cnq-cortes-campos { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.cnq-cortes-campos label { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.cnq-cortes-campos input { width: 100px; }
+.cnq-cortes-campos select { width: auto; }
+.cnq-cortes table { min-width: 0; width: 100%; }
+.cnq-cortes th, .cnq-cortes td { padding: 8px 6px; text-align: center; font-size: 13px; }

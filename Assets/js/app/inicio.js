@@ -16,7 +16,23 @@ function _inicioIr(go) {
     const [tipo, dest] = go.split(':');
     if (tipo === 'sec') irSeccionYLuego(dest, () => {});     // si hay una transición en curso, espera en vez de ignorar el toque
     else if (tipo === 'cnq') irSubseccionCNQ(dest);
+    else if (go === 'dia') _problemaDelDia();
     else if (go === 'prep') { const b = document.getElementById('prep-home'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+}
+// El mismo problema para todos cada día; sin datos se abre el Banco
+async function _problemaDelDia() {
+    try {
+        const r = await fetch('Problem_Data/problemas_data.html');
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const el = new DOMParser().parseFromString(await r.text(), 'text/html').getElementById('problemas-data');
+        const lista = new Function(el.textContent + '\n;return datosProblemas;')().filter(p => p.id && p.enunciado);
+        const p = lista[_indiceDelDia(new Date(), lista.length)];
+        location.href = new URL('Problem_Data/visor.html?id=' + encodeURIComponent(p.id) + '&tab=enunciado', document.baseURI).href;
+    } catch (e) { location.href = new URL('Banco_Problemas.html', document.baseURI).href; }
+}
+function _indiceDelDia(fecha, n) {
+    const dia = Math.floor(Date.UTC(fecha.getFullYear(), fecha.getMonth(), fecha.getDate()) / 864e5);
+    return (dia * 31) % n;          // salta por el banco en vez de ir en orden
 }
 function _inicioEquipos() {
     const box = document.getElementById('hm-eq');
@@ -163,6 +179,11 @@ async function _cargarDatosIChO() {
         if (web) {
             if (/^https:\/\//.test(url)) web.href = url;
             else web.style.display = 'none';
+        }
+        const cal = document.getElementById('icho-cal'), desde = String(data.fecha || '').slice(0, 10);
+        if (cal && window.SitialCalendario && new Date(desde) > new Date()) {
+            cal.hidden = false;
+            cal.onclick = () => SitialCalendario.descargar('IChO_' + ICHO_AÑO, [{ titulo: 'IChO ' + ICHO_AÑO, desde, hasta: String(data.closingCeremonyFecha || '').slice(0, 10) || desde, lugar: data.lugar }]);
         }
         ICHO_CLOSING_FECHA = (data.closingCeremonyFecha && String(data.closingCeremonyFecha).trim())
             ? _parseHoraMadrid(data.closingCeremonyFecha) : null;

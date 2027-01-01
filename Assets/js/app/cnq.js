@@ -1597,6 +1597,7 @@ function _cnqRankVista(datos) {
                 <b>${a}</b><span>🥇 ${m('oro')}  🥈 ${m('plata')}  🥉 ${m('bronce')}</span><em>${es ? 'Ver resultados' : 'View results'} →</em></button>`;
         }).join('')}</div>
         <p id="cnq-anios-vacio" class="no-results" hidden>${es ? 'No hay ningún año así.' : 'No matching year.'}</p>`;
+    if (window.SitialCortes) SitialCortes.pinta(lista, datos, es);
     return false;
 }
 
