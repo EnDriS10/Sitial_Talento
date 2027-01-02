@@ -13,6 +13,8 @@
   '104 Rf Rutherfordio [267] tm|105 Db Dubnio [268] tm|106 Sg Seaborgio [269] tm|107 Bh Bohrio [270] tm|108 Hs Hasio [277] tm|109 Mt Meitnerio [278] un|110 Ds Darmstatio [281] un|111 Rg Roentgenio [282] un|112 Cn Copernicio [285] un|113 Nh Nihonio [286] un|114 Fl Flerovio [289] un|115 Mc Moscovio [290] un|116 Lv Livermorio [293] un|117 Ts Teneso [294] un|118 Og Oganesón [294] un').split('|').map(function (s) {
     var p = s.split(' '); return { z: +p[0], s: p[1], n: p[2], m: p[3], c: p[4] };
   });
+  // la app instalada usa la lista en su Taller sin pintar la tabla
+  window.SitialElementos = RAW;
   var CAT = { nm: 'No metal', ng: 'Gas noble', ak: 'Alcalino', ae: 'Alcalinotérreo', tm: 'Metal de transición', pt: 'Metal postransicional', mt: 'Metaloide', ln: 'Lantánido', ac: 'Actínido', un: 'Propiedades desconocidas' };
   var CSS = '' +
   '.ptb{margin:34px auto 10px;max-width:1180px;padding:0 4px}' +
@@ -74,6 +76,7 @@
     document.addEventListener('click', function (ev) { if (cur && !ev.target.closest('.ptb-el')) { cur.classList.remove('ptb-on'); cur = null; } });
   }
   function init() {
+    if (window._soloElementos) return;
     var host = document.getElementById('pv-tabla-periodica');
     if (!host) { host = document.createElement('div'); host.id = 'pv-tabla-periodica'; var f = document.querySelector('footer'); if (f) f.parentNode.insertBefore(host, f); else document.body.appendChild(host); }
     build(host);

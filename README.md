@@ -73,6 +73,11 @@ En el navegador, del ordenador o del teléfono, la web no cambia. Lo de aquí so
 - **Inicio propio:** buscador, accesos con icono, Problema del día, Novedades y «Visto hace poco»; debajo, los Problemas Preparatorios, los equipos, la cuenta atrás y las estadísticas.
 - **Barra de pestañas:** Inicio, Medallas, Nacional, Banco y Más (panel desde abajo). Se cambian en `TABS` y `MAS`.
 - Sin cabecera grande ni pie de página, con botón «Atrás» y transiciones entre pantallas.
+- **Taller** (`app-taller.js`), sin conexión: masa molar (paréntesis e hidratos), elementos, reto de símbolos y constantes.
+- **Racha diaria:** un día cuenta al abrir el problema del día o terminar un reto.
+- **Guardados:** la estrella de las fichas, equipos y problemas los deja en el Inicio. También el avance en el Banco.
+- **Atajos** al mantener pulsado el icono (`manifest.webmanifest`) y, en el iPhone, tirar hacia abajo para actualizar.
+- Racha, guardados y récords se quedan en el teléfono: no se envían a ningún sitio y se pierden si se borran los datos de la app.
 - **Más rápida:** las pantallas se abren desde la copia guardada y se renuevan por detrás (`sw.js`), así que un cambio publicado puede verse en la siguiente apertura.
 
 ### Sin conexión y ahorro de datos

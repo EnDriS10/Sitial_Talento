@@ -5,7 +5,9 @@
    · barra de pestañas abajo y panel «Más»;
    · Inicio propio: buscar, novedades, accesos, problema del día
      y lo último que has visto;
-   · sin cabecera grande ni pie, y con botón «Atrás».
+   · sin cabecera grande ni pie, y con botón «Atrás»;
+   · Taller (app-taller.js), racha diaria, Guardados (⭐) y
+     tirar hacia abajo para actualizar en el iPhone.
    Lo carga pwa.js.
    ══════════════════════════════════════════════════════════════ */
 (function () {
@@ -130,6 +132,33 @@
         '#sa-inicio .sa-tira{display:flex;gap:8px;overflow-x:auto;padding:0 0 6px;scrollbar-width:none}' +
         '#sa-inicio .sa-tira a{flex:0 0 auto;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none;color:inherit;font-size:13px;' +
           'background:var(--card-bg,#fff);border:1px solid rgba(128,140,170,.3);border-radius:999px;padding:9px 14px}' +
+        // racha, taller, avance
+        '#sa-inicio .sa-racha{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;padding:12px 14px;border-radius:16px;background:rgba(240,200,74,.16);border:1px solid rgba(240,200,74,.45)}' +
+        '#sa-inicio .sa-racha b{display:block;font-size:17px}#sa-inicio .sa-racha span{font-size:12px;opacity:.75}' +
+        '#sa-inicio .sa-puntos{display:flex;gap:4px;flex-shrink:0}#sa-inicio .sa-puntos i{width:9px;height:9px;border-radius:50%;background:rgba(128,140,170,.35)}#sa-inicio .sa-puntos i.si{background:#e8912d}' +
+        '#sa-inicio .sa-taller{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}' +
+        '#sa-inicio .sa-taller button{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;padding:13px 2px;border-radius:16px;cursor:pointer;color:inherit;' +
+          'background:var(--card-bg,#fff);border:1px solid rgba(128,140,170,.25);font:600 11.5px "DM Sans",system-ui,sans-serif}' +
+        '#sa-inicio .sa-taller i{font-style:normal;font-size:24px}#sa-inicio .sa-taller button:active,#sa-inicio .sa-dia:active,#sa-inicio .sa-fila:active{transform:scale(.97)}' +
+        '#sa-inicio .sa-taller button,#sa-inicio .sa-dia,#sa-inicio .sa-fila,#sa-inicio .sa-accesos i{transition:transform .12s}' +
+        '#sa-inicio .sa-avance{margin-top:14px}#sa-inicio .sa-avance em{display:block;height:7px;border-radius:7px;background:rgba(128,140,170,.25);overflow:hidden;margin-top:8px}#sa-inicio .sa-avance em i{display:block;height:100%;background:#22a55b}' +
+        '#sa-inicio>*{animation:sa-entra .32s ease-out backwards}#sa-inicio>:nth-child(3){animation-delay:.04s}#sa-inicio>:nth-child(4){animation-delay:.08s}#sa-inicio>:nth-child(5){animation-delay:.12s}#sa-inicio>:nth-child(n+6){animation-delay:.16s}' +
+        '#sa-inicio.sa-quieto>*{animation:none}' +
+        '@keyframes sa-entra{from{opacity:0;transform:translateY(12px)}}' +
+        // pantalla del Taller
+        '#sa-pantalla{position:fixed;inset:0;z-index:99980;display:flex;flex-direction:column;background:var(--bg,#f4f3ee);color:var(--text-main,#04122b);font-family:"DM Sans",system-ui,sans-serif;animation:sa-lado .22s ease-out}' +
+        '[data-theme="dark"] #sa-pantalla{background:#0d1117;color:#e8ecf5}' +
+        '@keyframes sa-lado{from{transform:translateX(30%);opacity:0}}' +
+        '#sa-pantalla>header{display:flex;align-items:center;gap:6px;flex-shrink:0;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;background:#0b2150;color:#fff}' +
+        '#sa-pantalla>header button{background:none;border:0;color:#f0c84a;width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer}#sa-pantalla>header b{font-size:17px}' +
+        '#sa-pantalla .sa-cuerpo{flex:1;overflow-y:auto;overscroll-behavior:contain;width:100%;max-width:640px;margin:0 auto;box-sizing:border-box;padding:12px 14px calc(30px + env(safe-area-inset-bottom,0px))}' +
+        'html.sa-con-pantalla{overflow:hidden}' +
+        // estrella, nota y tirar para actualizar
+        '#sa-estrella{background:rgba(255,255,255,.1);border:0;border-radius:8px;width:30px;height:30px;color:#f0c84a;font-size:19px;line-height:1;cursor:pointer;flex-shrink:0}' +
+        '#sa-nota{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sa-alto,0px) + 20px);z-index:99995;background:#04122b;color:#fff;border-radius:999px;padding:10px 18px;font:600 13px "DM Sans",system-ui,sans-serif;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.3)}' +
+        '#sa-tirar{position:fixed;left:50%;top:10px;z-index:99995;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;color:#0b2150;font-size:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)}' +
+        '#sa-tirar.sa-listo{background:#f0c84a}' +
+        '@media (prefers-reduced-motion:reduce){#sa-inicio>*,#sa-pantalla{animation:none!important}}' +
         '@media print{#sa-tabs,#sa-hoja,#sa-velo{display:none!important}html.sa-on body{padding-bottom:0!important}}';
     document.head.appendChild(css);
 
@@ -167,6 +196,7 @@
                 return '<a href="' + raiz + x.ruta + '"' + (x.aqui === aqui ? ' aria-current="page"' : '') + '><i>' + x.ico + '</i><span>' + (ingles ? x.en : x.es) + '</span></a>';
             }).join('') +
             '</div><h2>' + (ingles ? 'App' : 'Aplicación') + '</h2><div class="sa-rej">' +
+            b('taller', '⚗️', ingles ? 'Workshop' : 'Taller') +
             b('buscar', '🔎', ingles ? 'Search' : 'Buscar') +
             b('avisos', '🔔', ingles ? 'Alerts' : 'Avisos') +
             b('compartir', '📤', ingles ? 'Share' : 'Compartir') +
@@ -206,6 +236,7 @@
         p.textContent = texto; p.hidden = false; p.scrollIntoView({ block: 'nearest' });
     }
     var ACCIONES = {
+        taller: function () { cerrar(function () { abrirTaller('masa'); }); },
         buscar: function () { cerrar(function () { window.scrollTo(0, 0); pulsar('search-toggle'); }); },
         avisos: function () { cerrar(function () { if (window.SitialAvisos) window.SitialAvisos.abrir(); }); },
         tema: function () { pulsar('theme-toggle'); },
@@ -229,6 +260,7 @@
     tabs.addEventListener('click', function (e) {
         var t = e.target.closest('[data-tab]');
         if (!t) return;
+        vibrar(8);
         if (t.dataset.tab === 'mas') { abrir(); return; }
         // tocar la pestaña en la que ya estás sube al principio
         var destino = new URL(t.href, location.href).pathname;
@@ -256,6 +288,130 @@
         b.innerHTML = svg('<path d="M15 5l-7 7 7 7"/>');
         b.addEventListener('click', function (e) { e.stopPropagation(); history.back(); });
         barra.insertBefore(b, barra.firstChild);
+    }
+
+    function vibrar(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+
+    // ── Taller: pantalla completa que se cierra con «Atrás» ──
+    var pantalla = null;
+    function cargar(src, listo) {
+        if (listo()) return Promise.resolve();
+        return new Promise(function (ok, mal) {
+            var s = document.createElement('script');
+            s.src = raiz + src; s.onload = ok;
+            s.onerror = function () { s.remove(); mal(); };
+            document.head.appendChild(s);
+        });
+    }
+    function cerrarPantalla() {
+        if (!pantalla) return;
+        pantalla.remove(); pantalla = null;
+        html.classList.remove('sa-con-pantalla');
+        pintaInicio();
+    }
+    function abrirTaller(cual) {
+        if (pantalla) return;
+        var ingles = en();
+        pantalla = el('div'); pantalla.id = 'sa-pantalla';
+        pantalla.setAttribute('role', 'dialog'); pantalla.setAttribute('aria-modal', 'true');
+        var cab = el('header'), volver = el('button'), cuerpo = el('div', 'sa-cuerpo');
+        volver.type = 'button'; volver.innerHTML = svg('<path d="M15 5l-7 7 7 7"/>');
+        volver.setAttribute('aria-label', ingles ? 'Back' : 'Atrás');
+        volver.addEventListener('click', function () { if (history.state && history.state.saPantalla) history.back(); else cerrarPantalla(); });
+        cab.appendChild(volver); cab.appendChild(el('b', '', ingles ? 'Workshop' : 'Taller'));
+        pantalla.appendChild(cab); pantalla.appendChild(cuerpo);
+        document.body.appendChild(pantalla);
+        html.classList.add('sa-con-pantalla');
+        try { history.pushState({ saPantalla: 1 }, ''); } catch (e) {}
+        window._soloElementos = !document.getElementById('pv-tabla-periodica');
+        cargar('Assets/js/funciones/tabla-periodica.js', function () { return window.SitialElementos; })
+            .then(function () { return cargar('Assets/js/comun/app-taller.js', function () { return window.SitialTaller; }); })
+            .then(function () {
+                if (pantalla) window.SitialTaller.montar(cuerpo, { ingles: ingles, cual: cual, elementos: window.SitialElementos, alTerminarReto: sumarDia });
+            })
+            .catch(function () { cuerpo.textContent = ingles ? 'Could not load. Try again with connection.' : 'No se pudo cargar. Prueba de nuevo con conexión.'; });
+    }
+    addEventListener('popstate', function () { if (pantalla && !(history.state && history.state.saPantalla)) cerrarPantalla(); });
+
+    // ── Racha: un día cuenta al abrir el problema del día o terminar un reto ──
+    function clave(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+    function haceDias(n) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return clave(d); }
+    function racha() {
+        var dias = guardado('saRacha'), hoy = dias.indexOf(haceDias(0)) >= 0, n = 0;
+        while (dias.indexOf(haceDias(n + (hoy ? 0 : 1))) >= 0) n++;
+        return { n: n, hoy: hoy, dias: dias };
+    }
+    function sumarDia() {
+        var dias = guardado('saRacha'), hoy = haceDias(0);
+        if (dias.indexOf(hoy) >= 0) return;
+        dias.push(hoy);
+        try { localStorage.setItem('saRacha', JSON.stringify(dias.slice(-400))); } catch (e) {}
+    }
+
+    // ── Guardados: estrella en fichas, equipos y problemas ──
+    function direccion() { return location.pathname + location.search; }
+    function tituloPantalla() {
+        var t = document.getElementById('topbar-titulo-seccion');
+        var s = ((t && t.textContent) || document.title.split(/[·|—]/)[0]).trim();
+        return s.replace(/^📝\s*/, '').slice(0, 70);
+    }
+    function esFavorito() { return guardado('saFavs').some(function (v) { return v.u === direccion(); }); }
+    function ponerEstrella() {
+        var derecha = document.getElementById('topbar-right');
+        if (['persona', 'equipo', 'visor'].indexOf(pagina) < 0 || !derecha || document.getElementById('sa-estrella')) return;
+        var b = el('button'); b.type = 'button'; b.id = 'sa-estrella';
+        function pintar() {
+            var si = esFavorito();
+            b.textContent = si ? '★' : '☆';
+            b.setAttribute('aria-pressed', String(si));
+            b.setAttribute('aria-label', en() ? 'Save' : 'Guardar');
+        }
+        b.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var lista = guardado('saFavs'), u = direccion(), si = esFavorito();
+            lista = lista.filter(function (v) { return v.u !== u; });
+            if (!si) lista.unshift({ u: u, t: tituloPantalla() || u });
+            try { localStorage.setItem('saFavs', JSON.stringify(lista.slice(0, 60))); } catch (err) {}
+            vibrar(12); pintar();
+            avisar(si ? (en() ? 'Removed' : 'Quitado de Guardados') : (en() ? 'Saved to your home screen' : 'Guardado en tu Inicio'));
+        });
+        pintar();
+        derecha.insertBefore(b, derecha.firstChild);
+    }
+    function avisar(texto) {
+        var previo = document.getElementById('sa-nota');
+        if (previo) previo.remove();
+        var n = el('div', '', texto); n.id = 'sa-nota'; n.setAttribute('role', 'status');
+        document.body.appendChild(n);
+        setTimeout(function () { n.remove(); }, 1900);
+    }
+
+    // ── Tirar hacia abajo para actualizar (el iPhone no lo trae en las apps instaladas) ──
+    function tirarParaActualizar() {
+        if (window.navigator.standalone !== true) return;
+        var x0, y0, activo = false, bola = null, listo = false;
+        function fin() { if (bola) bola.remove(); bola = null; activo = false; listo = false; }
+        function arriba(n) {
+            if (n.closest && n.closest('#menu-panel,#sa-hoja,#sa-pantalla,[role="dialog"],input,textarea,select,canvas')) return false;
+            for (; n && n !== document.body; n = n.parentElement) if (n.scrollTop > 0) return false;
+            return window.scrollY <= 0;
+        }
+        document.addEventListener('touchstart', function (e) {
+            fin();
+            if (e.touches.length !== 1 || !arriba(e.target)) return;
+            x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; activo = true;
+        }, { passive: true });
+        document.addEventListener('touchmove', function (e) {
+            if (!activo) return;
+            var dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0;
+            if (dy < 12 || Math.abs(dx) > dy || window.scrollY > 0) { if (bola) { bola.remove(); bola = null; } listo = false; return; }
+            if (!bola) { bola = el('div', '', '↻'); bola.id = 'sa-tirar'; document.body.appendChild(bola); }
+            listo = dy > 110;
+            bola.style.transform = 'translate(-50%,' + Math.min(dy * .5, 70) + 'px) rotate(' + dy * 2 + 'deg)';
+            bola.classList.toggle('sa-listo', listo);
+        }, { passive: true });
+        document.addEventListener('touchend', function () { var si = listo; fin(); if (si) location.reload(); }, { passive: true });
+        document.addEventListener('touchcancel', fin, { passive: true });
     }
 
     // ── Inicio de la app ──
@@ -288,6 +444,8 @@
         var caja = document.getElementById('sa-inicio');
         if (!caja) return;
         var ingles = en(), h = new Date().getHours();
+        if (caja.firstChild && Date.now() - pintado > 600) caja.classList.add('sa-quieto');
+        pintado = pintado || Date.now();
         caja.textContent = '';
         caja.appendChild(el('p', 'sa-saludo', h >= 6 && h < 12 ? (ingles ? 'Good morning' : 'Buenos días') : h >= 12 && h < 20 ? (ingles ? 'Good afternoon' : 'Buenas tardes') : (ingles ? 'Good evening' : 'Buenas noches')));
 
@@ -295,6 +453,19 @@
         buscar.type = 'button';
         buscar.addEventListener('click', function (e) { e.stopPropagation(); if (window.SitialBuscar) window.SitialBuscar.abrir(); else pulsar('search-toggle'); });
         caja.appendChild(buscar);
+
+        // racha: los últimos siete días
+        var r = racha(), tarjeta = el('div', 'sa-racha');
+        var txt = el('div');
+        txt.appendChild(el('b', '', '🔥 ' + r.n + (ingles ? (r.n === 1 ? ' day' : ' days') : (r.n === 1 ? ' día' : ' días'))));
+        txt.appendChild(el('span', '', r.hoy ? (ingles ? 'Done for today' : 'Hoy ya cuenta')
+            : (ingles ? 'Open the daily problem or finish a quiz' : 'Abre el problema del día o haz un reto')));
+        tarjeta.appendChild(txt);
+        var puntos = el('div', 'sa-puntos');
+        puntos.setAttribute('aria-hidden', 'true');
+        for (var i = 6; i >= 0; i--) puntos.appendChild(el('i', r.dias.indexOf(haceDias(i)) >= 0 ? 'si' : ''));
+        tarjeta.appendChild(puntos);
+        caja.appendChild(tarjeta);
 
         var rej = el('div', 'sa-accesos');
         ACCESOS.forEach(function (x) {
@@ -308,8 +479,35 @@
         dia.type = 'button';
         dia.appendChild(el('b', '', ingles ? '🧠 Problem of the day' : '🧠 Problema del día'));
         dia.appendChild(el('span', '', ingles ? 'A new one every day →' : 'Uno nuevo cada día →'));
-        dia.addEventListener('click', function () { if (window._inicioIr) window._inicioIr('dia'); });
+        dia.addEventListener('click', function () { sumarDia(); if (window._inicioIr) window._inicioIr('dia'); });
         caja.appendChild(dia);
+
+        // Taller: solo en la app y sin conexión
+        caja.appendChild(el('h2', '', ingles ? 'Workshop · works offline' : 'Taller · sin conexión'));
+        var taller = el('div', 'sa-taller');
+        [['masa', '⚖️', 'Masa molar', 'Molar mass'], ['elementos', '⚛️', 'Elementos', 'Elements'], ['reto', '🎮', 'Reto', 'Quiz'], ['datos', '📐', 'Constantes', 'Constants']].forEach(function (x) {
+            var b = el('button'); b.type = 'button'; b.setAttribute('data-taller', x[0]);
+            b.appendChild(el('i', '', x[1])); b.appendChild(el('span', '', ingles ? x[3] : x[2]));
+            b.addEventListener('click', function () { abrirTaller(x[0]); });
+            taller.appendChild(b);
+        });
+        caja.appendChild(taller);
+
+        // Banco: cuánto llevas
+        if (totalProblemas) {
+            var hechos = Math.min(guardado('bpResueltos').length, totalProblemas);
+            var av = enlace('sa-fila sa-avance', raiz + 'Banco_Problemas', ingles ? 'Your progress in the Problem Bank' : 'Tu avance en el Banco',
+                hechos + (ingles ? ' of ' : ' de ') + totalProblemas + (ingles ? ' solved' : ' resueltos'));
+            var linea = el('em'), lleno = el('i'); lleno.style.width = (100 * hechos / totalProblemas) + '%';
+            linea.appendChild(lleno); av.appendChild(linea);
+            caja.appendChild(av);
+        }
+
+        var favs = guardado('saFavs');
+        if (favs.length) {
+            caja.appendChild(el('h2', '', ingles ? '★ Saved' : '★ Guardados'));
+            favs.slice(0, 12).forEach(function (v) { caja.appendChild(enlace('sa-fila', v.u, v.t)); });
+        }
 
         var nuevas = guardado('saNovedades');
         if (nuevas.length) {
@@ -328,12 +526,30 @@
             caja.appendChild(tira);
         }
     }
+    var totalProblemas = 0, pintado = 0;
+    function contarProblemas() {
+        fetch(raiz + 'Problem_Data/problemas_data.html').then(function (r) { if (!r.ok) throw new Error(); return r.text(); }).then(function (texto) {
+            var datos = new DOMParser().parseFromString(texto, 'text/html').getElementById('problemas-data');
+            totalProblemas = new Function(datos.textContent + '\n;return datosProblemas;')().filter(function (p) { return p.id && p.enunciado; }).length;
+            pintaInicio();
+        }).catch(function () {});
+    }
+    // Atajos del icono de la app (manifest): ?sa=dia y ?sa=taller
+    function atajo() {
+        var que = new URLSearchParams(location.search).get('sa');
+        if (!que) return;
+        history.replaceState(history.state, '', location.pathname + location.hash);
+        if (que === 'taller') abrirTaller('masa');
+        else if (que === 'dia' && window._inicioIr) { sumarDia(); window._inicioIr('dia'); }
+    }
     function montarInicio() {
         var inicio = document.getElementById('inicio');
         if (aqui !== 'inicio' || !inicio) return;
         var caja = el('section'); caja.id = 'sa-inicio';
         inicio.insertBefore(caja, inicio.firstChild);
         pintaInicio();
+        contarProblemas();
+        atajo();
         fetch(raiz + 'api/avisos').then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (d) {
             var lista = (d.avisos || []).slice(0, 3);
             try { localStorage.setItem('saNovedades', JSON.stringify(lista)); } catch (e) {}
@@ -363,6 +579,8 @@
         document.body.appendChild(velo);
         document.body.appendChild(hoja);
         ponerAtras();
+        ponerEstrella();
+        tirarParaActualizar();
         window.dispatchEvent(new Event('resize'));   // recoloca el botón del chat
     }
     if (document.body) montar(); else document.addEventListener('DOMContentLoaded', montar);
@@ -370,5 +588,5 @@
     addEventListener('sitial:idioma', repinta);
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#lang-toggle')) setTimeout(repinta, 0); });
 
-    window.SitialApp = { abrirMas: abrir, cerrarMas: function () { cerrar(); } };
+    window.SitialApp = { taller: abrirTaller, abrirMas: abrir, cerrarMas: function () { cerrar(); } };
 })();
