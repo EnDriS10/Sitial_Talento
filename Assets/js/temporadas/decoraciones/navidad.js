@@ -47,7 +47,8 @@ export function montar({ raiz, lang, fecha = new Date(), variante = delDia(fecha
   // En <body> y con z-index mayor que el lienzo: la nieve nunca lo tapa
   document.body.appendChild(gorro);
   const colocar = () => {
-    const r = buscador.getBoundingClientRect();
+    // en la app instalada el buscador de la web está oculto: el gorro va en el de la app
+    const r = (document.querySelector('html.sa-on #sa-inicio .sa-buscar') || buscador).getBoundingClientRect();
     gorro.style.left = `${Math.max(0, r.left + scrollX - 14)}px`;
     gorro.style.top = `${r.top + scrollY - 30}px`;
   };

@@ -73,3 +73,21 @@ test('solo se admiten servidores de notificaciones de navegadores', async () => 
     await assert.rejects(s.suscribir({ ...sub(1), endpoint }, 'es', 'ip'), /no válida/, endpoint);
   }
 });
+
+test('«tu racha peligra»: solo a quien lo pidió, a su hora y una vez al día', async () => {
+  const almacen = memoria(), enviados = [];
+  let hora = Date.parse('2027-01-02T23:20:00Z');
+  const s = crearAvisos({ almacen, secreto: 'x'.repeat(32), listar: async () => [], ahora: () => hora,
+    enviarPush: async (su, texto) => { enviados.push([su.endpoint.slice(-1), JSON.parse(texto).tag]); } });
+  await s.suscribir(sub(1), 'es', 'ip', true);
+  await s.suscribir(sub(2), 'es', 'ip');
+  await s.suscribir(sub(1), 'en', 'ip');                // el panel de avisos re-suscribe: no quita el de racha
+  assert.equal((await s.recordarRacha()).enviados, 1);
+  assert.deepEqual(enviados, [['1', 'racha']]);
+  assert.equal((await s.recordarRacha()).enviados, 0);
+  hora = Date.parse('2027-01-03T12:00:00Z');
+  assert.equal((await s.recordarRacha()).fueraDeHora, true);
+  hora = Date.parse('2027-01-03T23:05:00Z');
+  await s.suscribir(sub(1), 'es', 'ip', false);
+  assert.equal((await s.recordarRacha()).enviados, 0);
+});

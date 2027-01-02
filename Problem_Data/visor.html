@@ -1245,9 +1245,21 @@ function pvTutorInit() {
     const $ = (id) => document.getElementById(id);
     const pintaPen = () => { const x = _tuPct(st); $('tu-pen').textContent = _pvT('tuPen') + ': −' + x + ' %'; $('tu-pen').classList.toggle('alta', x >= 20); };
     const pintaLog = () => {
-        $('tu-log').innerHTML = st.hints.map((h) => `<div class="pv-msg"><div class="pv-q">${_tuEsc(h.q)}</div><div class="pv-a">${_tuEsc(h.a)}<br><span class="pv-chip ${h.cost ? 'c' : ''}">${h.gratis ? (_pvLang() === 'es' ? '💡 Pista sin descuento' : '💡 Free hint') : _tuEsc((_pvT('tuCost') || {})[h.level] || h.level)}</span></div></div>`).join('');
+        $('tu-log').innerHTML = st.hints.map((h) => `<div class="pv-msg"><div class="pv-q">${_tuEsc(h.q)}</div><div class="pv-a">${_tuEsc(h.a)}<br><span class="pv-chip ${h.cost || h.usadas ? 'c' : ''}">${h.app ? (h.usadas ? '💡 −' + h.usadas : (_pvLang() === 'es' ? 'Sin coste' : 'No cost')) : _tuEsc((_pvT('tuCost') || {})[h.level] || h.level)}</span></div></div>`).join('');
     };
-    pintaPen(); pintaLog();
+    // app instalada: las pistas se compran en la tienda y no restan nota (app-racha.js)
+    window.__tuPinta = () => {
+        const J = window.SitialJuego; if (!J || !$('tu-ask')) return;
+        J.coste(_pvId).then((c) => {
+            const es = _pvLang() === 'es';
+            $('tu-pen').textContent = '💡 ' + J.pistas(); $('tu-pen').classList.remove('alta');
+            const nota = $('tu-ask').querySelector('.pv-note');
+            nota.textContent = es ? `Cada pista de este problema gasta ${c} de tus 💡 y no resta nota. Las aclaraciones no gastan nada.` : `Each hint on this problem uses ${c} of your 💡 and costs no points. Clarifications are free.`;
+            const aviso = $('tu-quote').querySelector('small');
+            aviso.textContent = es ? `Si es una pista, gasta ${c} 💡.` : `A hint uses ${c} 💡.`;
+        });
+    };
+    pintaPen(); pintaLog(); window.__tuPinta();
     let quoteHint = window.__tuQuote || ''; window.__tuQuote = '';
     const pintaQuote = () => { $('tu-quote').classList.toggle('on', !!quoteHint); $('tu-quote-t').textContent = quoteHint ? '«' + quoteHint.slice(0, 220) + (quoteHint.length > 220 ? '…' : '') + '»' : ''; };
     $('tu-quote').querySelector('button').onclick = () => { quoteHint = ''; pintaQuote(); };
@@ -1260,15 +1272,23 @@ function pvTutorInit() {
         const q = $('tu-q').value.trim(); if (!q) return;
         $('tu-qerr').textContent = ''; $('tu-send').disabled = true; const old = $('tu-send').textContent; $('tu-send').textContent = _pvT('tuAsking');
         try {
+            const J = window.SitialJuego, coste = J ? await J.coste(_pvId) : 0;
+            if (J && J.pistas() < coste) {
+                const es = _pvLang() === 'es';
+                $('tu-qerr').textContent = es ? `Necesitas ${coste} 💡 para pedir ayuda en este problema. ` : `You need ${coste} 💡 to ask for help on this problem. `;
+                const ir = document.createElement('button'); ir.type = 'button'; ir.className = 'pv-b'; ir.textContent = es ? '🛒 Ir a la tienda' : '🛒 Go to the shop';
+                ir.onclick = J.tienda; $('tu-qerr').appendChild(ir);
+                $('tu-send').disabled = false; $('tu-send').textContent = old; return;
+            }
             const r = await _tuPost({ action: 'hint', question: q, quote: quoteHint, history: st.hints.slice(-5).map((h) => ({ q: h.q, a: h.a })), images: fotoDuda.filter((f) => f.kind === 'img').map((f) => f.data) });
-            // app instalada: una «pista sin descuento» comprada con monedas
-            const gratis = !!(r.cost && window.SitialJuego && window.SitialJuego.usarPista());
-            st.hints.push({ q, a: r.answer, level: r.level, cost: gratis ? 0 : r.cost, gratis }); _tuSave(st);
-            $('tu-q').value = ''; quoteHint = ''; pintaQuote(); fotoDuda = []; $('tu-qth').innerHTML = ''; pintaPen(); pintaLog();
+            // solo se gasta si la respuesta fue una pista de verdad
+            const usadas = J && r.cost && J.gastar(coste) ? coste : 0;
+            st.hints.push({ q, a: r.answer, level: r.level, cost: J ? 0 : r.cost, app: !!J, usadas }); _tuSave(st);
+            $('tu-q').value = ''; quoteHint = ''; pintaQuote(); fotoDuda = []; $('tu-qth').innerHTML = ''; pintaPen(); pintaLog(); window.__tuPinta();
         } catch (e) { $('tu-qerr').textContent = e.message; }
         $('tu-send').disabled = false; $('tu-send').textContent = old;
     };
-    $('tu-reset').onclick = () => { st.hints = []; _tuSave(st); try { localStorage.removeItem('pvRes:' + _pvId); } catch (e) {} _chSave([]); _tuFiles = []; $('tu-out').innerHTML = ''; _tuThumbs(_tuFiles, $('tu-gth'), () => {}); pintaPen(); pintaLog(); };
+    $('tu-reset').onclick = () => { st.hints = []; _tuSave(st); try { localStorage.removeItem('pvRes:' + _pvId); } catch (e) {} _chSave([]); _tuFiles = []; $('tu-out').innerHTML = ''; _tuThumbs(_tuFiles, $('tu-gth'), () => {}); pintaPen(); pintaLog(); window.__tuPinta(); };
 
     const redibujaG = () => _tuThumbs(_tuFiles, $('tu-gth'), redibujaG);
     $('tu-gf').onchange = async (e) => { await _tuLeerArchivos(e.target.files, _tuFiles, 4); e.target.value = ''; redibujaG(); };
@@ -1321,7 +1341,7 @@ function pvTutorInit() {
         enviarCalificar({
             action: 'grade', images: _tuFiles.filter((f) => f.kind === 'img').map((f) => f.data),
             texts: _tuFiles.filter((f) => f.kind === 'txt').map((f) => f.text).concat($('tu-notes').value.trim() ? [$('tu-notes').value.trim()] : []),
-            hints: st.hints.map((h) => ({ level: h.gratis ? 'aclaracion' : h.level })),
+            hints: st.hints.map((h) => ({ level: h.app || h.gratis ? 'aclaracion' : h.level })),
         });
     };
 }

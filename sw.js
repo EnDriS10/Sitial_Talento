@@ -25,7 +25,7 @@
    Para forzar que todos los usuarios renueven la caché de la "carcasa"
    tras un cambio grande, sube VERSION.
    ══════════════════════════════════════════════════════════════ */
-const VERSION   = 'v54';
+const VERSION   = 'v55';
 const SHELL     = 'sitial-shell-' + VERSION;
 // Datos e imágenes conservan nombre fijo: subir VERSION no obliga a volver a descargarlos.
 const DATA      = 'sitial-data-v33';
@@ -43,7 +43,7 @@ const PRECACHE_SHELL = [
   'Assets/css/preseleccion.css', 'Assets/js/preseleccion/vista.js', 'Assets/js/preseleccion/moderador.js', 'Assets/js/preseleccion/datos.js', 'Assets/js/preseleccion/promedios.js', 'Assets/js/preseleccion/excel.js',
   'Assets/css/app.css', 'Assets/js/app/marco.js', 'Assets/js/app/i18n.js', 'Assets/js/app/interfaz.js', 'Assets/js/app/honor.js', 'Assets/js/app/comun.js', 'Assets/js/app/arranque.js', 'Assets/js/app/historial.js', 'Assets/js/app/fotos.js', 'Assets/js/app/navegacion.js', 'Assets/js/app/inicio.js', 'Assets/js/app/cnq.js', 'Assets/js/app/estadisticas.js',
   'Assets/css/modern-ui.css', 'Assets/js/comun/modern-ui.js', 'Assets/css/typography.css', 'Assets/js/funciones/equipos.js', 'Assets/js/funciones/personas.js',
-  'Assets/js/comun/pwa.js', 'Assets/js/comun/avisos.js', 'Assets/js/comun/app.js', 'Assets/js/comun/app-juego.js', 'Assets/js/funciones/simulacro.js', 'Assets/js/funciones/cortes.js', 'Assets/js/funciones/calendario-ics.js', 'Assets/js/comun/a11y.js', 'Assets/js/comun/buscar.js', 'Assets/js/funciones/tools.js', 'Assets/js/comun/chatbot.js',
+  'Assets/js/comun/pwa.js', 'Assets/js/comun/avisos.js', 'Assets/js/comun/app.js', 'Assets/js/comun/app-juego.js', 'Assets/js/comun/app-racha.js', 'Assets/js/funciones/simulacro.js', 'Assets/js/funciones/cortes.js', 'Assets/js/funciones/calendario-ics.js', 'Assets/js/comun/a11y.js', 'Assets/js/comun/buscar.js', 'Assets/js/funciones/tools.js', 'Assets/js/comun/chatbot.js',
   'Assets/js/comun/menu.js', 'Assets/js/funciones/tabla-periodica.js', 'Assets/js/funciones/descargas.js', 'Assets/js/funciones/visor-pdf.js', 'Assets/js/comun/cabecera.js', 'Assets/js/comun/marco.js',
   'Assets/icons/icon-192.png', 'Assets/icons/icon-512.png',
   'Assets/js/temporadas/calendario.js', 'Assets/js/temporadas/decoraciones/acertijo.js', 'Assets/js/temporadas/decoraciones/amor.js', 'Assets/js/temporadas/decoraciones/cafe.js', 'Assets/js/temporadas/decoraciones/comun.js', 'Assets/js/temporadas/decoraciones/cristales.js', 'Assets/js/temporadas/decoraciones/cumple.js', 'Assets/js/temporadas/decoraciones/finlay.js', 'Assets/js/temporadas/decoraciones/halloween.js', 'Assets/js/temporadas/decoraciones/icho.js', 'Assets/js/temporadas/decoraciones/interruptor.js', 'Assets/js/temporadas/decoraciones/mol.js', 'Assets/js/temporadas/decoraciones/navidad.js', 'Assets/js/temporadas/decoraciones/nobel.js', 'Assets/js/temporadas/decoraciones/pi.js', 'Assets/js/temporadas/decoraciones/frascos.js', 'Assets/js/temporadas/decoraciones/estrella.js', 'Assets/js/temporadas/decoraciones/confeti.js', 'Assets/img/finlay.webp', 'Assets/img/icho-2027.webp', 'Assets/js/temporadas/decoraciones/pocion.js', 'Assets/js/temporadas/decoraciones/maldito.js', 'Assets/js/temporadas/decoraciones/murcielago.js', 'Assets/js/temporadas/decoraciones/microscopio.js', 'Assets/js/temporadas/decoraciones/birrete.js', 'Assets/js/temporadas/decoraciones/capsula.js', 'Assets/js/temporadas/decoraciones/quimico.js', 'Assets/js/temporadas/decoraciones/telaranas.js', 'Assets/js/temporadas/decoraciones/trabajo.js', 'Assets/js/temporadas/efectos/caida.js', 'Assets/js/temporadas/efectos/fuegos.js', 'Assets/js/temporadas/efectos/hojas.js', 'Assets/js/temporadas/efectos/nieve.js', 'Assets/js/temporadas/efectos/petalos.js', 'Assets/js/temporadas/efectos/sol.js', 'Assets/js/temporadas/lienzo.js', 'Assets/js/temporadas/mensajes.js', 'Assets/js/temporadas/motor.js', 'Assets/js/temporadas/musica.js', 'Assets/js/temporadas/astronomia.js', 'Assets/css/temporadas.css', 'Assets/fonts/pixelify-sans-700.woff2'
@@ -111,6 +111,7 @@ self.addEventListener('message', (e) => {
 self.addEventListener('push', (event) => {
   let d = {};
   try { d = event.data.json(); } catch (e) { /* aviso genérico */ }
+  if (d.tag === 'racha') { event.waitUntil(avisoRacha(d)); return; }
   event.waitUntil(Promise.all([
     self.registration.showNotification(d.titulo || 'Sitial', {
       body: d.cuerpo || '', tag: d.tag, icon: ROOT + 'Assets/icons/icon-192.png', data: { url: d.url || '' },
@@ -118,6 +119,23 @@ self.addEventListener('push', (event) => {
     self.navigator.setAppBadge ? self.navigator.setAppBadge().catch(() => {}) : null,
   ]));
 });
+
+// La racha solo la sabe el teléfono (app-racha.js la deja apuntada en la caché «racha»)
+async function avisoRacha(d) {
+  let r = {};
+  try { r = await (await (await caches.open('racha')).match(ROOT + '__racha')).json(); } catch (e) {}
+  const f = new Date(), hoy = f.getFullYear() + '-' + String(f.getMonth() + 1).padStart(2, '0') + '-' + String(f.getDate()).padStart(2, '0');
+  const en = d.idioma === 'en', hecho = r.hecho === hoy;
+  const titulo = hecho ? (en ? '✅ Streak safe' : '✅ Racha al día')
+    : r.n ? (en ? `🔥 Your ${r.n}-day streak is at risk` : `🔥 Tu racha de ${r.n} ${r.n === 1 ? 'día' : 'días'} peligra`)
+      : (en ? '🔥 Start your streak today' : '🔥 Empieza hoy tu racha');
+  await self.registration.showNotification(titulo, {
+    body: hecho ? '' : (en ? 'Pass a problem before the day ends.' : 'Aprueba un problema antes de que acabe el día.'),
+    tag: 'racha', silent: hecho, icon: ROOT + 'Assets/icons/icon-192.png', data: { url: d.url || '' },
+  });
+  // Android pide enseñar algo siempre: si ya está hecho, se quita al instante
+  if (hecho) (await self.registration.getNotifications({ tag: 'racha' })).forEach((n) => n.close());
+}
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();

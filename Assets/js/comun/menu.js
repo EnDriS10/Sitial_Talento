@@ -308,6 +308,7 @@ background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16); bord
             '<div class="mn-res" id="mn-res" role="listbox" hidden></div>' +
           '</div>' +
           '<button type="button" class="menu-item" id="menu-avisos">🔔 <span>Avisos</span></button>' +
+          '<button type="button" class="menu-item" id="menu-instalar" hidden>📲 <span>Instalar app</span></button>' +
           '<div class="menu-pie" data-i18n="footer.copy">© 2026 · Sitial de Talentos Cubanos en Olimpiadas de Química</div>' +
         '</div>');
 
@@ -358,6 +359,12 @@ background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16); bord
         cerrarMenu();
         if (window.SitialAvisos) window.SitialAvisos.abrir();
     });
+    // «Instalar app» solo sale cuando el navegador lo permite (lo dice pwa.js)
+    var instalar = panel.querySelector('#menu-instalar');
+    function pintaInstalar() { instalar.hidden = !(window._pwaInstalable && window._pwaInstalable()); }
+    instalar.addEventListener('click', function () { cerrarMenu(); window._pwaInstall(); });
+    window.addEventListener('sitial:instalable', pintaInstalar);
+    pintaInstalar();
     // Tocar en cualquier parte de la barra abre o cierra; los botones hacen lo suyo.
     barra.addEventListener('click', function (e) {
         var b = e.target.closest('button');
@@ -401,6 +408,7 @@ background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16); bord
         barra.querySelector('#search-toggle').setAttribute('aria-label', en ? 'Search' : 'Buscar');
         panel.querySelector('.menu-pie').textContent = '© 2026 · ' + (en ? 'Cuban Talent Olympiad Registry' : 'Sitial de Talentos Cubanos en Olimpiadas de Química');
         ITEMS.forEach(function (x) { panel.querySelector('#menu-btn-' + x.id + ' span').textContent = x[l]; });
+        panel.querySelector('#menu-instalar span').textContent = en ? 'Install app' : 'Instalar app';
         var i = panel.querySelector('#mn-input');
         i.placeholder = en ? 'Search people, teams, years, problems…' : 'Buscar personas, equipos, años, problemas…';
         i.setAttribute('aria-label', en ? 'Search' : 'Buscar');

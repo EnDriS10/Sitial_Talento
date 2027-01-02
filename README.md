@@ -70,13 +70,19 @@ El sitio se puede **instalar como aplicación** desde el navegador.
 
 En el navegador, del ordenador o del teléfono, la web no cambia. Lo de aquí solo aparece al **instalarla** en un teléfono o tableta (`Assets/js/comun/app.js`, lo carga `pwa.js`):
 
-- **Inicio propio:** buscador, accesos con icono, Problema del día, Novedades y «Visto hace poco»; debajo, los Problemas Preparatorios, los equipos, la cuenta atrás y las estadísticas.
+- **Inicio propio:** buscador, accesos con icono, Novedades (desplegable), Guardados y «Visto hace poco»; debajo, los Problemas Preparatorios, los equipos, la cuenta atrás y las estadísticas.
 - **Barra de pestañas:** Inicio, Medallas, Nacional, Banco y Más (panel desde abajo). Se cambian en `TABS` y `MAS`.
 - Sin cabecera grande ni pie de página, con botón «Atrás» y transiciones entre pantallas.
-- **Racha y monedas** (reglas en `app-juego.js`, se cambian en `REGLAS` y `TIENDA`): suma quien aprueba un problema calificado por la IA (60 % o más). Las monedas dependen de la dificultad y la nota; el problema del día paga doble; cada problema cuenta una vez cada 30 días y no cuenta si se vio la solución. Con ellas se compran salvadores de racha, pistas sin descuento, títulos y colores.
-- **Guardados:** la estrella de las fichas, equipos y problemas los deja en el Inicio. También el avance en el Banco.
+- **La parte de entrenamiento vive en el Banco** (`app-racha.js`; las reglas en `app-juego.js`, se cambian en `REGLAS` y `TIENDA`): racha, Problema del día, Calendario, Tienda, Logros, Historial y «Repasar suspendidos».
+  - Suma quien aprueba un problema calificado por la IA (60 % o más). Las monedas dependen de la dificultad y la nota; el Problema del día paga ×1,5.
+  - Un aprobado vuelve a contar a los 30 días y un suspendido se puede reintentar a los 7. No cuenta si se vio la solución.
+  - Las **pistas** se compran en la tienda (se empieza con 3) y no restan nota: un problema ★ gasta 1, ★★ gasta 2 y ★★★ gasta 3.
+  - Premios a los 3, 7, 14, 30, 60 y 100 días, y en cada múltiplo de 25 además monedas, pistas y un salvador. Con pantalla para compartir.
+- **Aviso «tu racha peligra»:** quien lo activa recibe una notificación por la tarde de Cuba (tarea `/api/avisos?racha=1` de `vercel.json`, 23 h UTC). El teléfono mira su propia racha: el servidor no la conoce. Vercel gratis puede lanzarla con hasta una hora de retraso.
+- **Guardados:** la estrella de las fichas, equipos y problemas los deja en el Inicio.
 - **Atajos** al mantener pulsado el icono (`manifest.webmanifest`) y, en el iPhone, tirar hacia abajo para actualizar.
-- Racha, monedas y guardados se quedan en el teléfono: no se envían a ningún sitio, se pierden si se borran los datos de la app y, al ser locales, no sirven para una clasificación entre personas.
+- Racha, monedas y guardados se quedan en el teléfono: no se envían a ningún sitio y se pierden si se borran los datos de la app. Las monedas se guardan en el teléfono y alguien con conocimientos podría modificarlas; da igual mientras no haya premios ni clasificación.
+- En la web no salen ventanas para instalar: hay un botón **📲 Instalar app** en el menú cuando el navegador lo permite. El contador de problemas resueltos solo se muestra en la app (y, en el futuro, a quien inicie sesión).
 - **Más rápida:** las pantallas se abren desde la copia guardada y se renuevan por detrás (`sw.js`), así que un cambio publicado puede verse en la siguiente apertura.
 
 ### Sin conexión y ahorro de datos
@@ -489,6 +495,52 @@ Lecciones aprendidas, para no repetir errores:
 - Cabecera del móvil: selección al tocar y más separación entre «SiTiAl» y «TaLeNThOS».
 - Menú común a todas las páginas, exámenes sin conexión en la app, chat movible y cabecera compacta.
 - Noticias ordenadas por año y con resumen en cada tarjeta.
+
+---
+
+## 🔭 Futuro: cuentas, amigos y liga (analizado en enero de 2027, sin programar)
+
+### Idea
+- Iniciar sesión desde la web o la app (la app instalada lo pide al entrar). Con sesión se abre en la web todo lo del Banco: racha, tienda, logros y contador.
+- Cuenta: usuario único, nombre, correo (con código de verificación), contraseña, foto. Recuperación por correo.
+- Marca de **verificado** para quien aparece en el Sitial.
+- Amigos, rachas conjuntas, liga semanal, comentarios en los problemas, cuánta gente resolvió cada uno y orden por popularidad.
+- Los títulos y colores se lucen en el perfil. «Banco de Problemas» quizá cambie de nombre.
+
+### Cuánta gente cabe (planes gratuitos, comprobar antes de empezar)
+| Servicio | Gratis | Nota |
+|---|---|---|
+| [Neon](https://neon.com/pricing) (Postgres) | 1 GB por proyecto, 100 horas de cómputo y 5 GB de salida al mes | Se duerme sin uso, pero no se pausa. **Recomendado.** |
+| [Supabase](https://supabase.com/pricing) | 500 MB, 1 GB de archivos, 50 000 usuarios al mes, 5 GB de salida | Se pausa tras una semana sin actividad. |
+| [Vercel Blob](https://vercel.com/docs/vercel-blob/usage-and-pricing) (el actual) | 1 GB, 2 000 escrituras y 10 000 lecturas al mes | **No sirve para cuentas.** Si se supera, se corta 30 días (y con él la Preselección). |
+| Correo: [Brevo](https://www.brevo.com/resend/) / Resend | 300 / 100 al día | Para escribir a cualquiera piden dominio propio; [Resend sin él solo envía a tu correo](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain). |
+
+- Estimando 20 KB por persona (datos, unos 100 intentos y algunos comentarios), 1 GB da para unas **50 000 cuentas**. El espacio no es el problema.
+- Los primeros límites serían los **correos** (registros por día) y las **claves gratuitas de IA** que califican (3 llamadas por problema).
+- Las fotos de perfil, reducidas a ~20 KB, son 20 MB por cada 1 000 personas; van en almacenamiento de archivos, no en la base.
+
+### Cómo se haría
+- Una sola función nueva (`api/cuenta.js`; hay 10 de las 12 de Vercel gratis) que habla con la base. El navegador nunca toca la base, así que en Cuba basta con que abra el Sitial.
+- Contraseña guardada como **huella de un solo sentido** con sal (`scrypt`, incluido en Node), nunca en claro. Mínimo 10 caracteres.
+- **Lo que impide trampas no es la huella sino que las cuentas se hagan en el servidor:** él califica, decide las monedas y descuenta las pistas. El teléfono solo muestra.
+- Correos: seguir con el Yahoo de la Preselección. Para un «no responder» de verdad hace falta un dominio propio (de pago anual).
+- Las claves de la base y del correo, solo en variables de Vercel.
+
+### Verificado
+- En vez de mandar fotos: un **código de un solo uso** por persona del Sitial, que entrega César o un profesor. No se guarda ninguna foto y no hay que comparar caras.
+- Si se hace con foto: borrarla nada más revisar, y no guardarla en el repositorio.
+
+### Cuidados
+- Puede haber menores: pedir lo mínimo, permitir borrar la cuenta, y comentarios y fotos con botón de denunciar y moderadores. Al principio, mejor avatares que fotos.
+- Copia de seguridad de la racha: queda resuelta con las cuentas. Al crearlas, ofrecer subir la racha que había en el teléfono.
+
+### Orden propuesto
+1. Registro, correo, sesión y recuperación.
+2. Racha, monedas, pistas y problemas resueltos en el servidor (web y app).
+3. Perfil (avatar, títulos) y verificado.
+4. Amigos y rachas conjuntas.
+5. Liga semanal.
+6. Comentarios, contador de personas por problema y orden por popularidad (cambia la vista del problema).
 
 ---
 

@@ -51,6 +51,9 @@ export function ponerSplash(texto, autor) {
   const cabecera = document.querySelector('header.sitial-cab') || document.querySelector('header');
   if (!cabecera) return null;
   quitarSplash?.();
+  // la app instalada no tiene cabecera: la muestra ella bajo su buscador
+  const avisarApp = f => { window._saFrase = f; dispatchEvent(new CustomEvent('sitial:frase')); };
+  avisarApp(autor ? `${texto} — ${autor}` : texto);
   const s = document.createElement('p');
   s.className = 'temp-splash';
   s.setAttribute('role', 'status');
@@ -79,7 +82,7 @@ export function ponerSplash(texto, autor) {
   document.fonts?.ready.then(colocar);
   colocar();
   const quitar = () => { observador.disconnect(); cabecera.classList.remove('temp-con-splash');
-    removeEventListener('resize', colocar); relojes.forEach(clearTimeout); s.remove();
+    removeEventListener('resize', colocar); relojes.forEach(clearTimeout); s.remove(); avisarApp('');
   };
   quitarSplash = quitar;
   s.quitar = quitar;

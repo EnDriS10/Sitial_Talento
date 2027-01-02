@@ -137,7 +137,8 @@ export function crearAvisos({ almacen, secreto, listar, enviarPush, ahora = Date
   return {
     clave: () => (almacen && claves ? claves.publica : null),
 
-    async suscribir(sub, idioma, ip) {
+    // racha: true/false activa o quita el aviso de la tarde; sin indicarlo se respeta lo que había
+    async suscribir(sub, idioma, ip, racha) {
       listo();
       const hora = Math.floor(ahora() / 3600000), k = `${ip}:${hora}`;
       if (usos.size > 5000) usos.clear();
@@ -146,9 +147,10 @@ export function crearAvisos({ almacen, secreto, listar, enviarPush, ahora = Date
       const s = validar(sub || {}), id = huella(s.endpoint), l = idioma === 'en' ? 'en' : 'es';
       await estado(await listar());
       await editar(SUBS, {}, (todas) => {
-        if (todas[id] && todas[id].l === l && todas[id].s.keys.auth === s.keys.auth) return false;
-        if (!todas[id] && Object.keys(todas).length >= MAX_SUBS) throw new Fallo(503, 'No caben más suscripciones por ahora.');
-        todas[id] = { s, l };
+        const antes = todas[id], r = racha === undefined ? !!antes?.r : racha === true;
+        if (antes && antes.l === l && !!antes.r === r && antes.s.keys.auth === s.keys.auth) return false;
+        if (!antes && Object.keys(todas).length >= MAX_SUBS) throw new Fallo(503, 'No caben más suscripciones por ahora.');
+        todas[id] = r ? { s, l, r: 1 } : { s, l };
       });
       return { ok: true };
     },
@@ -158,6 +160,28 @@ export function crearAvisos({ almacen, secreto, listar, enviarPush, ahora = Date
       const id = huella(endpoint);
       await editar(SUBS, {}, (todas) => { if (!todas[id]) return false; delete todas[id]; });
       return { ok: true };
+    },
+
+    // «Tu racha peligra»: una vez al día, por la tarde de Cuba. El servidor no sabe nada de
+    // la racha de nadie: el teléfono mira la suya al recibirlo (sw.js)
+    async recordarRacha() {
+      listo();
+      if (new Date(ahora()).getUTCHours() !== 23) return { enviados: 0, fueraDeHora: true };
+      const dia = new Date(ahora()).toISOString().slice(0, 10);
+      const quienes = Object.entries((await leer(SUBS, {})).datos).filter(([, x]) => x.r);
+      if (!quienes.length) return { enviados: 0 };
+      const marca = await leer('avisos/racha.json', {});
+      if (marca.datos.dia === dia) return { enviados: 0 };
+      try { await escribir('avisos/racha.json', { dia }, marca.etag); }
+      catch (e) { if (e instanceof Conflicto) return { enviados: 0, ocupado: true }; throw e; }
+      let enviados = 0;
+      for (let i = 0; i < quienes.length; i += 50) {
+        await Promise.all(quienes.slice(i, i + 50).map(async ([, { s, l }]) => {
+          try { await enviarPush(s, JSON.stringify({ tag: 'racha', idioma: l, url: 'Banco_Problemas?sa=racha' }), claves); enviados++; }
+          catch (e) { console.error('avisos (racha):', e.statusCode || e.message); }
+        }));
+      }
+      return { enviados };
     },
 
     // Se puede llamar las veces que sea: cada aviso sale una sola vez

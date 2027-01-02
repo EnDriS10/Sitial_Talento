@@ -85,19 +85,19 @@
     }
 
     // ── Instalar ──
+    // Sin ventanas encima de la página: aparece «Instalar app» en el menú
     var deferred = null;
+    window._pwaInstall = function () {
+        if (!deferred) return;
+        deferred.prompt();
+        deferred.userChoice.finally(function () { deferred = null; window.dispatchEvent(new CustomEvent('sitial:instalable')); });
+    };
+    window._pwaInstalable = function () { return !!deferred; };
     addEventListener('beforeinstallprompt', function (e) {
         e.preventDefault(); deferred = e;
-        try { if (localStorage.getItem('pwaInstallDismissed') === '1') return; } catch (err) {}
-        var el = bar('', 'Sitial', t('install'), function (self) {
-            deferred.prompt();
-            deferred.userChoice.finally(function () { deferred = null; self.remove(); });
-        });
-        el.querySelector('.pwa-x').addEventListener('click', function () {
-            try { localStorage.setItem('pwaInstallDismissed', '1'); } catch (err) {}
-        });
-        window._pwaInstall = function () { if (deferred) deferred.prompt(); };
+        window.dispatchEvent(new CustomEvent('sitial:instalable'));
     });
+    addEventListener('appinstalled', function () { deferred = null; window.dispatchEvent(new CustomEvent('sitial:instalable')); });
 
     // ── Service worker ──
     if (!('serviceWorker' in navigator)) return;

@@ -3,11 +3,11 @@
    En el navegador, del ordenador o del teléfono, no hace nada.
    Instalada en el teléfono o la tableta:
    · barra de pestañas abajo y panel «Más»;
-   · Inicio propio: buscar, novedades, accesos, problema del día
+   · Inicio propio: buscar, accesos, novedades
      y lo último que has visto;
    · sin cabecera grande ni pie, y con botón «Atrás»;
-   · racha y monedas (app-juego.js), Guardados (⭐) y tirar
-     hacia abajo para actualizar en el iPhone.
+   · Guardados (⭐) y tirar hacia abajo para actualizar en el
+     iPhone. La racha y la tienda: app-juego.js y app-racha.js.
    Lo carga pwa.js.
    ══════════════════════════════════════════════════════════════ */
 (function () {
@@ -112,8 +112,20 @@
 
         // Inicio propio: sustituye a la portada y a las tarjetas de la web
         'html.sa-on #inicio .hm-hero,html.sa-on #inicio .hm-grupo,html.sa-on #inicio .hm-sep{display:none}' +
-        'html.sa-on[data-sa="inicio"] #topbar-titulo-seccion{font-size:0!important}' +
-        'html.sa-on[data-sa="inicio"] #topbar-titulo-seccion::after{content:"Sitial";font-size:18px}' +
+        'html.sa-on[data-sa="inicio"] #topbar-titulo-seccion{display:none}' +
+        '#sa-marca{display:inline-flex;gap:4px;margin-right:auto}#sa-marca i{display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;width:31px;height:35px;border-radius:6px;font:700 15px/1 "DM Sans",system-ui,sans-serif;font-style:normal}' +
+        '#sa-marca i small{font-size:7px;font-weight:600;opacity:.75;margin-bottom:1px}#sa-marca .a{background:#002a8f;color:#fff}#sa-marca .b{background:#f2f2f2;color:#002a8f}#sa-marca .r{background:#cc0001;color:#fff}' +
+        'html.sa-visor header.sitial-cab{display:none}' +
+        'html.sa-visor .sc-fab{display:none}' +
+        // temporadas: la frase va bajo el buscador y los efectos, más suaves
+        'html.sa-on .temp-splash{display:none}html.sa-on .temp-lienzo{opacity:.4}' +
+        'html.sa-on .temp-musica{width:38px;height:38px;font-size:1.1rem}' +
+        'html.sa-on .av-franja{display:none}' +
+        '#sa-inicio .sa-frase{margin:-6px 4px 14px;text-align:center;font:700 16px/1.25 "TempPixel",ui-monospace,monospace;color:#9a6a00}[data-theme="dark"] #sa-inicio .sa-frase{color:#ffe866}' +
+        // los bloques de la web que quedan debajo, bien separados
+        'html.sa-on #inicio #prep-home,html.sa-on #inicio #hm-eq,html.sa-on #inicio .icho-countdown-outer,html.sa-on #inicio #hm-stats{margin-top:26px!important;margin-bottom:0!important}' +
+        'html.sa-on #inicio .temp-arbol,html.sa-on #inicio .temp-tarjeta{margin-top:24px}' +
+        'html.sa-on #icho-cal{display:block;margin:12px auto 0;padding:5px 11px;font-size:11px;min-height:0;width:auto}' +
         '#sa-inicio{max-width:640px;margin:0 auto;padding:16px 14px 6px;font-family:"DM Sans",system-ui,sans-serif;color:var(--text-main,#04122b)}' +
         '[data-theme="dark"] #sa-inicio{color:#e8ecf5}' +
         '#sa-inicio .sa-saludo{font-size:24px;font-weight:700;margin:0 0 12px}' +
@@ -124,21 +136,16 @@
         '#sa-inicio .sa-accesos i{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:18px;font-style:normal;font-size:25px;background:var(--card-bg,#fff);border:1px solid rgba(128,140,170,.25)}' +
         '#sa-inicio .sa-accesos span{max-width:100%;overflow:hidden;text-overflow:ellipsis}' +
         '#sa-inicio .sa-accesos a:active i{transform:scale(.92)}' +
-        '#sa-inicio .sa-dia{display:block;width:100%;text-align:left;border:0;border-radius:18px;padding:16px 18px;cursor:pointer;background:linear-gradient(135deg,#0b2150,#04122b);color:#fff;font-family:inherit}' +
-        '#sa-inicio .sa-dia b{display:block;font-size:16px;margin-bottom:3px}#sa-inicio .sa-dia span{font-size:13px;color:#f0c84a}' +
         '#sa-inicio h2{font:700 11px "DM Sans",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.55;margin:20px 4px 8px}' +
         '#sa-inicio .sa-fila{display:block;text-decoration:none;color:inherit;background:var(--card-bg,#fff);border:1px solid rgba(128,140,170,.25);border-radius:14px;padding:11px 14px;margin:0 0 8px}' +
         '#sa-inicio .sa-fila b{display:block;font-size:14px}#sa-inicio .sa-fila span{display:block;font-size:12.5px;opacity:.7}' +
         '#sa-inicio .sa-tira{display:flex;gap:8px;overflow-x:auto;padding:0 0 6px;scrollbar-width:none}' +
         '#sa-inicio .sa-tira a{flex:0 0 auto;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none;color:inherit;font-size:13px;' +
           'background:var(--card-bg,#fff);border:1px solid rgba(128,140,170,.3);border-radius:999px;padding:9px 14px}' +
-        // racha, tienda, avance
-        '#sa-inicio .sa-racha{display:flex;width:100%;text-align:left;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;padding:13px 14px;border-radius:16px;cursor:pointer;color:inherit;font-family:inherit;background:rgba(240,200,74,.16);border:1px solid rgba(240,200,74,.45)}' +
-        '#sa-inicio .sa-racha b{display:block;font-size:22px}#sa-inicio .sa-racha span{display:block;font-size:12px;opacity:.75}#sa-inicio .sa-racha small{display:block;font-size:11px;font-weight:700;opacity:.8}' +
-        '#sa-inicio .sa-lado{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0;white-space:pre}#sa-inicio .sa-lado strong{font-size:14px}' +
-        '#sa-inicio .sa-puntos{display:flex;gap:4px}#sa-inicio .sa-puntos i{width:9px;height:9px;border-radius:50%;background:rgba(128,140,170,.35)}#sa-inicio .sa-puntos i.si{background:#e8912d}#sa-inicio .sa-puntos i.salvo{background:#3b8ef0}' +
-        '#sa-inicio .sa-dia:active,#sa-inicio .sa-fila:active,#sa-inicio .sa-racha:active{transform:scale(.97)}' +
-        '#sa-inicio .sa-racha,#sa-inicio .sa-dia,#sa-inicio .sa-fila,#sa-inicio .sa-accesos i{transition:transform .12s}' +
+        '#sa-inicio .sa-plegado{margin:18px 0 0}#sa-inicio .sa-plegado summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;background:var(--card-bg,#fff);border:1px solid rgba(128,140,170,.25);border-radius:14px;padding:13px 14px;font-weight:700;font-size:14px}' +
+        '#sa-inicio .sa-plegado summary::-webkit-details-marker{display:none}#sa-inicio .sa-plegado summary::after{content:"▾";opacity:.6}#sa-inicio .sa-plegado[open] summary{margin-bottom:8px}#sa-inicio .sa-plegado[open] summary::after{content:"▴"}' +
+        '#sa-inicio .sa-peligro{background:rgba(232,145,45,.18);border-color:#e8912d}' +
+        '#sa-inicio .sa-fila:active{transform:scale(.97)}#sa-inicio .sa-fila,#sa-inicio .sa-accesos i{transition:transform .12s}' +
         '.sa-cifras{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.sa-cifras div{text-align:center;padding:12px 2px;border-radius:14px;background:var(--card-bg,#fff);border:1px solid rgba(128,140,170,.25);min-width:0}.sa-cifras b{display:block;font-size:16px;white-space:nowrap}.sa-cifras span{font-size:10.5px;opacity:.65}' +
         '#sa-pantalla h2{font:700 11px "DM Sans",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.55;margin:22px 4px 10px}' +
         '.sa-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}.sa-cal em{font-style:normal;font-size:11px;opacity:.5}' +
@@ -149,14 +156,12 @@
         '.sa-articulo button{border:0;border-radius:999px;padding:9px 14px;background:#f0c84a;color:#04122b;font:700 13px "DM Sans",system-ui,sans-serif;cursor:pointer;white-space:nowrap}.sa-articulo button:disabled{opacity:.4;cursor:default}.sa-articulo button.puesto{background:#22a55b;color:#fff}' +
         '.sa-logros{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.sa-logros div{display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;border:1px solid rgba(128,140,170,.25);opacity:.38;filter:grayscale(1);font-size:12px;font-weight:600}.sa-logros div.si{opacity:1;filter:none;border-color:#f0c84a;background:rgba(240,200,74,.14)}.sa-logros i{font-style:normal;font-size:21px}' +
         '.sa-mov{display:flex;justify-content:space-between;gap:10px;padding:9px 4px;border-bottom:1px solid rgba(128,140,170,.2);font-size:13px}.sa-mov span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sa-mov b{color:#22a55b}.sa-mov b.menos{color:#d9434a}' +
-        '.sa-reglas{padding-left:18px;font-size:13px;line-height:1.55;opacity:.85}' +
-        '.sa-premio{display:block;width:100%;margin:12px 0 0;padding:16px;border-radius:16px;border:2px solid #f0c84a;background:rgba(240,200,74,.18);color:inherit;text-align:center;cursor:pointer;font-family:"DM Sans",system-ui,sans-serif;animation:sa-salta .45s cubic-bezier(.2,1.6,.4,1)}' +
+                '.sa-premio{display:block;width:100%;margin:12px 0 0;padding:16px;border-radius:16px;border:2px solid #f0c84a;background:rgba(240,200,74,.18);color:inherit;text-align:center;cursor:pointer;font-family:"DM Sans",system-ui,sans-serif;animation:sa-salta .45s cubic-bezier(.2,1.6,.4,1)}' +
         '.sa-premio b{display:block;font-size:24px}.sa-premio span{display:block;font-size:13.5px;margin-top:3px}.sa-premio.sa-no{border-color:rgba(128,140,170,.45);background:rgba(128,140,170,.12)}.sa-premio.sa-no b{font-size:17px}' +
         '@keyframes sa-salta{from{transform:scale(.7);opacity:0}}' +
         // color comprado en la tienda
         'html.sa-tema #topbar-hamburger,html.sa-tema #sa-tabs,html.sa-tema #sa-hoja,html.sa-tema #sa-pantalla>header{background:var(--sa-tema)!important}' +
-        'html.sa-tema #sa-inicio .sa-dia{background:var(--sa-tema)}' +
-        '#sa-inicio .sa-avance{margin-top:14px}#sa-inicio .sa-avance em{display:block;height:7px;border-radius:7px;background:rgba(128,140,170,.25);overflow:hidden;margin-top:8px}#sa-inicio .sa-avance em i{display:block;height:100%;background:#22a55b}' +
+        'html.sa-tema .sa-dia{background:var(--sa-tema)!important}' +
         '#sa-inicio>*{animation:sa-entra .32s ease-out backwards}#sa-inicio>:nth-child(3){animation-delay:.04s}#sa-inicio>:nth-child(4){animation-delay:.08s}#sa-inicio>:nth-child(5){animation-delay:.12s}#sa-inicio>:nth-child(n+6){animation-delay:.16s}' +
         '#sa-inicio.sa-quieto>*{animation:none}' +
         '@keyframes sa-entra{from{opacity:0;transform:translateY(12px)}}' +
@@ -180,6 +185,7 @@
     html.setAttribute('data-sa', aqui);
     html.classList.add('sa-app');
     if (pagina !== 'visor') html.classList.add('sa-on');   // la vista de un problema va a pantalla completa
+    else html.classList.add('sa-visor');
 
     // ── Barra de pestañas ──
     var tabs = document.createElement('div');        // no <nav>: algunas páginas dan estilo a todos los nav
@@ -251,7 +257,7 @@
         p.textContent = texto; p.hidden = false; p.scrollIntoView({ block: 'nearest' });
     }
     var ACCIONES = {
-        racha: function () { cerrar(abrirRacha); },
+        racha: function () { cerrar(irRacha); },
         buscar: function () { cerrar(function () { window.scrollTo(0, 0); pulsar('search-toggle'); }); },
         avisos: function () { cerrar(function () { if (window.SitialAvisos) window.SitialAvisos.abrir(); }); },
         tema: function () { pulsar('theme-toggle'); },
@@ -295,13 +301,13 @@
     // Instalada: botón «Atrás» (el iPhone no tiene uno propio)
     function ponerAtras() {
         var barra = document.getElementById('topbar-hamburger');
-        if (!barra || aqui === 'inicio' || pagina === 'visor' || history.length < 2) return;
+        if (!barra || aqui === 'inicio' || (pagina !== 'visor' && history.length < 2)) return;
         if (document.getElementById('sa-atras') || barra.querySelector('.topbar-volver:not([style*="none"])')) return;
         var b = document.createElement('button');
         b.type = 'button'; b.id = 'sa-atras';
         b.setAttribute('aria-label', en() ? 'Back' : 'Atrás');
         b.innerHTML = svg('<path d="M15 5l-7 7 7 7"/>');
-        b.addEventListener('click', function (e) { e.stopPropagation(); history.back(); });
+        b.addEventListener('click', function (e) { e.stopPropagation(); if (history.length > 1) history.back(); else location.href = raiz + 'Banco_Problemas'; });
         barra.insertBefore(b, barra.firstChild);
     }
 
@@ -322,7 +328,7 @@
         if (!pantalla) return;
         pantalla.remove(); pantalla = null;
         html.classList.remove('sa-con-pantalla');
-        pintaInicio();
+        window.dispatchEvent(new CustomEvent('sitial:racha'));
     }
     function abrirPantalla(titulo) {
         if (pantalla) return null;
@@ -341,39 +347,7 @@
     }
     addEventListener('popstate', function () { if (pantalla && !(history.state && history.state.saPantalla)) cerrarPantalla(); });
 
-    // ── Racha y monedas (reglas en app-juego.js) ──
-    var reglas = null;
-    function hoy() { return reglas.hoyDe(new Date()); }
-    function leerJuego() {
-        var e;
-        try { e = JSON.parse(localStorage.getItem('saJuego')); } catch (err) {}
-        return reglas.normaliza(e);
-    }
-    function guardarJuego(e) { try { localStorage.setItem('saJuego', JSON.stringify(e)); } catch (err) {} }
-    // cada vez que se mira, se gastan los salvadores que toquen
-    function estado() {
-        var e = leerJuego(), r = reglas.ponerAlDia(e, hoy());
-        if (r.usados || r.perdida) guardarJuego(e);
-        if (r.usados) avisar(en() ? '🛟 A streak saver covered ' + r.usados + ' day(s)' : '🛟 Un salvador cubrió ' + r.usados + (r.usados === 1 ? ' día' : ' días'));
-        return e;
-    }
-    var TEMAS = { 'c-cobre': '#5a2e12', 'c-esmeralda': '#0b4231', 'c-violeta': '#33205f' };
-    function aplicarTema(e) {
-        if (TEMAS[e.tema]) { html.style.setProperty('--sa-tema', TEMAS[e.tema]); html.classList.add('sa-tema'); }
-        else html.classList.remove('sa-tema');
-    }
-    // para el tutor del visor
-    window.SitialJuego = {
-        usarPista: function () {
-            if (!reglas) return false;
-            var e = leerJuego();
-            if (!reglas.usarPista(e)) return false;
-            guardarJuego(e);
-            avisar(en() ? '💡 Free hint used' : '💡 Usaste una pista sin descuento');
-            return true;
-        }
-    };
-
+    // La lista de problemas y el del día (el mismo que elige inicio.js)
     var listaProblemas = null;
     function problemas() {
         if (!listaProblemas) {
@@ -385,138 +359,14 @@
         }
         return listaProblemas;
     }
-    // el mismo que elige el botón del Inicio (inicio.js)
     function delDia(lista) {
         var f = new Date(), dia = Math.floor(Date.UTC(f.getFullYear(), f.getMonth(), f.getDate()) / 864e5);
         return lista[(dia * 31) % lista.length];
     }
-
-    // La IA acaba de calificar un problema (lo avisa el visor)
-    addEventListener('sitial:calificado', function (ev) {
-        var d = ev.detail || {};
-        if (!reglas || !(d.max > 0)) return;
-        problemas().catch(function () { return []; }).then(function (lista) {
-            var p = lista.filter(function (x) { return String(x.id) === String(d.id); })[0] || {};
-            var e = leerJuego(), vio = '';
-            try { vio = localStorage.getItem('pvVio:' + d.id) || ''; } catch (err) {}
-            var nota = Math.max(0, Math.min(1, d.final / d.max));
-            var r = reglas.calificar(e, {
-                id: d.id, titulo: tituloPantalla(), dificultad: p.dificultad, nota: nota, vioSolucion: vio,
-                delDia: lista.length > 0 && String(delDia(lista).id) === String(d.id)
-            }, hoy());
-            guardarJuego(e);
-            if (r.ok) {
-                vibrar([20, 40, 60]);
-                try {
-                    var hechos = guardado('bpResueltos');
-                    if (hechos.map(String).indexOf(String(d.id)) < 0) { hechos.push(d.id); localStorage.setItem('bpResueltos', JSON.stringify(hechos)); }
-                } catch (err) {}
-            }
-            premio(r, nota);
-        });
-    });
-    function premio(r, nota) {
-        var salida = document.getElementById('tu-out'), ingles = en();
-        if (!salida) return;
-        var t = el('button', 'sa-premio' + (r.ok ? '' : ' sa-no')); t.type = 'button';
-        var min = Math.round(reglas.REGLAS.minimo * 100);
-        if (r.ok) {
-            t.appendChild(el('b', '', '+' + r.monedas + ' 🪙' + (r.premio ? '  🎁 +' + r.premio : '')));
-            t.appendChild(el('span', '', (r.sumaDia ? (ingles ? 'Streak up: ' : '¡Racha sumada! ') : (ingles ? 'Streak: ' : 'Racha: ')) + '🔥 ' + r.racha));
-        } else {
-            t.appendChild(el('b', '', ingles ? 'No coins this time' : 'Esta vez no suma'));
-            t.appendChild(el('span', '', r.motivo === 'nota'
-                ? (ingles ? 'You need ' + min + '% (you got ' + Math.round(nota * 100) + '%).' : 'Hace falta un ' + min + ' % (sacaste un ' + Math.round(nota * 100) + ' %).')
-                : r.motivo === 'solucion' ? (ingles ? 'You saw the official solution recently.' : 'Viste la solución oficial hace poco.')
-                : (ingles ? 'Already graded. It counts again in ' + r.faltan + ' days.' : 'Ya lo calificaste. Vuelve a contar en ' + r.faltan + ' días.')));
-        }
-        t.addEventListener('click', abrirRacha);
-        salida.insertBefore(t, salida.firstChild);
-        t.scrollIntoView({ block: 'center' });
-    }
-
-    // ── «Mi racha»: calendario, tienda, logros y reglas ──
-    function abrirRacha() {
-        if (!reglas) return;
-        var cuerpo = abrirPantalla(en() ? 'My streak' : 'Mi racha');
-        if (cuerpo) pintaRacha(cuerpo);
-    }
-    function pintaRacha(caja) {
-        var ingles = en(), e = estado(), h = hoy();
-        function t(es, eng) { return ingles ? eng : es; }
-        caja.textContent = '';
-        var cifras = el('div', 'sa-cifras');
-        [['🔥 ' + reglas.racha(e, h), t('racha', 'streak')], ['🪙 ' + e.monedas, t('monedas', 'coins')], ['🛟 ' + e.salvadores, t('salvadores', 'savers')], ['🏅 ' + e.mejor, t('mejor racha', 'best')]].forEach(function (c) {
-            var d = el('div'); d.appendChild(el('b', '', c[0])); d.appendChild(el('span', '', c[1])); cifras.appendChild(d);
-        });
-        caja.appendChild(cifras);
-
-        // cinco semanas, de lunes a domingo
-        caja.appendChild(el('h2', '', t('Calendario', 'Calendar')));
-        var cal = el('div', 'sa-cal');
-        (ingles ? 'MTWTFSS' : 'LMXJVSD').split('').forEach(function (l) { cal.appendChild(el('em', '', l)); });
-        var semana = (new Date(h + 'T12:00:00Z').getUTCDay() + 6) % 7;
-        for (var i = -(28 + semana); i <= 6 - semana; i++) {
-            var dia = reglas.mover(h, i), marca = e.dias[dia];
-            var c = el('i', (marca === 'hecho' ? 'si' : marca === 'salvado' ? 'salvo' : '') + (i === 0 ? ' hoy' : '') + (i > 0 ? ' futuro' : ''), marca === 'salvado' ? '🛟' : String(+dia.slice(8)));
-            cal.appendChild(c);
-        }
-        caja.appendChild(cal);
-
-        caja.appendChild(el('h2', '', t('Tienda', 'Shop')));
-        reglas.TIENDA.forEach(function (c) {
-            var mio = e.compras.indexOf(c.id) >= 0, puesto = c.tipo && e[c.tipo] === c.id;
-            var cuantos = c.id === 'salvador' ? e.salvadores : c.id === 'pista' ? e.pistas : null;
-            var lleno = cuantos !== null && cuantos >= c.max;
-            var f = el('div', 'sa-articulo');
-            f.appendChild(el('i', '', c.ico));
-            var txt = el('div'); txt.appendChild(el('b', '', (ingles ? c.en : c.es) + (cuantos !== null ? ' (' + cuantos + '/' + c.max + ')' : '')));
-            if (c.des) txt.appendChild(el('span', '', ingles ? c.den : c.des));
-            f.appendChild(txt);
-            var b = el('button', puesto ? 'puesto' : '', puesto ? t('Quitar', 'Remove') : mio ? t('Usar', 'Use') : lleno ? t('Lleno', 'Full') : '🪙 ' + c.precio);
-            b.type = 'button'; b.setAttribute('data-compra', c.id);
-            b.disabled = lleno || (!mio && e.monedas < c.precio);
-            b.addEventListener('click', function () {
-                var j = leerJuego(), r = reglas.comprar(j, c.id, hoy());
-                guardarJuego(j); aplicarTema(j);
-                if (r === 'ok') vibrar(25);
-                pintaRacha(caja);
-            });
-            f.appendChild(b);
-            caja.appendChild(f);
-        });
-
-        caja.appendChild(el('h2', '', t('Logros', 'Achievements')));
-        var logros = el('div', 'sa-logros');
-        reglas.logros(e).forEach(function (l) {
-            var d = el('div', l.hecho ? 'si' : '');
-            d.appendChild(el('i', '', l.ico)); d.appendChild(el('span', '', ingles ? l.en : l.es));
-            logros.appendChild(d);
-        });
-        caja.appendChild(logros);
-
-        if (e.historial.length) {
-            caja.appendChild(el('h2', '', t('Últimos movimientos', 'Recent activity')));
-            e.historial.slice(0, 10).forEach(function (m) {
-                var f = el('div', 'sa-mov');
-                f.appendChild(el('span', '', m.i + ' ' + m.t));
-                f.appendChild(el('b', m.n < 0 ? 'menos' : '', (m.n > 0 ? '+' : '') + m.n));
-                caja.appendChild(f);
-            });
-        }
-
-        var R = reglas.REGLAS;
-        caja.appendChild(el('h2', '', t('Cómo funciona', 'How it works')));
-        var ul = el('ul', 'sa-reglas');
-        [
-            t('Resuelve un problema del Banco, mándalo en «Tu respuesta» y saca al menos un ' + R.minimo * 100 + ' %.', 'Solve a Bank problem, send it in “Your answer” and score at least ' + R.minimo * 100 + '%.'),
-            t('Monedas con un 100 %: ★ ' + R.base[1] + ', ★★ ' + R.base[2] + ', ★★★ ' + R.base[3] + '. Se ajustan a tu nota, con un ' + R.extra * 100 + ' % más desde el ' + R.excelente * 100 + ' %.', 'Coins at 100%: ★ ' + R.base[1] + ', ★★ ' + R.base[2] + ', ★★★ ' + R.base[3] + '. Scaled to your score, ' + R.extra * 100 + '% extra from ' + R.excelente * 100 + '%.'),
-            t('El problema del día paga doble.', 'The problem of the day pays double.'),
-            t('Cada problema cuenta con su primera calificación. A los ' + R.repetir + ' días vuelve a contar, a mitad de monedas si ya lo aprobaste.', 'Each problem counts on its first grading. It counts again after ' + R.repetir + ' days, half coins if already passed.'),
-            t('Si viste la solución oficial en los últimos ' + R.repetir + ' días, no cuenta.', 'If you saw the official solution in the last ' + R.repetir + ' days, it does not count.'),
-            t('Premios de racha: ', 'Streak prizes: ') + Object.keys(R.hitos).map(function (k) { return k + t(' días ', ' days ') + '+' + R.hitos[k]; }).join(' · ')
-        ].forEach(function (x) { ul.appendChild(el('li', '', x)); });
-        caja.appendChild(ul);
+    // «Mi racha» vive en el Banco de Problemas (app-racha.js)
+    function irRacha() {
+        if (window.SitialRacha) window.SitialRacha.abrir();
+        else location.href = raiz + 'Banco_Problemas?sa=racha';
     }
 
     // ── Guardados: estrella en fichas, equipos y problemas ──
@@ -625,25 +475,11 @@
         buscar.addEventListener('click', function (e) { e.stopPropagation(); if (window.SitialBuscar) window.SitialBuscar.abrir(); else pulsar('search-toggle'); });
         caja.appendChild(buscar);
 
-        // racha y monedas: al tocar se abre «Mi racha»
-        if (reglas) {
-            var j = estado(), h0 = hoy(), tarjeta = el('button', 'sa-racha');
-            tarjeta.type = 'button';
-            var n = reglas.racha(j, h0), txt = el('div');
-            var titulo = reglas.TIENDA.filter(function (c) { return c.id === j.titulo; })[0];
-            if (titulo) txt.appendChild(el('small', '', titulo.ico + ' ' + (ingles ? titulo.en : titulo.es).replace(/^[^«“]*[«“]|[»”].*$/g, '')));
-            txt.appendChild(el('b', '', '🔥 ' + n + (ingles ? (n === 1 ? ' day' : ' days') : (n === 1 ? ' día' : ' días'))));
-            txt.appendChild(el('span', '', j.dias[h0] === 'hecho' ? (ingles ? 'Done for today' : 'Hoy ya cuenta')
-                : (ingles ? 'Pass a problem today (60% or more)' : 'Aprueba hoy un problema (60 % o más)')));
-            tarjeta.appendChild(txt);
-            var lado = el('div', 'sa-lado'), puntos = el('div', 'sa-puntos');
-            lado.appendChild(el('strong', '', '🪙 ' + j.monedas + '   🛟 ' + j.salvadores));
-            puntos.setAttribute('aria-hidden', 'true');
-            for (var i = 6; i >= 0; i--) { var m = j.dias[reglas.mover(h0, -i)]; puntos.appendChild(el('i', m === 'hecho' ? 'si' : m ? 'salvo' : '')); }
-            lado.appendChild(puntos); tarjeta.appendChild(lado);
-            tarjeta.addEventListener('click', abrirRacha);
-            caja.appendChild(tarjeta);
-        }
+        // la frase de la temporada (temporadas) va debajo del buscador
+        if (window._saFrase) caja.appendChild(el('p', 'sa-frase', window._saFrase));
+        // por la tarde, si la racha está a punto de perderse
+        var peligro = window.SitialRacha && window.SitialRacha.peligro();
+        if (peligro) caja.appendChild(enlace('sa-fila sa-peligro', raiz + 'Banco_Problemas', (ingles ? '🔥 Your streak is at risk (' : '🔥 Tu racha peligra (') + peligro + ')', ingles ? 'Pass a problem today to keep it.' : 'Aprueba un problema hoy para no perderla.'));
 
         var rej = el('div', 'sa-accesos');
         ACCESOS.forEach(function (x) {
@@ -653,23 +489,6 @@
         });
         caja.appendChild(rej);
 
-        var dia = el('button', 'sa-dia');
-        dia.type = 'button';
-        dia.appendChild(el('b', '', ingles ? '🧠 Problem of the day' : '🧠 Problema del día'));
-        dia.appendChild(el('span', '', (hoyProblema ? '★'.repeat(hoyProblema.dificultad || 1) + ' · ' : '') + (ingles ? 'Pays double coins →' : 'Paga monedas dobles →')));
-        dia.addEventListener('click', function () { if (window._inicioIr) window._inicioIr('dia'); });
-        caja.appendChild(dia);
-
-        // Banco: cuánto llevas
-        if (totalProblemas) {
-            var hechos = Math.min(guardado('bpResueltos').length, totalProblemas);
-            var av = enlace('sa-fila sa-avance', raiz + 'Banco_Problemas', ingles ? 'Your progress in the Problem Bank' : 'Tu avance en el Banco',
-                hechos + (ingles ? ' of ' : ' de ') + totalProblemas + (ingles ? ' solved' : ' resueltos'));
-            var linea = el('em'), lleno = el('i'); lleno.style.width = (100 * hechos / totalProblemas) + '%';
-            linea.appendChild(lleno); av.appendChild(linea);
-            caja.appendChild(av);
-        }
-
         var favs = guardado('saFavs');
         if (favs.length) {
             caja.appendChild(el('h2', '', ingles ? '★ Saved' : '★ Guardados'));
@@ -678,12 +497,16 @@
 
         var nuevas = guardado('saNovedades');
         if (nuevas.length) {
-            caja.appendChild(el('h2', '', ingles ? 'Latest' : 'Novedades'));
+            var plegado = el('details', 'sa-plegado');
+            plegado.appendChild(el('summary', '', (ingles ? '📣 Latest' : '📣 Novedades') + ' (' + nuevas.length + ')'));
+            plegado.open = abiertas;
+            plegado.addEventListener('toggle', function () { abiertas = plegado.open; });
             nuevas.forEach(function (a) {
                 var t = a[ingles ? 'en' : 'es'];
                 // en el propio Inicio, «#algo» baja a ese apartado
-                caja.appendChild(enlace('sa-fila', a.url.charAt(0) === '#' ? location.pathname + a.url : raiz + a.url, t.titulo, t.texto));
+                plegado.appendChild(enlace('sa-fila', a.url.charAt(0) === '#' ? location.pathname + a.url : raiz + a.url, t.titulo, t.texto));
             });
+            caja.appendChild(plegado);
         }
         var vistas = guardado('saVistos');
         if (vistas.length) {
@@ -693,20 +516,29 @@
             caja.appendChild(tira);
         }
     }
-    var totalProblemas = 0, hoyProblema = null, pintado = 0;
-    function contarProblemas() {
-        problemas().then(function (lista) {
-            totalProblemas = lista.length; hoyProblema = delDia(lista);
-            pintaInicio();
-        }).catch(function () {});
-    }
+    var pintado = 0, abiertas = false;
     // Atajos del icono de la app (manifest): ?sa=dia y ?sa=racha
     function atajo() {
         var que = new URLSearchParams(location.search).get('sa');
         if (!que) return;
         history.replaceState(history.state, '', location.pathname + location.hash);
-        if (que === 'racha') preparado.then(abrirRacha);
-        else if (que === 'dia' && window._inicioIr) window._inicioIr('dia');
+        if (que === 'racha') irRacha();
+        else if (que === 'dia') problemas().then(function (l) { location.href = raiz + 'Problem_Data/visor.html?id=' + encodeURIComponent(delDia(l).id) + '&tab=enunciado'; }).catch(function () {});
+    }
+    // El nombre con sus elementos, como en la cabecera de la web
+    function ponerMarca() {
+        var titulo = document.getElementById('topbar-titulo-seccion');
+        if (aqui !== 'inicio' || !titulo || document.getElementById('sa-marca')) return;
+        var m = el('span'); m.id = 'sa-marca'; m.setAttribute('aria-label', 'Sitial');
+        [['Si', 14, 'a'], ['Ti', 22, 'b'], ['Al', 13, 'r']].forEach(function (f) {
+            var i = el('i', f[2], f[0]); i.setAttribute('aria-hidden', 'true'); i.appendChild(el('small', '', String(f[1]))); m.appendChild(i);
+        });
+        titulo.parentNode.insertBefore(m, titulo);
+    }
+    // El botón del calendario va dentro del contador, en pequeño
+    function calendarioDentro() {
+        var b = document.getElementById('icho-cal'), caja = document.getElementById('icho-countdown-wrap');
+        if (b && caja) caja.appendChild(b);
     }
     function montarInicio() {
         var inicio = document.getElementById('inicio');
@@ -714,7 +546,8 @@
         var caja = el('section'); caja.id = 'sa-inicio';
         inicio.insertBefore(caja, inicio.firstChild);
         pintaInicio();
-        contarProblemas();
+        ponerMarca();
+        calendarioDentro();
         atajo();
         fetch(raiz + 'api/avisos').then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (d) {
             var lista = (d.avisos || []).slice(0, 3);
@@ -738,13 +571,14 @@
     // al volver atrás la pantalla sale de memoria: se repinta «Visto hace poco»
     addEventListener('pageshow', function (e) { if (e.persisted) pintaInicio(); });
 
-    // las reglas llegan aparte; al tenerlas se repinta el Inicio
-    var preparado = cargar('Assets/js/comun/app-juego.js', function () { return window.SitialReglas; }).then(function () {
-        reglas = window.SitialReglas;
-        aplicarTema(estado());
-        pintaInicio();
-    });
-    preparado.catch(function () {});
+    // la racha, la tienda y las pistas van en archivos aparte
+    function extras() {
+        cargar('Assets/js/comun/app-juego.js', function () { return window.SitialReglas; })
+            .then(function () { return cargar('Assets/js/comun/app-racha.js', function () { return window.SitialRacha; }); })
+            .catch(function () {});
+    }
+    addEventListener('sitial:racha', pintaInicio);
+    addEventListener('sitial:frase', pintaInicio);
 
     function montar() {
         montarInicio();
@@ -755,6 +589,7 @@
         ponerAtras();
         ponerEstrella();
         tirarParaActualizar();
+        extras();
         window.dispatchEvent(new Event('resize'));   // recoloca el botón del chat
     }
     if (document.body) montar(); else document.addEventListener('DOMContentLoaded', montar);
@@ -762,5 +597,10 @@
     addEventListener('sitial:idioma', repinta);
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#lang-toggle')) setTimeout(repinta, 0); });
 
-    window.SitialApp = { racha: abrirRacha, abrirMas: abrir, cerrarMas: function () { cerrar(); } };
+    window.SitialApp = {
+        racha: irRacha, abrirMas: abrir, cerrarMas: function () { cerrar(); },
+        // para app-racha.js
+        raiz: raiz, pagina: pagina, en: en, el: el, svg: svg, vibrar: vibrar, avisar: avisar, cargar: cargar,
+        abrirPantalla: abrirPantalla, titulo: tituloPantalla, problemas: problemas, delDia: delDia
+    };
 })();

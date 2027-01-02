@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════
-   RACHA Y MONEDAS de la app instalada
+   RACHA, MONEDAS Y PISTAS de la app instalada
    La racha y las monedas salen de problemas CALIFICADOS por la IA
    con buena nota; abrir un problema no cuenta. Todo se guarda en
    el teléfono (las monedas son ficticias). Lo carga app.js.
@@ -12,14 +12,16 @@
         minimo: 0.6,                    // nota (sobre el máximo) para sumar día y ganar monedas
         excelente: 0.9, extra: 0.25,    // desde aquí, un 25 % más
         base: { 1: 10, 2: 20, 3: 35 },  // monedas por dificultad con un 100 %
-        repetir: 30,                    // días hasta que un problema vuelve a contar (a mitad de monedas)
-        delDia: 2,                      // el problema del día paga doble
-        hitos: { 3: 15, 7: 40, 14: 80, 30: 200, 60: 400, 100: 800 }
+        repetir: 30,                    // días hasta que un problema aprobado vuelve a contar (a mitad de monedas)
+        repasar: 7,                     // días hasta que uno suspendido se puede reintentar
+        delDia: 1.5,                    // el problema del día paga un 50 % más
+        hitos: { 3: 15, 7: 40, 14: 80, 30: 200, 60: 400, 100: 800 },
+        cada25: { monedas: 100, pistas: 5, salvadores: 1 }   // además, en cada múltiplo de 25 días
     };
 
     var TIENDA = [
-        { id: 'salvador', precio: 60, max: 2, ico: '🛟', es: 'Salvador de racha', en: 'Streak saver', des: 'Cubre solo un día sin hacer nada. Puedes guardar 2.', den: 'Covers one missed day on its own. Hold up to 2.' },
-        { id: 'pista', precio: 30, max: 3, ico: '💡', es: 'Pista sin descuento', en: 'Free hint', des: 'Tu próxima pista del tutor no te resta nota. Puedes guardar 3.', den: 'Your next tutor hint costs no points. Hold up to 3.' },
+        { id: 'salvador', precio: 150, max: 2, ico: '🛟', es: 'Salvador de racha', en: 'Streak saver', des: 'Cubre solo un día sin hacer nada.', den: 'Covers one missed day on its own.' },
+        { id: 'pista', precio: 10, max: 20, ico: '💡', es: 'Pista', en: 'Hint', des: 'Un problema ★ gasta 1, ★★ gasta 2 y ★★★ gasta 3.', den: 'A ★ problem uses 1, ★★ uses 2 and ★★★ uses 3.' },
         { id: 't-catalizador', tipo: 'titulo', precio: 100, ico: '⚗️', es: 'Título «Catalizador»', en: '“Catalyst” title' },
         { id: 't-covalente', tipo: 'titulo', precio: 250, ico: '🔗', es: 'Título «Enlace covalente»', en: '“Covalent bond” title' },
         { id: 't-noble', tipo: 'titulo', precio: 600, ico: '👑', es: 'Título «Gas noble»', en: '“Noble gas” title' },
@@ -33,13 +35,11 @@
         ['🧪', '10 problemas aprobados', '10 problems passed', function (s) { return s.aprobados >= 10; }],
         ['🏛️', '30 problemas aprobados', '30 problems passed', function (s) { return s.aprobados >= 30; }],
         ['💯', 'Un 100 %', 'A perfect score', function (s) { return s.perfecto; }],
-        ['🧠', 'Aprobado de dificultad ★★★', 'Passed a ★★★ problem', function (s) { return s.dificil; }],
-        ['🔥', 'Racha de 7 días', '7-day streak', function (s) { return s.mejor >= 7; }],
-        ['🌋', 'Racha de 30 días', '30-day streak', function (s) { return s.mejor >= 30; }]
+        ['🧠', 'Aprobado de dificultad ★★★', 'Passed a ★★★ problem', function (s) { return s.dificil; }]
     ];
 
     function nuevo() {
-        return { monedas: 0, salvadores: 0, pistas: 0, dias: {}, hechos: {}, hitos: [], compras: [], titulo: '', tema: '', mejor: 0, rota: '', historial: [] };
+        return { monedas: 0, salvadores: 0, pistas: 3, dias: {}, hechos: {}, hitos: [], compras: [], titulo: '', tema: '', mejor: 0, rota: '', historial: [] };
     }
     function normaliza(e) {
         var base = nuevo();
@@ -79,15 +79,31 @@
         e.historial.length = Math.min(e.historial.length, 30);
     }
 
+    // Premios de racha: una sola vez cada uno. Devuelve null si ese día no toca
+    function premiar(e, n, hoy) {
+        var fijo = REGLAS.hitos[n] || 0, extra = n > 0 && n % 25 === 0;
+        if ((!fijo && !extra) || e.hitos.indexOf(n) >= 0) return null;
+        var p = { dias: n, monedas: fijo, pistas: 0, salvadores: 0 };
+        if (extra) {
+            p.monedas += REGLAS.cada25.monedas;
+            p.pistas = Math.max(0, Math.min(REGLAS.cada25.pistas, TIENDA[1].max - e.pistas));
+            p.salvadores = Math.max(0, Math.min(REGLAS.cada25.salvadores, TIENDA[0].max - e.salvadores));
+        }
+        e.hitos.push(n); e.monedas += p.monedas; e.pistas += p.pistas; e.salvadores += p.salvadores;
+        apunta(e, hoy, '🎁', p.monedas, 'racha ' + n);
+        return p;
+    }
+
     // p: { id, titulo, dificultad, nota (0..1), vioSolucion (AAAA-MM-DD o ''), delDia }
     function calificar(e, p, hoy) {
         ponerAlDia(e, hoy);
         var antes = e.hechos[p.id];
-        if (antes && entre(antes.f, hoy) < REGLAS.repetir) return { ok: false, motivo: 'repetido', faltan: REGLAS.repetir - entre(antes.f, hoy) };
+        var espera = antes && !antes.ok ? REGLAS.repasar : REGLAS.repetir;
+        if (antes && entre(antes.f, hoy) < espera) return { ok: false, motivo: 'repetido', faltan: espera - entre(antes.f, hoy) };
         if (p.vioSolucion && entre(p.vioSolucion, hoy) < REGLAS.repetir) return { ok: false, motivo: 'solucion' };
         var dif = REGLAS.base[p.dificultad] ? p.dificultad : 1;
         var aprobado = p.nota >= REGLAS.minimo;
-        e.hechos[p.id] = { f: hoy, n: Math.max(p.nota, (antes && antes.n) || 0), d: dif, ok: aprobado || !!(antes && antes.ok) };
+        e.hechos[p.id] = { f: hoy, n: Math.max(p.nota, (antes && antes.n) || 0), d: dif, ok: aprobado || !!(antes && antes.ok), t: p.titulo || '' };
         if (!aprobado) return { ok: false, motivo: 'nota' };
 
         var monedas = REGLAS.base[dif] * p.nota * (p.nota >= REGLAS.excelente ? 1 + REGLAS.extra : 1);
@@ -98,13 +114,17 @@
         e.dias[hoy] = 'hecho';
         e.monedas += monedas;
         apunta(e, hoy, '✅', monedas, p.titulo || p.id);
-        var n = racha(e, hoy), premio = 0;
+        var n = racha(e, hoy);
         e.mejor = Math.max(e.mejor, n);
-        if (REGLAS.hitos[n] && e.hitos.indexOf(n) < 0) {
-            premio = REGLAS.hitos[n]; e.hitos.push(n); e.monedas += premio;
-            apunta(e, hoy, '🎁', premio, 'racha ' + n);
-        }
-        return { ok: true, monedas: monedas, premio: premio, racha: n, sumaDia: primeroDeHoy };
+        return { ok: true, monedas: monedas, premio: premiar(e, n, hoy), racha: n, sumaDia: primeroDeHoy };
+    }
+
+    // Los suspendidos, para repasar: los que ya se pueden reintentar primero
+    function suspendidos(e, hoy) {
+        return Object.keys(e.hechos).filter(function (id) { return !e.hechos[id].ok; }).map(function (id) {
+            var x = e.hechos[id];
+            return { id: id, titulo: x.t || id, nota: x.n, faltan: Math.max(0, REGLAS.repasar - entre(x.f, hoy)) };
+        }).sort(function (a, b) { return a.faltan - b.faltan; });
     }
 
     function comprar(e, id, hoy) {
@@ -122,7 +142,9 @@
     }
     function usar(e, c) { e[c.tipo] = e[c.tipo] === c.id ? '' : c.id; }   // tocar de nuevo lo quita
 
-    function usarPista(e) { if (e.pistas < 1) return false; e.pistas--; return true; }
+    // un problema de dificultad 1, 2 o 3 gasta 1, 2 o 3 pistas
+    function costePista(dificultad) { return REGLAS.base[dificultad] ? dificultad : 1; }
+    function usarPista(e, dificultad) { var c = costePista(dificultad); if (e.pistas < c) return false; e.pistas -= c; return true; }
 
     function logros(e) {
         var h = Object.keys(e.hechos).map(function (k) { return e.hechos[k]; }).filter(function (x) { return x.ok; });
@@ -132,6 +154,6 @@
 
     window.SitialReglas = {
         REGLAS: REGLAS, TIENDA: TIENDA, nuevo: nuevo, normaliza: normaliza, hoyDe: hoyDe, mover: mover,
-        racha: racha, ponerAlDia: ponerAlDia, calificar: calificar, comprar: comprar, usarPista: usarPista, logros: logros
+        racha: racha, ponerAlDia: ponerAlDia, calificar: calificar, comprar: comprar, usarPista: usarPista, costePista: costePista, suspendidos: suspendidos, logros: logros
     };
 })();

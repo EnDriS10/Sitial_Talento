@@ -279,6 +279,8 @@ location.replace('https://sitialtalento.vercel.app'+(location.pathname.replace(/
     .bp-progreso p { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--text); }
     .bp-barra { height: 8px; border-radius: 8px; background: var(--border); overflow: hidden; }
     .bp-barra i { display: block; height: 100%; width: 0; background: #2e9e6b; transition: width .3s; }
+    /* el contador de resueltos es de quien tiene sesión (de momento, la app instalada) */
+    html:not(.sa-app):not(.sitial-sesion) #bp-progreso-txt, html:not(.sa-app):not(.sitial-sesion) .bp-barra { display: none; }
     .bp-progreso-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .bp-progreso-acciones .bp-reset-btn { padding: 9px 14px; }
     .bp-reset-btn[aria-pressed="true"] { border-color: var(--gold); background: var(--gold); color: #04122b; }
