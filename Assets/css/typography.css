@@ -60,3 +60,10 @@ html {
   #topbar-hamburger #topbar-home-btn { min-height: 40px; }
   #stats-toggle-vista-btn, .stats-chart-zoom-btn { min-width: 40px; min-height: 40px; }
 }
+
+/* Transiciones entre páginas, como en una app (se activan con @view-transition en el <head> de cada página) */
+::view-transition-old(root) { animation: .14s ease-out both sa-fuera; }
+::view-transition-new(root) { animation: .22s ease-out both sa-dentro; }
+@keyframes sa-fuera { to { opacity: 0; } }
+@keyframes sa-dentro { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }

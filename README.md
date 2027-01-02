@@ -66,6 +66,15 @@ Solo se avisa de lo importante: **Problemas Preparatorios** nuevos, **Concurso N
 
 El sitio se puede **instalar como aplicación** desde el navegador.
 
+### Aspecto de aplicación
+
+Lo hace `Assets/js/comun/app.js` (lo carga `pwa.js`). En el ordenador, dentro del navegador, no cambia nada.
+
+- **En el teléfono** (hasta 760 px de ancho): barra de pestañas abajo (Inicio, Medallas, Nacional, Banco y Más). «Más» abre un panel desde abajo con el resto de secciones, Buscar, Avisos, Compartir, Tema, Idioma e Instalar app. La cabecera grande solo aparece en el Inicio. La vista de un problema va a pantalla completa, sin pestañas.
+- **Instalada**: además, sin pie de página y con botón «Atrás».
+- **Transiciones** entre pantallas: `<style>@view-transition{navigation:auto}</style>` al principio del `<head>` de cada página (en una hoja de estilos aparte no funciona en todas). En navegadores sin soporte se cambia de página como siempre.
+- Para cambiar las pestañas, editar `TABS` y `MAS` en `app.js`.
+
 ### Sin conexión y ahorro de datos
 - Las páginas y los datos se piden primero a la red; si no responde, se usa la última copia guardada.
 - Estilos, scripts, logos y fotos ya vistas salen del teléfono.

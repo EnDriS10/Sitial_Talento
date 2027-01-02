@@ -342,6 +342,8 @@
     function colocar() {                       // pos = centro del botón, en fracción de la pantalla
         if (!pos) return;
         var t = lado(), W = document.documentElement.clientWidth, H = window.innerHeight;
+        var tabs = document.getElementById('sa-tabs');      // en el teléfono, sin tapar las pestañas
+        if (tabs) H -= tabs.offsetHeight;
         fab.style.left = Math.max(6, Math.min(W - t - 6, pos.x * W - t / 2)) + 'px';
         fab.style.top = Math.max(6, Math.min(H - t - 6, pos.y * H - t / 2)) + 'px';
         fab.style.right = fab.style.bottom = 'auto';

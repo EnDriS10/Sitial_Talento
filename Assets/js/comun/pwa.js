@@ -58,6 +58,9 @@
     window._pwaRaiz = root;
     window._pwaHash = location.hash;
     document.head.appendChild(av);
+    var app = document.createElement('script');
+    app.src = root + 'Assets/js/comun/app.js'; app.defer = true;
+    document.head.appendChild(app);
     var sim = document.createElement('script');
     sim.src = root + 'Assets/js/funciones/simulacro.js'; sim.defer = true;
     document.head.appendChild(sim);
@@ -85,6 +88,13 @@
     var deferred = null;
     addEventListener('beforeinstallprompt', function (e) {
         e.preventDefault(); deferred = e;
+        // también para el botón «Instalar app» del panel «Más»
+        window._pwaInstall = function () {
+            if (!deferred) return false;
+            deferred.prompt();
+            deferred.userChoice.finally(function () { deferred = null; });
+            return true;
+        };
         try { if (localStorage.getItem('pwaInstallDismissed') === '1') return; } catch (err) {}
         var el = bar('', 'Sitial', t('install'), function (self) {
             deferred.prompt();
@@ -93,7 +103,6 @@
         el.querySelector('.pwa-x').addEventListener('click', function () {
             try { localStorage.setItem('pwaInstallDismissed', '1'); } catch (err) {}
         });
-        window._pwaInstall = function () { if (deferred) deferred.prompt(); };
     });
 
     // ── Service worker ──
