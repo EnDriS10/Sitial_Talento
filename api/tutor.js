@@ -17,6 +17,7 @@
 //      por inciso se promedian (revisión cruzada) y se acotan al baremo oficial (Problem_Data).
 // Modelos configurables: TUTOR_VISION, TUTOR_GRADERS, TUTOR_FAST.
 // ════════════════════════════════════════════════════════════════════
+import { registrarCalificacion } from './_lib/cuentas-entorno.js';
 import { completar } from './_lib/llm.js';
 import { GUIA_DIBUJO } from './_lib/dibujo.js';
 import { datosProblema, enfoqueProblema } from './_lib/problemas.js';
@@ -296,8 +297,10 @@ export default async function handler(req, res) {
     const maxEnviado = faltan.length ? incisos.filter((x) => !faltan.map(normId).includes(normId(x.id))).reduce((a, x) => a + x.max, 0) : null;
     const primero = buenas[0].j;
     const adv = [...new Set(buenas.flatMap((x) => (Array.isArray(x.j.advertencias) ? x.j.advertencias : [])).map((x) => String(x).slice(0, 200)))].slice(0, 5);
+    // con sesión, la nota y las monedas quedan en la cuenta (el navegador no puede inventarlas)
+    const cuenta = await registrarCalificacion(req, p.id, final, max);
     return json(res, 200, {
-      incisos, max, bruto, penalizacionPct: penal, penalizacion: descuento, final,
+      cuenta, incisos, max, bruto, penalizacionPct: penal, penalizacion: descuento, final,
       maxEnviado, transcripcion: transcripcion.slice(0, 5000), resumen: String(primero.resumen || '').slice(0, 800), advertencias: adv,
       revisionCruzada: buenas.length > 1, model: modelos,
     });

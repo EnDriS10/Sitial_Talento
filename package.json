@@ -7,13 +7,15 @@
     "@vercel/og": "^0.6.3",
     "aws4fetch": "^1.0.20",
     "nodemailer": "^11.4.1",
-    "web-push": "^3.6.7"
+    "web-push": "^3.6.7",
+    "@libsql/client": "^0.18.0"
   },
   "scripts": {
     "test": "node --test \"tests/*.test.mjs\"",
     "manifest": "node scripts/build-cnq-manifest.mjs",
     "home": "node scripts/build-home-preview.mjs",
     "sitemap": "node scripts/generate-sitemap.mjs",
-    "dev": "node scripts/chat-dev.mjs"
+    "dev": "node scripts/chat-dev.mjs",
+    "cuentas:migrar": "node --env-file=.env scripts/cuentas-migrar.mjs"
   }
 }

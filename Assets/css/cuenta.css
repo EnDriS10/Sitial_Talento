@@ -1,0 +1,21 @@
+:root { --fondo: #f4f3ee; --caja: #fff; --tinta: #12274a; --oro: #c9a227; --borde: rgba(18,39,74,.14); color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --fondo: #07101f; --caja: #0f1c33; --tinta: #e8edf7; --borde: rgba(232,237,247,.14); color-scheme: dark; } }
+body { margin: 0; background: var(--fondo); color: var(--tinta); font: 15px/1.5 "DM Sans", system-ui, sans-serif; }
+.cu { max-width: 460px; margin: 0 auto; padding: 16px; }
+.cu-volver { color: inherit; font-size: 14px; }
+.cu-caja { display: block; box-sizing: border-box; background: var(--caja); border: 1px solid var(--borde); border-radius: 16px; padding: 14px; margin: 12px 0; }
+.cu-caja h2 { margin: 0 0 8px; font-size: 17px; letter-spacing: -.01em; }
+.cu label { display: block; margin: 8px 0; font-size: 13px; font-weight: 500; }
+.cu input { display: block; box-sizing: border-box; width: 100%; margin-top: 4px; padding: 10px 12px; font: inherit; color: inherit; background: var(--fondo); border: 1px solid var(--borde); border-radius: 10px; }
+.cu button, .cu-boton { display: inline-block; margin: 6px 4px 0 0; padding: 10px 16px; border: 0; border-radius: 999px; background: var(--oro); color: #04122b; font: 700 14px inherit; text-decoration: none; cursor: pointer; }
+.cu button.cu-enlace { background: none; color: inherit; text-decoration: underline; font-weight: 500; }
+.cu-nota { font-size: 13px; opacity: .75; }
+.cu-cifras { text-align: center; font-size: 18px; font-weight: 700; white-space: pre; }
+.cu-lista { list-style: none; padding-left: 0; margin: 8px 0; }
+ul.cu-caja { padding: 14px; }
+.cu-lista li { display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: 12px; }
+.cu-yo { outline: 2px solid var(--oro); }
+.cu-nombre { flex: 1; min-width: 0; } .cu-nombre b, .cu-nombre small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cu-avatar { flex: 0 0 42px; width: 42px; height: 42px; border-radius: 10px; object-fit: cover; }
+.cu-ficha { display: grid; place-items: center; background: hsl(var(--tono) 60% 32%); color: #fff; font-weight: 700; }
+#cu-aviso:not(:empty) { background: var(--caja); border-left: 4px solid var(--oro); border-radius: 8px; padding: 10px 12px; }
