@@ -20,7 +20,7 @@
   ],
   "shortcuts": [
     { "name": "Problema del día", "url": "./?sa=dia", "icons": [{ "src": "Assets/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Taller: masa molar y más", "url": "./?sa=taller", "icons": [{ "src": "Assets/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Mi racha", "url": "./?sa=racha", "icons": [{ "src": "Assets/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Banco de Problemas", "url": "./Banco_Problemas", "icons": [{ "src": "Assets/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Sitial de Honor", "url": "./Historial_Medallas", "icons": [{ "src": "Assets/icons/icon-192.png", "sizes": "192x192" }] }
   ]

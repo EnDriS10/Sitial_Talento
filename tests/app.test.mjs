@@ -7,37 +7,70 @@ const leer = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const paginas = ['index.html', 'Problem_Data/visor.html',
     ...readdirSync(new URL('../Pages', import.meta.url)).filter((f) => f !== 'offline.html').map((f) => 'Pages/' + f)];
 
-const taller = () => {
+const juego = () => {
     const ventana = {};
-    vm.runInNewContext(leer('Assets/js/comun/app-taller.js'), { window: ventana });
-    const tp = leer('Assets/js/funciones/tabla-periodica.js');
-    const elementos = vm.runInNewContext(tp.slice(tp.indexOf('var RAW'), tp.indexOf('window.SitialElementos')) + ';RAW');
-    return { ...ventana.SitialTaller, elementos };
+    vm.runInNewContext(leer('Assets/js/comun/app-juego.js'), { window: ventana });
+    return ventana.SitialReglas;
 };
+const problema = (extra) => ({ id: 'q1', dificultad: 2, nota: 0.8, vioSolucion: '', delDia: false, ...extra });
 
-test('Taller: masa molar con paréntesis, hidratos y errores', () => {
-    const { masaMolar, elementos } = taller();
-    const M = (f) => masaMolar(f, elementos).M;
-    assert.equal(elementos.length, 118);
-    assert.ok(Math.abs(M('H2O') - 18.015) < 0.001);
-    assert.ok(Math.abs(M('CuSO4·5H2O') - 249.677) < 0.001);
-    assert.equal(M('CuSO4.5H2O'), M('CuSO4·5H2O'));
-    assert.ok(Math.abs(M('Ca(OH)2') - 74.092) < 0.001);
-    assert.ok(Math.abs(M('K4[Fe(CN)6]') - 368.345) < 0.01);
-    assert.equal(M('H₂O'), M('H2O'));
-    assert.equal(masaMolar('  ', elementos), null);
-    for (const mala of ['Xx2', 'h2o', 'Ca(OH2', 'Ca)OH(', '2', 'H2O+']) assert.throws(() => masaMolar(mala, elementos), mala);
+test('racha: solo un problema aprobado suma día y monedas según dificultad y nota', () => {
+    const J = juego(), e = J.nuevo();
+    assert.equal(J.calificar(e, problema({ nota: 0.59 }), '2027-01-01').motivo, 'nota');
+    assert.equal(J.racha(e, '2027-01-01'), 0);
+    assert.equal(e.monedas, 0);
+    assert.equal(J.calificar(e, problema({ id: 'q2' }), '2027-01-01').monedas, 16);          // 20 × 0,8
+    assert.equal(J.calificar(e, problema({ id: 'q3', dificultad: 3, nota: 1 }), '2027-01-01').monedas, 44);   // 35 + 25 %
+    assert.equal(J.calificar(e, problema({ id: 'q4', delDia: true }), '2027-01-01').monedas, 32);
+    assert.equal(J.racha(e, '2027-01-01'), 1);
+    assert.equal(J.racha(e, '2027-01-02'), 1);      // todavía se puede seguir hoy
+    assert.equal(J.racha(e, '2027-01-03'), 0);
 });
 
-test('Taller: el reto hace preguntas distintas con la respuesta entre cuatro opciones', () => {
-    const { preguntas, elementos } = taller();
-    const lista = preguntas(elementos, 36, 10);
-    assert.equal(new Set(lista.map((q) => q.el.z)).size, 10);
-    for (const q of lista) {
-        assert.ok(q.el.z <= 36);
-        assert.equal(new Set(q.opciones.map((o) => o.z)).size, 4);
-        assert.ok(q.opciones.includes(q.el));
-    }
+test('racha: no se puede repetir el mismo problema ni copiar la solución', () => {
+    const J = juego(), e = J.nuevo();
+    J.calificar(e, problema({ nota: 0.2 }), '2027-01-01');
+    const otra = J.calificar(e, problema({ nota: 1 }), '2027-01-02');
+    assert.equal(otra.motivo, 'repetido');
+    assert.equal(otra.faltan, 29);
+    assert.equal(J.calificar(e, problema({ id: 'q2', vioSolucion: '2027-01-02' }), '2027-01-02').motivo, 'solucion');
+    assert.equal(J.calificar(e, problema({ nota: 0.8 }), '2027-01-31').monedas, 16);     // suspendido antes: paga entero
+    assert.equal(J.calificar(e, problema({ nota: 0.8 }), '2027-03-05').monedas, 8);      // ya aprobado: la mitad
+});
+
+test('salvadores: cubren días perdidos, no suman y no resucitan una racha ya rota', () => {
+    const J = juego(), e = J.nuevo();
+    J.calificar(e, problema(), '2027-03-27');                       // con cambio de hora por medio
+    e.salvadores = 2;
+    assert.equal(J.ponerAlDia(e, '2027-03-30').usados, 2);
+    assert.equal(e.salvadores, 0);
+    assert.equal(J.calificar(e, problema({ id: 'q2' }), '2027-03-30').racha, 2);
+
+    assert.equal(J.ponerAlDia(e, '2027-04-05').perdida, true);
+    e.monedas = 500;
+    assert.equal(J.comprar(e, 'salvador', '2027-04-05'), 'ok');
+    assert.equal(J.comprar(e, 'salvador', '2027-04-05'), 'ok');
+    assert.equal(J.comprar(e, 'salvador', '2027-04-05'), 'lleno');
+    assert.equal(J.ponerAlDia(e, '2027-04-06').usados, 0);
+    assert.equal(J.racha(e, '2027-04-06'), 0);
+});
+
+test('tienda, pistas, premios de racha y datos dañados', () => {
+    const J = juego(), e = J.nuevo();
+    assert.equal(J.comprar(e, 'pista', '2027-01-01'), 'dinero');
+    let premio = 0;
+    for (let d = 1; d <= 7; d++) premio += J.calificar(e, problema({ id: 'p' + d }), `2027-01-0${d}`).premio;
+    assert.equal(premio, 55);                       // 3 días (15) + 7 días (40)
+    assert.equal(e.monedas, 7 * 16 + 55);
+    assert.equal(J.comprar(e, 'pista', '2027-01-07'), 'ok');
+    assert.equal(J.usarPista(e), true);
+    assert.equal(J.usarPista(e), false);
+    assert.equal(J.comprar(e, 't-catalizador', '2027-01-07'), 'ok');
+    assert.equal(e.titulo, 't-catalizador');
+    assert.equal(J.comprar(e, 't-catalizador', '2027-01-07'), 'puesto');     // se quita, sin volver a pagar
+    assert.equal(e.titulo, '');
+    assert.equal(J.logros(e).filter((l) => l.hecho).length, 2);
+    assert.equal(J.normaliza({ monedas: 'muchas', dias: null }).monedas, 0);
 });
 
 test('la barra de pestañas se carga y funciona sin conexión', () => {

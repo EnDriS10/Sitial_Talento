@@ -827,7 +827,11 @@ let _pvTab = ['tu-respuesta', 'respuesta'].indexOf(window.__pvTab) >= 0 ? window
 // en esta visita (ni al recargar la pestaña durante la sesión) para ese problema.
 let _pvRespOk = false;
 function _pvLeerOk() { try { return sessionStorage.getItem('pvOk:' + _pvId) === '1'; } catch (e) { return false; } }
-function _pvGuardarOk() { try { sessionStorage.setItem('pvOk:' + _pvId, '1'); } catch (e) {} }
+function _pvGuardarOk() {
+    try { sessionStorage.setItem('pvOk:' + _pvId, '1'); } catch (e) {}
+    // la app instalada no premia un problema cuya solución se vio hace poco
+    try { localStorage.setItem('pvVio:' + _pvId, new Date().toLocaleDateString('sv')); } catch (e) {}
+}
 
 // ── Carga de contenido: mismo patrón que CNQ_data.html / professor_data.html
 //    (fetch + DOMParser + inyectar el <script> real, no un parser JSON casero).
@@ -1241,7 +1245,7 @@ function pvTutorInit() {
     const $ = (id) => document.getElementById(id);
     const pintaPen = () => { const x = _tuPct(st); $('tu-pen').textContent = _pvT('tuPen') + ': −' + x + ' %'; $('tu-pen').classList.toggle('alta', x >= 20); };
     const pintaLog = () => {
-        $('tu-log').innerHTML = st.hints.map((h) => `<div class="pv-msg"><div class="pv-q">${_tuEsc(h.q)}</div><div class="pv-a">${_tuEsc(h.a)}<br><span class="pv-chip ${h.cost ? 'c' : ''}">${_tuEsc((_pvT('tuCost') || {})[h.level] || h.level)}</span></div></div>`).join('');
+        $('tu-log').innerHTML = st.hints.map((h) => `<div class="pv-msg"><div class="pv-q">${_tuEsc(h.q)}</div><div class="pv-a">${_tuEsc(h.a)}<br><span class="pv-chip ${h.cost ? 'c' : ''}">${h.gratis ? (_pvLang() === 'es' ? '💡 Pista sin descuento' : '💡 Free hint') : _tuEsc((_pvT('tuCost') || {})[h.level] || h.level)}</span></div></div>`).join('');
     };
     pintaPen(); pintaLog();
     let quoteHint = window.__tuQuote || ''; window.__tuQuote = '';
@@ -1257,7 +1261,9 @@ function pvTutorInit() {
         $('tu-qerr').textContent = ''; $('tu-send').disabled = true; const old = $('tu-send').textContent; $('tu-send').textContent = _pvT('tuAsking');
         try {
             const r = await _tuPost({ action: 'hint', question: q, quote: quoteHint, history: st.hints.slice(-5).map((h) => ({ q: h.q, a: h.a })), images: fotoDuda.filter((f) => f.kind === 'img').map((f) => f.data) });
-            st.hints.push({ q, a: r.answer, level: r.level, cost: r.cost }); _tuSave(st);
+            // app instalada: una «pista sin descuento» comprada con monedas
+            const gratis = !!(r.cost && window.SitialJuego && window.SitialJuego.usarPista());
+            st.hints.push({ q, a: r.answer, level: r.level, cost: gratis ? 0 : r.cost, gratis }); _tuSave(st);
             $('tu-q').value = ''; quoteHint = ''; pintaQuote(); fotoDuda = []; $('tu-qth').innerHTML = ''; pintaPen(); pintaLog();
         } catch (e) { $('tu-qerr').textContent = e.message; }
         $('tu-send').disabled = false; $('tu-send').textContent = old;
@@ -1284,7 +1290,8 @@ function pvTutorInit() {
                 $('tu-chat-mount').scrollIntoView({ behavior: 'smooth', block: 'center' });
             };
         });
-        if (!fromSaved) { _resSave({ final: r.final, max: r.max, bruto: r.bruto, penalizacionPct: r.penalizacionPct, penalizacion: r.penalizacion, maxEnviado: r.maxEnviado, revisionCruzada: r.revisionCruzada, resumen: r.resumen, advertencias: r.advertencias, incisos: r.incisos, transcripcion: r.transcripcion }); $('tu-out').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        if (!fromSaved) { window.dispatchEvent(new CustomEvent('sitial:calificado', { detail: { id: _pvId, final: r.final, max: r.max } }));
+            _resSave({ final: r.final, max: r.max, bruto: r.bruto, penalizacionPct: r.penalizacionPct, penalizacion: r.penalizacion, maxEnviado: r.maxEnviado, revisionCruzada: r.revisionCruzada, resumen: r.resumen, advertencias: r.advertencias, incisos: r.incisos, transcripcion: r.transcripcion }); $('tu-out').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     };
     const pintaParcial = (r, bodyBase) => {
         $('tu-out').innerHTML = `<div class="pv-score" style="border-color:var(--border);text-align:left">
@@ -1314,7 +1321,7 @@ function pvTutorInit() {
         enviarCalificar({
             action: 'grade', images: _tuFiles.filter((f) => f.kind === 'img').map((f) => f.data),
             texts: _tuFiles.filter((f) => f.kind === 'txt').map((f) => f.text).concat($('tu-notes').value.trim() ? [$('tu-notes').value.trim()] : []),
-            hints: st.hints.map((h) => ({ level: h.level })),
+            hints: st.hints.map((h) => ({ level: h.gratis ? 'aclaracion' : h.level })),
         });
     };
 }
