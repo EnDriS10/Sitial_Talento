@@ -91,8 +91,20 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
+// ¿Se está usando la app instalada? Lo dice la última página abierta (pwa.js)
+const MARCA_APP = ROOT + '__modo_app';
+let modoApp = null;
+async function esApp() {
+  if (modoApp === null) modoApp = !!(await (await caches.open(DATA)).match(MARCA_APP));
+  return modoApp;
+}
+
 self.addEventListener('message', (e) => {
   if (e.data === 'SKIP_WAITING') self.skipWaiting();
+  if (e.data && e.data.modo) {
+    modoApp = e.data.modo === 'app';
+    e.waitUntil(caches.open(DATA).then((c) => (modoApp ? c.put(MARCA_APP, new Response('1')) : c.delete(MARCA_APP))));
+  }
 });
 
 // ── notificaciones (solo publicaciones importantes) ─────────────
@@ -220,6 +232,16 @@ async function paginaParaRuta(rel, url) {
 async function navegacion(event, req) {
   const rel = rutaRel(req.url);
   const cache = await caches.open(SHELL);
+  // En la app las pantallas salen al instante de la copia guardada y se renuevan por detrás
+  if (await esApp()) {
+    const seg = rel.split('/').filter(Boolean);
+    const fija = !seg.length || SECCIONES.includes(seg[0]) || (seg.length === 1 && ['media', 'noticias', 'Banco_Problemas'].includes(seg[0]));
+    const copia = await cache.match(req, { ignoreSearch: true }) || (fija ? await paginaParaRuta(rel, req.url) : null);
+    if (copia) {
+      pedirYGuardar(event, req, cache).catch(() => {});
+      return copia;
+    }
+  }
   try {
     // Con copia guardada no se espera más de 4 s a la red
     const tieneCopia = await cache.match(req, { ignoreSearch: true });

@@ -88,13 +88,6 @@
     var deferred = null;
     addEventListener('beforeinstallprompt', function (e) {
         e.preventDefault(); deferred = e;
-        // también para el botón «Instalar app» del panel «Más»
-        window._pwaInstall = function () {
-            if (!deferred) return false;
-            deferred.prompt();
-            deferred.userChoice.finally(function () { deferred = null; });
-            return true;
-        };
         try { if (localStorage.getItem('pwaInstallDismissed') === '1') return; } catch (err) {}
         var el = bar('', 'Sitial', t('install'), function (self) {
             deferred.prompt();
@@ -103,11 +96,20 @@
         el.querySelector('.pwa-x').addEventListener('click', function () {
             try { localStorage.setItem('pwaInstallDismissed', '1'); } catch (err) {}
         });
+        window._pwaInstall = function () { if (deferred) deferred.prompt(); };
     });
 
     // ── Service worker ──
     if (!('serviceWorker' in navigator)) return;
     if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
+
+    // El SW abre las pantallas desde la copia guardada cuando se usa la app instalada
+    function modo() {
+        var app = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+        navigator.serviceWorker.ready.then(function (reg) { if (reg.active) reg.active.postMessage({ modo: app ? 'app' : 'web' }); }).catch(function () {});
+    }
+    modo();
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) modo(); });
 
     window.addEventListener('load', function () {
         navigator.serviceWorker.register(root + 'sw.js', { scope: root }).then(function (reg) {

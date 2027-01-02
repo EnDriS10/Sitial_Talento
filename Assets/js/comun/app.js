@@ -1,17 +1,20 @@
 /* ══════════════════════════════════════════════════════════════
-   app.js — la web se comporta como una app
-   · En el teléfono: barra de pestañas abajo (Inicio, Medallas,
-     Nacional, Banco, Más), panel «Más» que sube desde abajo y sin
-     cabecera grande fuera del Inicio.
-   · Instalada (pantalla de inicio): además, sin pie de página y con
-     botón «Atrás».
-   · Transiciones suaves entre pantallas.
-   En el ordenador, dentro del navegador, no cambia nada.
+   app.js — la app instalada (y solo ella)
+   En el navegador, del ordenador o del teléfono, no hace nada.
+   Instalada en el teléfono o la tableta:
+   · barra de pestañas abajo y panel «Más»;
+   · Inicio propio: buscar, novedades, accesos, problema del día
+     y lo último que has visto;
+   · sin cabecera grande ni pie, y con botón «Atrás».
    Lo carga pwa.js.
    ══════════════════════════════════════════════════════════════ */
 (function () {
     'use strict';
     if (window.SitialApp) return;
+    // Solo la app instalada en un teléfono o tableta: la web se queda como está
+    var instalada = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    var tactil = window.matchMedia && matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+    if (!instalada || !tactil) return;
     var raiz = window._pwaRaiz || '/';
     var html = document.documentElement;
     var menu = document.querySelector('script[data-pagina]');
@@ -23,9 +26,6 @@
         // igual que menu.js: lo elegido y, si no hay nada, el idioma del teléfono
         try { var g = localStorage.getItem('lang'); if (g) return g === 'en'; } catch (e) {}
         return (navigator.language || 'es').toLowerCase().indexOf('en') === 0;
-    }
-    function instalada() {
-        return window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
     }
 
     function svg(d) {
@@ -59,8 +59,7 @@
     var css = document.createElement('style');
     css.id = 'sa-estilos';
     css.textContent =
-        '#sa-tabs,#sa-hoja,#sa-velo,#sa-atras{display:none}' +
-        '@media (max-width:760px){' +
+        '#sa-velo,#sa-hoja{display:none}' +
           'html.sa-on{--sa-alto:calc(58px + env(safe-area-inset-bottom,0px))}' +
           'html.sa-on body{padding-bottom:var(--sa-alto)!important}' +
           'html.sa-on #sa-tabs{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;top:auto;bottom:0;margin:0;z-index:190;height:var(--sa-alto);' +
@@ -80,8 +79,7 @@
           'html.sa-on #topbar-titulo-seccion:empty::before{content:"Sitial"}' +
           'html.sa-on #topbar-hamburger{view-transition-name:sa-barra}' +
           // fuera del Inicio la cabecera grande se guarda: arriba queda solo la barra de la pantalla
-          'html.sa-on:not([data-sa="inicio"]) header.sitial-cab{display:none}' +
-        '}' +
+          'html.sa-on header.sitial-cab,html.sa-on footer.sitial-pie{display:none}' +
         '#sa-tabs a,#sa-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;height:58px;' +
           'background:none;border:0;padding:0;margin:0;cursor:pointer;text-decoration:none;color:rgba(255,255,255,.6);font:600 10.5px/1.2 "DM Sans",system-ui,sans-serif}' +
         '#sa-tabs .sa-i{display:flex;align-items:center;justify-content:center;width:52px;height:28px;border-radius:999px;transition:background .18s,transform .12s}' +
@@ -108,15 +106,36 @@
         // Instalada: aspecto de aplicación
         'html.sa-app{-webkit-tap-highlight-color:transparent}' +
         'html.sa-app #topbar-hamburger,html.sa-app #sa-tabs,html.sa-app #sa-hoja{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}' +
-        'html.sa-app footer.sitial-pie{display:none}' +
         'html.sa-app #sa-atras{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;margin:0 2px 0 -8px;flex-shrink:0;background:none;border:0;cursor:pointer;color:#f0c84a}' +
 
+        // Inicio propio: sustituye a la portada y a las tarjetas de la web
+        'html.sa-on #inicio .hm-hero,html.sa-on #inicio .hm-grupo,html.sa-on #inicio .hm-sep{display:none}' +
+        'html.sa-on[data-sa="inicio"] #topbar-titulo-seccion{font-size:0!important}' +
+        'html.sa-on[data-sa="inicio"] #topbar-titulo-seccion::after{content:"Sitial";font-size:18px}' +
+        '#sa-inicio{max-width:640px;margin:0 auto;padding:16px 14px 6px;font-family:"DM Sans",system-ui,sans-serif;color:var(--text-main,#04122b)}' +
+        '[data-theme="dark"] #sa-inicio{color:#e8ecf5}' +
+        '#sa-inicio .sa-saludo{font-size:24px;font-weight:700;margin:0 0 12px}' +
+        '#sa-inicio .sa-buscar{display:block;width:100%;text-align:left;font:500 15px "DM Sans",system-ui,sans-serif;color:inherit;opacity:.8;' +
+          'background:var(--card-bg,#fff);border:1px solid rgba(128,140,170,.3);border-radius:14px;padding:14px;margin:0 0 14px;cursor:pointer}' +
+        '#sa-inicio .sa-accesos{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 6px;margin:0 0 16px}' +
+        '#sa-inicio .sa-accesos a{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;text-decoration:none;color:inherit;font-size:11.5px;font-weight:600;text-align:center}' +
+        '#sa-inicio .sa-accesos i{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:18px;font-style:normal;font-size:25px;background:var(--card-bg,#fff);border:1px solid rgba(128,140,170,.25)}' +
+        '#sa-inicio .sa-accesos span{max-width:100%;overflow:hidden;text-overflow:ellipsis}' +
+        '#sa-inicio .sa-accesos a:active i{transform:scale(.92)}' +
+        '#sa-inicio .sa-dia{display:block;width:100%;text-align:left;border:0;border-radius:18px;padding:16px 18px;cursor:pointer;background:linear-gradient(135deg,#0b2150,#04122b);color:#fff;font-family:inherit}' +
+        '#sa-inicio .sa-dia b{display:block;font-size:16px;margin-bottom:3px}#sa-inicio .sa-dia span{font-size:13px;color:#f0c84a}' +
+        '#sa-inicio h2{font:700 11px "DM Sans",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.55;margin:20px 4px 8px}' +
+        '#sa-inicio .sa-fila{display:block;text-decoration:none;color:inherit;background:var(--card-bg,#fff);border:1px solid rgba(128,140,170,.25);border-radius:14px;padding:11px 14px;margin:0 0 8px}' +
+        '#sa-inicio .sa-fila b{display:block;font-size:14px}#sa-inicio .sa-fila span{display:block;font-size:12.5px;opacity:.7}' +
+        '#sa-inicio .sa-tira{display:flex;gap:8px;overflow-x:auto;padding:0 0 6px;scrollbar-width:none}' +
+        '#sa-inicio .sa-tira a{flex:0 0 auto;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none;color:inherit;font-size:13px;' +
+          'background:var(--card-bg,#fff);border:1px solid rgba(128,140,170,.3);border-radius:999px;padding:9px 14px}' +
         '@media print{#sa-tabs,#sa-hoja,#sa-velo{display:none!important}html.sa-on body{padding-bottom:0!important}}';
     document.head.appendChild(css);
 
     html.setAttribute('data-sa', aqui);
+    html.classList.add('sa-app');
     if (pagina !== 'visor') html.classList.add('sa-on');   // la vista de un problema va a pantalla completa
-    if (instalada()) html.classList.add('sa-app');
 
     // ── Barra de pestañas ──
     var tabs = document.createElement('div');        // no <nav>: algunas páginas dan estilo a todos los nav
@@ -153,7 +172,6 @@
             b('compartir', '📤', ingles ? 'Share' : 'Compartir') +
             b('tema', '🌓', ingles ? 'Theme' : 'Tema') +
             b('idioma', '🌐', ingles ? 'Español' : 'English') +
-            (instalada() ? '' : b('instalar', '📲', ingles ? 'Install app' : 'Instalar app')) +
             '</div><p class="sa-ayuda" hidden></p>';
     }
 
@@ -191,19 +209,12 @@
         buscar: function () { cerrar(function () { window.scrollTo(0, 0); pulsar('search-toggle'); }); },
         avisos: function () { cerrar(function () { if (window.SitialAvisos) window.SitialAvisos.abrir(); }); },
         tema: function () { pulsar('theme-toggle'); },
-        idioma: function () { pulsar('lang-toggle'); pintaTabs(); pintaHoja(); },
+        idioma: function () { pulsar('lang-toggle'); repinta(); pintaHoja(); },
         compartir: function () {
             var datos = { title: document.title, url: location.href };
             if (navigator.share) navigator.share(datos).catch(function () {});
             else if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(function () { ayuda(en() ? 'Link copied.' : 'Enlace copiado.'); });
             else ayuda(location.href);
-        },
-        instalar: function () {
-            if (window._pwaInstall && window._pwaInstall()) { cerrar(); return; }
-            var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-            ayuda(ios
-                ? (en() ? 'In Safari tap Share ⬆️ and then “Add to Home Screen”.' : 'En Safari toca Compartir ⬆️ y después «Añadir a pantalla de inicio».')
-                : (en() ? 'Open the browser menu ⋮ and choose “Install app” or “Add to Home screen”.' : 'Abre el menú ⋮ del navegador y elige «Instalar aplicación» o «Añadir a pantalla de inicio».'));
         }
     };
     hoja.addEventListener('click', function (e) {
@@ -237,7 +248,7 @@
     // Instalada: botón «Atrás» (el iPhone no tiene uno propio)
     function ponerAtras() {
         var barra = document.getElementById('topbar-hamburger');
-        if (!barra || !html.classList.contains('sa-app') || aqui === 'inicio' || pagina === 'visor' || history.length < 2) return;
+        if (!barra || aqui === 'inicio' || pagina === 'visor' || history.length < 2) return;
         if (document.getElementById('sa-atras') || barra.querySelector('.topbar-volver:not([style*="none"])')) return;
         var b = document.createElement('button');
         b.type = 'button'; b.id = 'sa-atras';
@@ -247,7 +258,106 @@
         barra.insertBefore(b, barra.firstChild);
     }
 
+    // ── Inicio de la app ──
+    var ACCESOS = [
+        { ico: '🔍', es: 'Resultados', en: 'Results', ruta: 'Historial_Eventos' },
+        { ico: '👥', es: 'Equipos', en: 'Teams', ruta: 'Olimpiada_Cubana/Equipos' },
+        { ico: '🏆', es: 'Ranking', en: 'Ranking', ruta: 'Olimpiada_Cubana/Ranking' },
+        { ico: '📄', es: 'Exámenes', en: 'Exams', ruta: 'Olimpiada_Cubana/Concursos' },
+        { ico: '🎯', es: 'Preselección', en: 'Pre-selection', ruta: 'Preseleccion' },
+        { ico: '🎓', es: 'Honor', en: 'Hall of Fame', ruta: 'Honor_Merece' },
+        { ico: '📰', es: 'Noticias', en: 'News', ruta: 'noticias' },
+        { ico: '📸', es: 'Media', en: 'Media', ruta: 'media' }
+    ];
+    function guardado(clave) {
+        try { var v = JSON.parse(localStorage.getItem(clave)); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+    }
+    function el(tag, cls, texto) {
+        var e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (texto) e.textContent = texto;
+        return e;
+    }
+    function enlace(cls, url, titulo, texto) {
+        var a = el('a', cls); a.href = url;
+        a.appendChild(el('b', '', titulo));
+        if (texto) a.appendChild(el('span', '', texto));
+        return a;
+    }
+    function pintaInicio() {
+        var caja = document.getElementById('sa-inicio');
+        if (!caja) return;
+        var ingles = en(), h = new Date().getHours();
+        caja.textContent = '';
+        caja.appendChild(el('p', 'sa-saludo', h >= 6 && h < 12 ? (ingles ? 'Good morning' : 'Buenos días') : h >= 12 && h < 20 ? (ingles ? 'Good afternoon' : 'Buenas tardes') : (ingles ? 'Good evening' : 'Buenas noches')));
+
+        var buscar = el('button', 'sa-buscar', '🔎  ' + (ingles ? 'Search people, teams, years…' : 'Buscar personas, equipos, años…'));
+        buscar.type = 'button';
+        buscar.addEventListener('click', function (e) { e.stopPropagation(); if (window.SitialBuscar) window.SitialBuscar.abrir(); else pulsar('search-toggle'); });
+        caja.appendChild(buscar);
+
+        var rej = el('div', 'sa-accesos');
+        ACCESOS.forEach(function (x) {
+            var a = el('a'); a.href = raiz + x.ruta;
+            a.appendChild(el('i', '', x.ico)); a.appendChild(el('span', '', ingles ? x.en : x.es));
+            rej.appendChild(a);
+        });
+        caja.appendChild(rej);
+
+        var dia = el('button', 'sa-dia');
+        dia.type = 'button';
+        dia.appendChild(el('b', '', ingles ? '🧠 Problem of the day' : '🧠 Problema del día'));
+        dia.appendChild(el('span', '', ingles ? 'A new one every day →' : 'Uno nuevo cada día →'));
+        dia.addEventListener('click', function () { if (window._inicioIr) window._inicioIr('dia'); });
+        caja.appendChild(dia);
+
+        var nuevas = guardado('saNovedades');
+        if (nuevas.length) {
+            caja.appendChild(el('h2', '', ingles ? 'Latest' : 'Novedades'));
+            nuevas.forEach(function (a) {
+                var t = a[ingles ? 'en' : 'es'];
+                // en el propio Inicio, «#algo» baja a ese apartado
+                caja.appendChild(enlace('sa-fila', a.url.charAt(0) === '#' ? location.pathname + a.url : raiz + a.url, t.titulo, t.texto));
+            });
+        }
+        var vistas = guardado('saVistos');
+        if (vistas.length) {
+            caja.appendChild(el('h2', '', ingles ? 'Recently viewed' : 'Visto hace poco'));
+            var tira = el('div', 'sa-tira');
+            vistas.forEach(function (v) { tira.appendChild(enlace('', v.u, v.t)); });
+            caja.appendChild(tira);
+        }
+    }
+    function montarInicio() {
+        var inicio = document.getElementById('inicio');
+        if (aqui !== 'inicio' || !inicio) return;
+        var caja = el('section'); caja.id = 'sa-inicio';
+        inicio.insertBefore(caja, inicio.firstChild);
+        pintaInicio();
+        fetch(raiz + 'api/avisos').then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (d) {
+            var lista = (d.avisos || []).slice(0, 3);
+            try { localStorage.setItem('saNovedades', JSON.stringify(lista)); } catch (e) {}
+            pintaInicio();
+        }).catch(function () {});           // sin conexión quedan las últimas guardadas
+    }
+
+    // Fichas, equipos y problemas que se abren: para «Visto hace poco»
+    function recordar() {
+        if (['persona', 'equipo', 'visor'].indexOf(pagina) < 0) return;
+        var h1 = document.getElementById('topbar-titulo-seccion');
+        var titulo = ((h1 && h1.textContent) || document.title.split(/[·|—]/)[0]).trim();
+        if (!titulo) return;
+        var u = location.pathname + location.search;
+        var lista = guardado('saVistos').filter(function (v) { return v.u !== u && v.t !== titulo; });
+        lista.unshift({ u: u, t: titulo.slice(0, 60) });
+        try { localStorage.setItem('saVistos', JSON.stringify(lista.slice(0, 6))); } catch (e) {}
+    }
+    addEventListener('pagehide', recordar);
+    // al volver atrás la pantalla sale de memoria: se repinta «Visto hace poco»
+    addEventListener('pageshow', function (e) { if (e.persisted) pintaInicio(); });
+
     function montar() {
+        montarInicio();
         pintaTabs();
         document.body.appendChild(tabs);
         document.body.appendChild(velo);
@@ -256,8 +366,9 @@
         window.dispatchEvent(new Event('resize'));   // recoloca el botón del chat
     }
     if (document.body) montar(); else document.addEventListener('DOMContentLoaded', montar);
-    addEventListener('sitial:idioma', pintaTabs);
-    document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#lang-toggle')) setTimeout(pintaTabs, 0); });
+    function repinta() { pintaTabs(); pintaInicio(); }
+    addEventListener('sitial:idioma', repinta);
+    document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#lang-toggle')) setTimeout(repinta, 0); });
 
     window.SitialApp = { abrirMas: abrir, cerrarMas: function () { cerrar(); } };
 })();

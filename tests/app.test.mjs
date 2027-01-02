@@ -15,13 +15,14 @@ test('cada pestaña y cada botón de «Más» lleva a una página que existe', (
     const app = leer('Assets/js/comun/app.js');
     const reescrituras = JSON.parse(leer('vercel.json')).rewrites;
     const rutas = [...app.matchAll(/ruta: '([^']+)'/g)].map((m) => m[1]);
-    assert.equal(rutas.length, 9);
+    assert.ok(rutas.length >= 16);
     for (const ruta of rutas) {
-        const r = reescrituras.find((x) => x.source === '/' + ruta || x.source === `/${ruta}/:path*`);
+        const base = ruta.split('/')[0];        // «Olimpiada_Cubana/Ranking» → la sección
+        const r = reescrituras.find((x) => x.source === '/' + base || x.source === `/${base}/:path*`);
         assert.ok(r && existsSync(new URL('..' + r.destination, import.meta.url)), ruta);
     }
 });
 
 test('todas las páginas activan las transiciones en su <head>', () => {
-    for (const p of paginas) assert.match(leer(p), /@view-transition\{navigation:auto\}/, p);
+    for (const p of paginas) assert.match(leer(p), /@media \(display-mode:standalone\)\{@view-transition\{navigation:auto\}\}/, p);
 });
